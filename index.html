@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="./icon.png">
 
     <meta name="description" content="タマベンは、小学生・中学生・高校生向けの無料学習プリントサイトです。日々の勉強、学校の予習・復習、基礎固め、定期テスト対策から受験の基礎復習まで、教科書単元に沿ったA4プリントを会員登録不要・PDFで無料ダウンロード＆印刷できます。全問答え・解説付き。">
+    <meta name="author" content="タマベンチーム">
     <meta name="keywords" content="タマベン, タマベンAI, 無料学習教材, 無料プリント, 学習プリント, 日々の勉強, 予習復習, 家庭学習, 定期テスト対策, 基礎学習, ドリル 無料, 中学生 無料プリント, 小学生 無料プリント, 高校生 無料プリント, 単元別プリント, 答え付き, PDF">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" id="canonical-link" href="https://tamaben.github.io/">
@@ -300,6 +301,16 @@
                 linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
         }
 
+        /* キーボード操作時にフォーカス位置を見失わないようにする */
+        :focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 3px;
+        }
+        button:focus:not(:focus-visible),
+        a:focus:not(:focus-visible) {
+            outline: none;
+        }
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -500,6 +511,9 @@
         ins.adsbygoogle[data-ad-status="unfilled"] {
             display: none !important;
         }
+        .tamaben-ad-wrap:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+            display: none !important;
+        }
 
         /* タブレット手書きノート背景＆ペンレイヤー */
         .paper-tint-warm {
@@ -549,21 +563,22 @@
     </style>
 </head>
 <body class="font-sans antialiased text-ink selection:bg-neutral-900 selection:text-white">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-ink focus:shadow-lg">本文へスキップ</a>
 
     <!-- ヘッダー -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-ink-border transition-all">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
-            <button onclick="navigate('#home')" class="active:scale-95 transition-all outline-none flex items-center">
+            <button type="button" onclick="navigate('#home')" class="active:scale-95 transition-all outline-none flex items-center">
                 <img src="logo.svg" alt="タマベン" class="h-6 md:h-8 w-auto" onerror="this.outerHTML='<span class=\'font-black text-ink text-lg tracking-tight\'>タマベン</span>'">
             </button>
 
-            <nav class="hidden md:flex items-center gap-1 text-xs font-semibold text-ink-light">
-                <button id="nav-btn-home" onclick="navigate('#home')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材トップ</button>
-                <button id="nav-btn-nyushi" onclick="navigate('#nyushi')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">高校入試</button>
-                <button id="nav-btn-subjects" onclick="navigate('#subjects')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">全教科一覧</button>
-                <button id="nav-btn-search" onclick="navigate('#search')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材を検索</button>
-                <button id="nav-btn-ai" onclick="navigate('#ai')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">タマベンAI</button>
-                <button id="nav-btn-users" onclick="navigate('#users')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">学習者・保護者の方へ</button>
+            <nav aria-label="メインナビゲーション" class="hidden md:flex items-center gap-1 text-xs font-semibold text-ink-light">
+                <button type="button" id="nav-btn-home" onclick="navigate('#home')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材トップ</button>
+                <button type="button" id="nav-btn-nyushi" onclick="navigate('#nyushi')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">高校入試</button>
+                <button type="button" id="nav-btn-subjects" onclick="navigate('#subjects')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">全教科一覧</button>
+                <button type="button" id="nav-btn-search" onclick="navigate('#search')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材を検索</button>
+                <button type="button" id="nav-btn-ai" onclick="navigate('#ai')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">タマベンAI</button>
+                <button type="button" id="nav-btn-users" onclick="navigate('#users')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">学習者・保護者の方へ</button>
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3">
@@ -572,7 +587,7 @@
                     <span id="user-grade-label" class="text-xs font-bold text-ink">小学1年生</span>
                 </div>
 
-                <button onclick="handleUserMenu()" class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg bg-ink text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-95">
+                <button type="button" onclick="handleUserMenu()" class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg bg-ink text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-95">
                     <i data-lucide="user" class="w-3.5 h-3.5"></i>
                     <span id="login-btn-label">マイページ</span>
                 </button>
@@ -580,18 +595,26 @@
         </div>
 
         <div class="md:hidden border-t border-neutral-100 bg-white/95 px-2 py-1.5 shadow-2xs">
-            <nav class="flex items-center justify-between w-full gap-0.5 sm:gap-1">
-                <button id="mnav-btn-home" onclick="navigate('#home')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">トップ</button>
-                <button id="mnav-btn-nyushi" onclick="navigate('#nyushi')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">高校入試</button>
-                <button id="mnav-btn-subjects" onclick="navigate('#subjects')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">全教科</button>
-                <button id="mnav-btn-search" onclick="navigate('#search')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">検索</button>
-                <button id="mnav-btn-ai" onclick="navigate('#ai')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">AI</button>
-                <button id="mnav-btn-users" onclick="navigate('#users')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap tracking-tight text-center shrink-0">保護者</button>
+            <nav aria-label="モバイルナビゲーション" class="flex items-center justify-between w-full gap-0.5 sm:gap-1">
+                <button type="button" id="mnav-btn-home" onclick="navigate('#home')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">トップ</button>
+                <button type="button" id="mnav-btn-nyushi" onclick="navigate('#nyushi')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">高校入試</button>
+                <button type="button" id="mnav-btn-subjects" onclick="navigate('#subjects')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">全教科</button>
+                <button type="button" id="mnav-btn-search" onclick="navigate('#search')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">検索</button>
+                <button type="button" id="mnav-btn-ai" onclick="navigate('#ai')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">AI</button>
+                <button type="button" id="mnav-btn-users" onclick="navigate('#users')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap tracking-tight text-center shrink-0">保護者</button>
             </nav>
         </div>
     </header>
 
-    <main class="min-h-screen">
+    <main id="main-content" tabindex="-1" class="min-h-screen">
+        <noscript>
+            <section class="max-w-3xl mx-auto px-4 py-8">
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                    <h1 class="font-bold mb-2">タマベンの一部機能にはJavaScriptが必要です</h1>
+                    <p>教材検索やプレビューなどを利用するには、ブラウザのJavaScriptを有効にしてください。公開中の教材PDFへのリンクは、ページ下部の「学年別・教科別 無料プリント一覧」から直接開けます。</p>
+                </div>
+            </section>
+        </noscript>
         
         <!-- 01 トップページ -->
         <div id="view-home" class="view-section">
@@ -606,7 +629,7 @@
 
                     <p class="text-xs sm:text-sm text-ink-muted max-w-xl mx-auto mb-8 font-medium leading-relaxed" style="text-wrap: pretty;">
                         <span class="inline-block">タマベンチームの教材は、</span><span class="inline-block">楽しく学んでほしいという</span><span class="inline-block">願いを込めて</span><span class="inline-block">作成しています。</span><br class="hidden sm:inline"/>
-                        <span class="inline-block">個人で作成しているため、</span><span class="inline-block">教材数は少ないですが</span><span class="inline-block">ご了承ください。</span>
+                        <span class="inline-block">公開中の教材は、</span><span class="inline-block">内容を確認してから</span><span class="inline-block">ご利用いただけます。</span><br class="hidden sm:inline"/><span class="inline-block">新しい単元のプリントも</span><span class="inline-block">順次追加しています。</span>
                     </p>
 
                     <div class="max-w-xl mx-auto px-2">
@@ -669,7 +692,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="loadAnnouncements(false)" title="最新のお知らせを再取得" class="text-xs text-ink-muted hover:text-ink px-2.5 py-1 rounded-lg hover:bg-neutral-100 transition-colors flex items-center gap-1 active:scale-95">
+                            <button type="button" onclick="loadAnnouncements(false)" title="最新のお知らせを再取得" class="text-xs text-ink-muted hover:text-ink px-2.5 py-1 rounded-lg hover:bg-neutral-100 transition-colors flex items-center gap-1 active:scale-95">
                                 <i data-lucide="refresh-cw" class="w-3 h-3 sm:w-3.5 sm:h-3.5" id="news-refresh-icon"></i>
                                 <span class="text-[11px] font-bold">更新</span>
                             </button>
@@ -690,9 +713,9 @@
                 <div class="space-y-4 mb-8">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ink-border">
                         <div class="inline-flex bg-neutral-200/80 p-1 rounded-xl self-start">
-                            <button onclick="switchTab('elementary')" id="tab-elementary" class="tab-btn active px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">小学生プリント</button>
-                            <button onclick="switchTab('junior')" id="tab-junior" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">中学生プリント</button>
-                            <button onclick="switchTab('high')" id="tab-high" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">高校生プリント</button>
+                            <button type="button" onclick="switchTab('elementary')" id="tab-elementary" class="tab-btn active px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">小学生プリント</button>
+                            <button type="button" onclick="switchTab('junior')" id="tab-junior" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">中学生プリント</button>
+                            <button type="button" onclick="switchTab('high')" id="tab-high" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">高校生プリント</button>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 self-end sm:self-auto">
@@ -880,6 +903,9 @@
                         </div>
                         <p id="req-feedback-msg" class="hidden text-[11px] font-bold text-emerald-700 mt-2"></p>
                     </div>
+
+                    <!-- タマベンスポンサー2（ホーム最下部・自動サイズ広告） -->
+                    <div id="ad-slot-home-footer" class="tamaben-ad-wrap hidden"></div>
                 </div>
             </section>
         </div>
@@ -951,7 +977,7 @@
                     <input type="text" id="search-keyword" onkeydown="if(event.key==='Enter'){executeSearch();}" placeholder="自由キーワード（例：正の数、受動態、現在完了など／Enterで即検索）" class="w-full bg-transparent outline-none font-bold text-xs text-ink placeholder:text-neutral-400">
                 </div>
 
-                <button onclick="executeSearch()" class="w-full py-3 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 active:scale-[0.99]">
+                <button type="button" onclick="executeSearch()" class="w-full py-3 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 active:scale-[0.99]">
                     <i data-lucide="search" class="w-4 h-4"></i> この条件でプリントを検索
                 </button>
             </div>
@@ -975,6 +1001,9 @@
                     </div>
                 </div>
             </div>
+
+            <!-- タマベンスポンサー2（検索ページ下部） -->
+            <div id="ad-slot-search-form-bottom" class="tamaben-ad-wrap hidden"></div>
         </div>
 
         <!-- 03 検索結果ページ -->
@@ -984,7 +1013,7 @@
                     <span class="text-xs font-bold text-ink-muted uppercase tracking-wider" id="search-result-tag">Search Results</span>
                     <h2 class="text-xl sm:text-2xl font-black text-ink mt-0.5" id="search-results-title">検索結果一覧</h2>
                 </div>
-                <button onclick="navigate('#search')" class="px-4 py-2 border border-neutral-300 bg-white rounded-lg text-xs font-bold hover:bg-neutral-50 transition-colors">
+                <button type="button" onclick="navigate('#search')" class="px-4 py-2 border border-neutral-300 bg-white rounded-lg text-xs font-bold hover:bg-neutral-50 transition-colors">
                     条件を変更して再検索
                 </button>
             </div>
@@ -997,7 +1026,7 @@
 
         <!-- 04 教材詳細ページ -->
         <div id="view-detail" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <button onclick="navigateBackFromDetail()" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs mb-6 transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
+            <button type="button" onclick="navigateBackFromDetail()" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs mb-6 transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 一覧に戻る
             </button>
             
@@ -1011,7 +1040,7 @@
         <div id="view-nyushi" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
             <!-- パンくず・戻る -->
             <div class="flex items-center justify-between mb-6">
-                <button onclick="navigate('#home')" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
+                <button type="button" onclick="navigate('#home')" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 教材トップへ戻る
                 </button>
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted bg-white border border-neutral-200 px-3 py-1 rounded-full shadow-2xs">
@@ -1031,7 +1060,7 @@
                         高校入試対策 特設ページ
                     </h1>
                     <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6 font-medium">
-                        高校入試を受ける受験生におすすめの、タマベンオリジナルの高校入試対策プリントを会員登録不要で無料ダウンロードできます。
+                        公立・私立高校入試で合否を分ける「英語長文読解」をはじめとする厳選入試英語対策プリント。会員登録不要・無料PDFダウンロード＆タマベンAI連携ですぐに特訓できます。
                     </p>
                     <div class="flex items-center gap-2 flex-wrap text-[11px] font-bold">
                         <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/10 text-neutral-200 flex items-center gap-1.5">
@@ -1039,6 +1068,9 @@
                         </span>
                         <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/10 text-neutral-200 flex items-center gap-1.5">
                             <i data-lucide="printer" class="w-3.5 h-3.5 text-neutral-300"></i> A4印刷最適化PDF
+                        </span>
+                        <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/10 text-neutral-200 flex items-center gap-1.5">
+                            <i data-lucide="bot" class="w-3.5 h-3.5 text-neutral-300"></i> タマベンAI質問対応
                         </span>
                     </div>
                 </div>
@@ -1106,6 +1138,9 @@
                     <button type="button" onclick="navigate('#ai')" class="px-3.5 py-1.5 rounded-lg bg-ink hover:bg-neutral-800 text-white text-xs font-bold transition-all shadow-2xs active:scale-95">タマベンAIを開く &rarr;</button>
                 </div>
             </div>
+
+            <!-- 広告枠（高校入試下部） -->
+            <div id="ad-slot-nyushi-bottom" class="tamaben-ad-wrap hidden"></div>
         </div>
 
         <!-- 05 全教科一覧ページ -->
@@ -1116,58 +1151,58 @@
             </div>
 
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-8">
-                <button onclick="switchSubjectCategory('elem')" class="subj-cat-tab active px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">小学校</button>
-                <button onclick="switchSubjectCategory('jhs')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">中学校</button>
-                <button onclick="switchSubjectCategory('hs_gen')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">高校（普通科）</button>
-                <button onclick="switchSubjectCategory('hs_tech')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">工業高校</button>
-                <button onclick="switchSubjectCategory('hs_comm')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">商業高校</button>
+                <button type="button" onclick="switchSubjectCategory('elem')" class="subj-cat-tab active px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">小学校</button>
+                <button type="button" onclick="switchSubjectCategory('jhs')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">中学校</button>
+                <button type="button" onclick="switchSubjectCategory('hs_gen')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">高校（普通科）</button>
+                <button type="button" onclick="switchSubjectCategory('hs_tech')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">工業高校</button>
+                <button type="button" onclick="switchSubjectCategory('hs_comm')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">商業高校</button>
             </div>
 
             <div class="bg-white p-6 sm:p-8 rounded-2xl border border-neutral-200">
                 <div id="scat-elem" class="scat-block grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button onclick="quickSearchBySubject('国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
-                    <button onclick="quickSearchBySubject('算数', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">算数</button>
-                    <button onclick="quickSearchBySubject('理科', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
-                    <button onclick="quickSearchBySubject('社会', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
-                    <button onclick="quickSearchBySubject('生活', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生活</button>
-                    <button onclick="quickSearchBySubject('音楽', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">音楽</button>
-                    <button onclick="quickSearchBySubject('図画工作', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">図画工作</button>
-                    <button onclick="quickSearchBySubject('外国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">外国語</button>
+                    <button type="button" onclick="quickSearchBySubject('国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
+                    <button type="button" onclick="quickSearchBySubject('算数', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">算数</button>
+                    <button type="button" onclick="quickSearchBySubject('理科', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
+                    <button type="button" onclick="quickSearchBySubject('社会', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
+                    <button type="button" onclick="quickSearchBySubject('生活', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生活</button>
+                    <button type="button" onclick="quickSearchBySubject('音楽', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">音楽</button>
+                    <button type="button" onclick="quickSearchBySubject('図画工作', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">図画工作</button>
+                    <button type="button" onclick="quickSearchBySubject('外国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">外国語</button>
                 </div>
 
                 <div id="scat-jhs" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button onclick="quickSearchBySubject('国語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
-                    <button onclick="quickSearchBySubject('数学', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学</button>
-                    <button onclick="quickSearchBySubject('理科', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
-                    <button onclick="quickSearchBySubject('社会', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
-                    <button onclick="quickSearchBySubject('英語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">英語</button>
-                    <button onclick="quickSearchBySubject('技術', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">技術</button>
-                    <button onclick="quickSearchBySubject('家庭', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">家庭</button>
-                    <button onclick="quickSearchBySubject('保健体育', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">保健体育</button>
+                    <button type="button" onclick="quickSearchBySubject('国語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
+                    <button type="button" onclick="quickSearchBySubject('数学', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学</button>
+                    <button type="button" onclick="quickSearchBySubject('理科', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
+                    <button type="button" onclick="quickSearchBySubject('社会', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
+                    <button type="button" onclick="quickSearchBySubject('英語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">英語</button>
+                    <button type="button" onclick="quickSearchBySubject('技術', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">技術</button>
+                    <button type="button" onclick="quickSearchBySubject('家庭', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">家庭</button>
+                    <button type="button" onclick="quickSearchBySubject('保健体育', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">保健体育</button>
                 </div>
 
                 <div id="scat-hs_gen" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button onclick="quickSearchBySubject('現代の国語', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">現代の国語</button>
-                    <button onclick="quickSearchBySubject('言語文化', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">言語文化</button>
-                    <button onclick="quickSearchBySubject('数学Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学Ⅰ</button>
-                    <button onclick="quickSearchBySubject('物理基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">物理基礎</button>
-                    <button onclick="quickSearchBySubject('化学基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">化学基礎</button>
-                    <button onclick="quickSearchBySubject('生物基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生物基礎</button>
-                    <button onclick="quickSearchBySubject('情報Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報Ⅰ</button>
+                    <button type="button" onclick="quickSearchBySubject('現代の国語', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">現代の国語</button>
+                    <button type="button" onclick="quickSearchBySubject('言語文化', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">言語文化</button>
+                    <button type="button" onclick="quickSearchBySubject('数学Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学Ⅰ</button>
+                    <button type="button" onclick="quickSearchBySubject('物理基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">物理基礎</button>
+                    <button type="button" onclick="quickSearchBySubject('化学基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">化学基礎</button>
+                    <button type="button" onclick="quickSearchBySubject('生物基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生物基礎</button>
+                    <button type="button" onclick="quickSearchBySubject('情報Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報Ⅰ</button>
                 </div>
 
                 <div id="scat-hs_tech" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button onclick="quickSearchBySubject('電気回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電気回路</button>
-                    <button onclick="quickSearchBySubject('電子回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電子回路</button>
-                    <button onclick="quickSearchBySubject('プログラミング技術', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">プログラミング技術</button>
-                    <button onclick="quickSearchBySubject('機械設計', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-left text-xs">機械設計</button>
+                    <button type="button" onclick="quickSearchBySubject('電気回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電気回路</button>
+                    <button type="button" onclick="quickSearchBySubject('電子回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電子回路</button>
+                    <button type="button" onclick="quickSearchBySubject('プログラミング技術', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">プログラミング技術</button>
+                    <button type="button" onclick="quickSearchBySubject('機械設計', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-left text-xs">機械設計</button>
                 </div>
 
                 <div id="scat-hs_comm" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button onclick="quickSearchBySubject('簿記', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">簿記</button>
-                    <button onclick="quickSearchBySubject('原価計算', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">原価計算</button>
-                    <button onclick="quickSearchBySubject('マーケティング', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">マーケティング</button>
-                    <button onclick="quickSearchBySubject('情報処理', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報処理</button>
+                    <button type="button" onclick="quickSearchBySubject('簿記', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">簿記</button>
+                    <button type="button" onclick="quickSearchBySubject('原価計算', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">原価計算</button>
+                    <button type="button" onclick="quickSearchBySubject('マーケティング', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">マーケティング</button>
+                    <button type="button" onclick="quickSearchBySubject('情報処理', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報処理</button>
                 </div>
             </div>
 
@@ -1282,7 +1317,7 @@
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-neutral-100 flex justify-end">
-                    <button onclick="saveMyPageSettings()" class="px-6 py-2.5 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm active:scale-95 transition-all">
+                    <button type="button" onclick="saveMyPageSettings()" class="px-6 py-2.5 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm active:scale-95 transition-all">
                         設定を保存する
                     </button>
                 </div>
@@ -1296,7 +1331,7 @@
                         <h3 class="text-base sm:text-lg font-black text-ink">あなたにおすすめの教材</h3>
                         <span id="mypage-rec-grade-label" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-neutral-100 text-ink">小学1年生向け</span>
                     </div>
-                    <button onclick="navigate('#home')" class="text-xs font-bold text-ink-muted hover:text-ink text-left transition-colors">
+                    <button type="button" onclick="navigate('#home')" class="text-xs font-bold text-ink-muted hover:text-ink text-left transition-colors">
                         すべてのプリントを見る &rarr;
                     </button>
                 </div>
@@ -1464,6 +1499,9 @@
                     <div id="parents-view-history-list" class="space-y-2"></div>
                 </div>
             </div>
+
+            <!-- タマベンスポンサー2（利用者向けページ下部） -->
+            <div id="ad-slot-users-bottom" class="tamaben-ad-wrap hidden"></div>
         </div>
 
     </main>
@@ -1581,7 +1619,7 @@
                     <span id="modal-news-date" class="text-xs font-mono font-bold text-ink-muted">2026.10.24</span>
                     <span id="modal-news-important" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-neutral-900 text-white border border-neutral-900">重要</span>
                 </div>
-                <button onclick="closeAnnouncementModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-ink flex items-center justify-center transition-colors active:scale-95" aria-label="閉じる">
+                <button type="button" onclick="closeAnnouncementModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-ink flex items-center justify-center transition-colors active:scale-95" aria-label="閉じる">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -1596,7 +1634,7 @@
                     <i data-lucide="info" class="w-3.5 h-3.5"></i>
                     タマベン公式お知らせ
                 </span>
-                <button onclick="closeAnnouncementModal()" class="px-5 py-2 bg-ink text-white rounded-xl text-xs font-bold hover:bg-neutral-800 transition-all shadow-sm active:scale-95 flex items-center gap-1.5">
+                <button type="button" onclick="closeAnnouncementModal()" class="px-5 py-2 bg-ink text-white rounded-xl text-xs font-bold hover:bg-neutral-800 transition-all shadow-sm active:scale-95 flex items-center gap-1.5">
                     閉じる
                 </button>
             </div>
@@ -2076,7 +2114,7 @@
                             <i data-lucide="book-open" class="w-8 h-8 text-ink-muted mx-auto mb-2 stroke-1"></i>
                             <p class="text-xs font-bold text-ink mb-1">現在${targetGrade ? `${targetGrade}向けの` : ''}教材プリントを準備中です</p>
                             <p class="text-[11px] text-ink-muted mb-4">順次新しい単元のプリントを追加してまいります。「教材トップ」から公開中の教材をご覧ください。</p>
-                            <button onclick="navigate('#home')" class="px-4 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-bold hover:bg-neutral-50 shadow-sm">すべての教材を見る</button>
+                            <button type="button" onclick="navigate('#home')" class="px-4 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-bold hover:bg-neutral-50 shadow-sm">すべての教材を見る</button>
                         </div>
                     `;
                 } else {
@@ -2102,7 +2140,7 @@
                             </div>
                             <div class="p-3 bg-white border-t border-neutral-100 flex items-center justify-between">
                                 <span class="text-[10px] font-bold text-ink truncate">${item.title}</span>
-                                <button onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="p-1 rounded hover:bg-neutral-100 text-ink-muted hover:text-ink" title="プリントを開く">
+                                <button type="button" onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="p-1 rounded hover:bg-neutral-100 text-ink-muted hover:text-ink" title="プリントを開く">
                                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
@@ -2975,11 +3013,11 @@
                         ${hasAnyMaterial ? `
                             <div class="hidden md:flex absolute inset-0 bg-neutral-900/40 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center gap-2 p-4">
                                 ${isRestricted ? `
-                                    <button onclick="event.stopPropagation(); navigateToMaterial(item);" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
+                                    <button type="button" onclick="event.stopPropagation(); navigateToMaterial(item);" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
                                         <i data-lucide="eye" class="w-3.5 h-3.5"></i> プレビューを見る
                                     </button>
                                 ` : `
-                                    <button onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
+                                    <button type="button" onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
                                         <i data-lucide="printer" class="w-3.5 h-3.5"></i> 開く・印刷
                                     </button>
                                 `}
@@ -3407,7 +3445,7 @@
                         </div>
                         
                         <div class="mt-3.5 w-full max-w-sm flex items-center justify-between px-1">
-                            <button onclick="prevPdfPage()" id="btn-prev-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <button type="button" onclick="prevPdfPage()" id="btn-prev-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 <span>前のページ</span>
                             </button>
@@ -3417,7 +3455,7 @@
                                 <span id="swipe-hint-label">スワイプで紙めくり</span>
                             </span>
 
-                            <button onclick="nextPdfPage()" id="btn-next-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <button type="button" onclick="nextPdfPage()" id="btn-next-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
                                 <span>次のページ</span>
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
@@ -3437,7 +3475,7 @@
                                     </span>
                                 ` : ''}
                             </div>
-                            <button onclick="toggleBookmark('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${isFav ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-neutral-200 text-ink-muted hover:text-ink'}">
+                            <button type="button" onclick="toggleBookmark('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${isFav ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-neutral-200 text-ink-muted hover:text-ink'}">
                                 <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : ''}"></i>
                                 <span>${isFav ? '保存済み' : 'ブックマーク'}</span>
                             </button>
@@ -3468,7 +3506,7 @@
                                     <span>基本問題</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadBasic ? `onclick="window.open('${item.pdfBasic}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadBasic ? 'bg-ink text-white hover:bg-neutral-800 shadow-sm active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200'}">
+                                    <button type="button" ${canDownloadBasic ? `onclick="window.open('${item.pdfBasic}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadBasic ? 'bg-ink text-white hover:bg-neutral-800 shadow-sm active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'printer'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : ''}"></i> 
                                             ${isRestricted ? '基本問題（制限中）' : '基本問題を印刷・開く'}
@@ -3478,14 +3516,14 @@
                                         </span>
                                     </button>
                                     ${hasBasic ? `
-                                    <button onclick="jumpToSection('basic')" title="基本問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
+                                    <button type="button" onclick="jumpToSection('basic')" title="基本問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadBasicAns ? `onclick="window.open('${basicAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadBasicAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
+                                    <button type="button" ${canDownloadBasicAns ? `onclick="window.open('${basicAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadBasicAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'check-circle-2'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-neutral-700'}"></i> 
                                             ${isRestricted ? '基本の答え（制限中）' : '基本問題の答え・解説'}
@@ -3495,7 +3533,7 @@
                                         </span>
                                     </button>
                                     ${hasBasicAns ? `
-                                    <button onclick="jumpToSection('basicAns')" title="基本問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
+                                    <button type="button" onclick="jumpToSection('basicAns')" title="基本問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
@@ -3508,19 +3546,19 @@
                                     <span>練習問題（ステップアップ）</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadAdv ? `onclick="window.open('${item.pdfAdv}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadAdv ? 'bg-white border-2 border-ink text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
+                                    <button type="button" ${canDownloadAdv ? `onclick="window.open('${item.pdfAdv}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadAdv ? 'bg-white border-2 border-ink text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5"><i data-lucide="${isRestricted ? 'lock' : 'zap'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-amber-600'}"></i> ${isRestricted ? '練習問題（制限中）' : '練習問題に挑戦'}</span>
                                         <span class="text-[10px] opacity-75">${hasAdv ? (isRestricted ? '制限中' : 'PDF') : '準備中'}</span>
                                     </button>
                                     ${hasAdv ? `
-                                    <button onclick="jumpToSection('adv')" title="練習問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
+                                    <button type="button" onclick="jumpToSection('adv')" title="練習問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadAdvAns ? `onclick="window.open('${advAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadAdvAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
+                                    <button type="button" ${canDownloadAdvAns ? `onclick="window.open('${advAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadAdvAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'check-circle-2'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-neutral-700'}"></i> 
                                             ${isRestricted ? '練習の答え（制限中）' : '練習問題の答え・解説'}
@@ -3530,7 +3568,7 @@
                                         </span>
                                     </button>
                                     ${hasAdvAns ? `
-                                    <button onclick="jumpToSection('advAns')" title="練習問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
+                                    <button type="button" onclick="jumpToSection('advAns')" title="練習問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
@@ -4240,17 +4278,27 @@
         const ADSENSE_CONFIG = {
             client: 'ca-pub-8496238664250615',
             slots: {
-                'ad-slot-home-bottom': '',
-                'ad-slot-detail-bottom': '',
-                'ad-slot-search-bottom': '',
-                'ad-slot-subjects-bottom': ''
+                // ① インフィード広告（一覧カード直下：サイトデザインに溶け込み教材を邪魔しない）
+                'ad-slot-home-bottom': { slot: '1032460071', format: 'fluid', layoutKey: '-fb+5w+4e-db+86' },
+                'ad-slot-search-bottom': { slot: '1032460071', format: 'fluid', layoutKey: '-fb+5w+4e-db+86' },
+                'ad-slot-nyushi-bottom': { slot: '1032460071', format: 'fluid', layoutKey: '-fb+5w+4e-db+86' },
+                // ② タマベンスポンサー2（自動サイズ・全幅レスポンシブ：PDF操作・ページ読了後の高収益枠）
+                'ad-slot-detail-bottom': { slot: '4644402023', format: 'auto' },
+                'ad-slot-home-footer': { slot: '4644402023', format: 'auto' },
+                'ad-slot-search-form-bottom': { slot: '4644402023', format: 'auto' },
+                'ad-slot-subjects-bottom': { slot: '4644402023', format: 'auto' },
+                'ad-slot-users-bottom': { slot: '4644402023', format: 'auto' }
             }
         };
 
         function renderVisibleAdSlots() {
-            Object.entries(ADSENSE_CONFIG.slots).forEach(([containerId, slotId]) => {
+            Object.entries(ADSENSE_CONFIG.slots).forEach(([containerId, slotCfg]) => {
                 const container = document.getElementById(containerId);
                 if (!container) return;
+
+                const slotId = typeof slotCfg === 'object' && slotCfg !== null ? slotCfg.slot : slotCfg;
+                const adFormat = (typeof slotCfg === 'object' && slotCfg && slotCfg.format) ? slotCfg.format : 'fluid';
+                const layoutKey = (typeof slotCfg === 'object' && slotCfg && slotCfg.layoutKey) ? slotCfg.layoutKey : '-fb+5w+4e-db+86';
 
                 if (!slotId || String(slotId).trim() === '') {
                     container.classList.add('hidden');
@@ -4262,23 +4310,35 @@
                 if (container.dataset.adInitialized === 'true') return;
 
                 container.classList.remove('hidden');
+                const extraAttrs = adFormat === 'fluid'
+                    ? `data-ad-format="fluid"\n                             data-ad-layout-key="${layoutKey}"`
+                    : `data-ad-format="${adFormat}"\n                             data-full-width-responsive="true"`;
+
                 container.innerHTML = `
                     <span class="tamaben-ad-label">スポンサーリンク</span>
-                    <div class="max-w-4xl mx-auto overflow-hidden text-center">
+                    <div class="max-w-4xl mx-auto overflow-hidden">
                         <ins class="adsbygoogle"
                              style="display:block"
+                             ${extraAttrs}
                              data-ad-client="${ADSENSE_CONFIG.client}"
-                             data-ad-slot="${String(slotId).trim()}"
-                             data-ad-format="auto"
-                             data-full-width-responsive="true"></ins>
+                             data-ad-slot="${String(slotId).trim()}"></ins>
                     </div>
                 `;
                 container.dataset.adInitialized = 'true';
 
-                try {
-                    (window.adsbygoogle = window.adsbygoogle || []).push({});
-                } catch (e) {
-                    console.warn('[Tamaben] AdSense slot init:', e);
+                const pushAd = () => {
+                    try {
+                        if (container.offsetWidth === 0) return;
+                        (window.adsbygoogle = window.adsbygoogle || []).push({});
+                    } catch (e) {
+                        console.warn('[Tamaben] AdSense slot init:', e);
+                    }
+                };
+
+                if (container.offsetWidth > 0) {
+                    pushAd();
+                } else {
+                    requestAnimationFrame(pushAd);
                 }
             });
         }
@@ -5404,18 +5464,31 @@
                 loadingEls.push(loadingRow);
             });
 
-            const result = await TamabenAI.ask(q, aiChatHistory);
-            const replyText = result.text || TamabenAI.localSmartResponder(q);
+            let replyText = '';
+            let providerLabel = 'タマベンAI';
+            try {
+                const result = await TamabenAI.ask(q, aiChatHistory);
+                replyText = (result && result.text) || TamabenAI.localSmartResponder(q);
+                providerLabel = (result && result.provider) || providerLabel;
+            } catch (error) {
+                console.error('タマベンAIの回答取得に失敗しました:', error);
+                try {
+                    replyText = TamabenAI.localSmartResponder(q);
+                } catch (fallbackError) {
+                    replyText = '現在、タマベンAIに接続できません。時間をおいて、もう一度お試しください。';
+                }
+                replyText += '\n\n※現在、AIサービスへの接続が不安定なため、簡易回答を表示しています。';
+            } finally {
+                loadingEls.forEach(el => el.remove());
+                isAiBusy = false;
+                if (pageBtn) { pageBtn.disabled = false; pageBtn.textContent = '送信する'; }
+                if (drawerBtn) { drawerBtn.disabled = false; drawerBtn.textContent = '送信'; }
+            }
 
-            loadingEls.forEach(el => el.remove());
-            updateAiBadgeDisplay(result.provider || 'タマベンAI');
+            updateAiBadgeDisplay(providerLabel);
             aiChatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: replyText });
             const related = TamabenAI.findRelatedMaterial(q + ' ' + replyText);
             appendAiBubble('assistant', formatAiReplyHtml(replyText), related);
-
-            isAiBusy = false;
-            if (pageBtn) { pageBtn.disabled = false; pageBtn.textContent = '送信する'; }
-            if (drawerBtn) { drawerBtn.disabled = false; drawerBtn.textContent = '送信'; }
         }
 
         document.addEventListener('click', (e) => {
