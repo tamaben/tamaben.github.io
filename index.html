@@ -748,6 +748,9 @@
                     <div id="catalog-unit-pills-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
                 </div>
 
+                <!-- 教材欄：学年・学習範囲に合わせたおすすめピックアップ枠 -->
+                <div id="catalog-recommended-section" class="hidden mb-7"></div>
+
                 <div id="learning-materials-container" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 min-h-[40vh]"></div>
 
                 <!-- 広告枠① -->
@@ -1231,7 +1234,7 @@
             <div class="bg-white border border-neutral-200 rounded-2xl p-4 sm:p-6 shadow-2xs">
                 <div class="flex items-center gap-1.5 flex-wrap mb-4">
                     <span class="text-[11px] font-bold text-ink-subtle mr-1">例:</span>
-                    <button type="button" onclick="askAiExample('おすすめのプリントを教えて')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">おすすめプリント紹介</button>
+                    <button type="button" onclick="askAiExample('高校入試対策は？')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">高校入試対策は？</button>
                     <button type="button" onclick="askAiExample('数学「正の数・負の数」の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">数学の問題を出す</button>
                     <button type="button" onclick="askAiExample('英語「現在完了形」の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">英語の問題を出す</button>
                     <button type="button" onclick="askAiExample('国語の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">国語の問題を出す</button>
@@ -1241,7 +1244,7 @@
                 <div id="ai-chat-messages" class="space-y-3 min-h-[220px] max-h-[420px] overflow-y-auto pr-1 mb-4">
                     <div class="flex justify-start">
                         <div class="max-w-[90%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-4 py-3 text-xs leading-relaxed">
-                            こんにちは！タマベンAIです。勉強でわからないところの質問や、「〇〇の練習問題を3問作って」といった問題作成も気軽に話しかけてくださいね。
+                            こんにちは！タマベンAIです。勉強でわからないところの解説や、「高校入試対策は？」といった教材のご相談、「〇〇の問題を出して」といったテキスト問題作成も気軽に話しかけてくださいね。
                         </div>
                     </div>
                 </div>
@@ -1592,7 +1595,7 @@
         </div>
 
         <div class="px-3.5 pt-2.5 pb-2 border-b border-neutral-100 bg-neutral-50/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <button type="button" onclick="askAiExample('おすすめのプリントを教えて', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">おすすめ教材</button>
+            <button type="button" onclick="askAiExample('高校入試対策は？', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">高校入試対策は？</button>
             <button type="button" onclick="askAiExample('数学の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">数学の問題</button>
             <button type="button" onclick="askAiExample('英語の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">英語の問題</button>
             <button type="button" onclick="askAiExample('国語の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">国語の問題</button>
@@ -1602,7 +1605,7 @@
         <div id="ai-drawer-messages" class="flex-grow overflow-y-auto p-3.5 space-y-2.5 bg-white">
             <div class="flex justify-start">
                 <div class="max-w-[90%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed">
-                    こんにちは！タマベンAIです。勉強でわからないところの質問や、「〇〇の練習問題を3問作って」といった問題作成も気軽に話しかけてくださいね。
+                    こんにちは！タマベンAIです。わからない問題の解説や、「高校入試対策は？」といった教材のご相談、「〇〇の問題を出して」といったテキスト問題作成も気軽に話しかけてくださいね。
                 </div>
             </div>
         </div>
@@ -2959,6 +2962,109 @@
             }
         }
 
+        function getRecommendedMaterialsForCatalog(tabItems = []) {
+            const printable = tabItems.filter(m => hasAnyPrintable(m) && !m.downloadRestricted);
+            if (printable.length === 0) return { items: [], reasonLabel: '' };
+
+            const savedGrade = (typeof userSettings !== 'undefined' && userSettings && userSettings.grade && userSettings.registered)
+                ? String(userSettings.grade)
+                : '';
+
+            // 1. マイページで学年が設定されており、現在のタブと一致する場合はその学年の学習範囲を優先
+            if (savedGrade) {
+                const gradeMatches = printable.filter(m => String(m.grade) === savedGrade);
+                if (gradeMatches.length > 0) {
+                    // 中3の場合は高校入試範囲もあわせて提案
+                    if (savedGrade.includes('中学3')) {
+                        const nyushiMatches = printable.filter(m => (m.tags && m.tags.includes('高校入試')) || String(m.grade).includes('入試'));
+                        const merged = [...gradeMatches, ...nyushiMatches.filter(n => !gradeMatches.some(g => g.id === n.id))];
+                        return { items: merged.slice(0, 2), reasonLabel: `${savedGrade}・入試範囲のおすすめ` };
+                    }
+                    return { items: gradeMatches.slice(0, 2), reasonLabel: `${savedGrade}の学習範囲におすすめ` };
+                }
+            }
+
+            // 2. 教科・単元フィルター選択中はその範囲の基礎単元を優先
+            if (activeSubjectFilter) {
+                return { items: printable.slice(0, 1), reasonLabel: `${activeSubjectFilter}の重要単元おすすめ` };
+            }
+
+            // 3. デフォルト：各学年の土台となる導入単元（中1正負の数・中3文法・高校入試長文）からバランスよく選定
+            const picks = [];
+            const firstJunior = printable.find(m => m.id === 'chu1-su1') || printable[0];
+            if (firstJunior) picks.push(firstJunior);
+            const secondPick = printable.find(m => m.id === 'j3-e-03') || printable.find(m => m.id !== firstJunior.id);
+            if (secondPick && !picks.some(p => p.id === secondPick.id)) picks.push(secondPick);
+
+            return { items: picks.slice(0, 2), reasonLabel: '学年・単元の重要ポイントから厳選' };
+        }
+
+        function renderCatalogRecommendedSection(filteredItems = []) {
+            const box = document.getElementById('catalog-recommended-section');
+            if (!box) return [];
+
+            // 単元で1件まで絞り込んでいる時は重複感を防ぐため控えめに非表示
+            if (activeUnitFilter) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return [];
+            }
+
+            const { items: recItems, reasonLabel } = getRecommendedMaterialsForCatalog(filteredItems);
+            if (!recItems || recItems.length === 0) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return [];
+            }
+
+            box.classList.remove('hidden');
+            const cardsHtml = recItems.map(item => {
+                const info = (typeof TamabenAI !== 'undefined' && TamabenAI.getMaterialInfoSummary)
+                    ? TamabenAI.getMaterialInfoSummary(item)
+                    : { level: '基本〜標準', summary: '重要単元の基礎から確認できる解答付きプリントです。' };
+                const safeId = String(item.id).replace(/'/g, '');
+                return `
+                    <div onclick="openRelatedMaterialFromAi('${safeId}')" class="cursor-pointer group bg-white border border-neutral-200 hover:border-ink rounded-xl p-3.5 sm:p-4 transition-all shadow-2xs flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black">
+                                        ★ おすすめ
+                                    </span>
+                                    <span class="text-[10.5px] font-bold text-ink-muted">${item.grade} • ${item.subject}</span>
+                                </div>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-ink-light border border-neutral-200">${info.level}</span>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-black text-ink group-hover:text-neutral-700 transition-colors mb-1">${item.title}</h3>
+                            <p class="text-[11px] text-ink-muted leading-relaxed line-clamp-2">${info.summary}</p>
+                        </div>
+                        <div class="pt-2 border-t border-neutral-100 flex items-center justify-between text-[10.5px]">
+                            <span class="text-ink-subtle font-medium">学習範囲：${item.unit || item.title}（解答・解説付き）</span>
+                            <span class="font-bold text-ink group-hover:translate-x-0.5 transition-transform">プリントを開く &rarr;</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="bg-neutral-50/90 border border-neutral-200/90 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-md bg-ink text-white flex items-center justify-center text-[11px] font-black">★</span>
+                            <h2 class="text-xs sm:text-sm font-black text-ink">おすすめピックアップ教材</h2>
+                            <span class="text-[10.5px] font-bold text-ink-muted bg-white px-2 py-0.5 rounded-full border border-neutral-200">${reasonLabel}</span>
+                        </div>
+                        <button type="button" onclick="navigate('#mypage')" class="text-[10.5px] font-bold text-ink-muted hover:text-ink underline underline-offset-2">学年設定に合わせる</button>
+                    </div>
+                    <div class="grid grid-cols-1 ${recItems.length > 1 ? 'md:grid-cols-2' : ''} gap-3">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+
+            return recItems.map(m => m.id);
+        }
+
         function renderMaterials() {
             updateCatalogUnits();
             const container = document.getElementById('learning-materials-container');
@@ -2976,6 +3082,8 @@
                 if (filterValue === 'unavailable') matchFilter = !hasAnyMaterial;
                 return matchTab && matchSubjectChip && matchUnitChip && matchFilter;
             });
+
+            const recommendedIds = renderCatalogRecommendedSection(filtered);
 
             if(filtered.length === 0) {
                 let emptyMsg = '該当する教材プリントがありません。';
@@ -2999,6 +3107,7 @@
             filtered.forEach((item, index) => {
                 const hasAnyMaterial = hasAnyPrintable(item);
                 const isRestricted = !!item.downloadRestricted;
+                const isRecommended = recommendedIds.includes(item.id);
                 const canvasId = `pdf-thumb-${Date.now()}-${index}`;
                 const card = document.createElement('div');
                 card.className = `paper-card card-appear flex flex-col select-none ${hasAnyMaterial ? 'card-available group' : 'card-unavailable'}`;
@@ -3008,6 +3117,11 @@
                     <div class="a4-viewport relative overflow-hidden flex items-center justify-center ${!hasAnyMaterial ? 'bg-neutral-100/70' : ''}">
                         <i data-lucide="loader-2" class="w-5 h-5 pdf-loading animate-spin text-ink-subtle absolute"></i>
                         <canvas id="${canvasId}" class="w-full h-full object-cover"></canvas>
+                        ${isRecommended && hasAnyMaterial ? `
+                            <span class="absolute top-2 left-2 bg-emerald-700 text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-sm z-10 flex items-center gap-1">
+                                ★ おすすめ
+                            </span>
+                        ` : ''}
                         ${isRestricted ? `
                             <span class="absolute top-2 right-2 bg-amber-600 text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-sm z-10 flex items-center gap-1">
                                 <i data-lucide="lock" class="w-2.5 h-2.5"></i> 一時制限中
@@ -5040,7 +5154,7 @@
                 return [
                     'あなたは学習プリントサイト「タマベン」の公式AI「タマベンAI」です。',
                     '【大切な振る舞いルール】',
-                    '1. おすすめのプリントを聞かれたときは、公開中プリントの中身・構成・難易度レベルを踏まえて、押しつけがましくならない自然なトーンで1〜2点紹介してください。',
+                    '1. 自分から勝手にプリントを宣伝せず、ユーザーから「高校入試対策は？」「中1数学のプリントはある？」「おすすめの教材は？」のように聞かれたときに、該当する公開中プリントの中身・学習範囲・レベルを分かりやすく説明して紹介してください。',
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
                     activeContext,
@@ -5357,19 +5471,47 @@
                 const lower = q.toLowerCase();
                 const activeItem = this.getActiveDetailItem();
 
-                // おすすめプリントの相談
-                if (/(おすすめ|紹介|どのプリント|良いもの|いいプリント)/.test(q) && !/(問題.*作って|問題.*出して)/.test(q)) {
+                // 高校入試対策や特定学年・教科のおすすめ教材についての質問（問題出題リクエストではない場合）
+                const isExplicitProblemReq = /(問題.*(作って|出して|出題)|[1-9１-９]\s*問|クイズ|ドリル)/.test(q);
+                if (!isExplicitProblemReq) {
                     const published = this.getPublishedMaterials();
-                    if (published.length > 0) {
-                        const picks = published.slice(0, 3).map(m => {
-                            const info = this.getMaterialInfoSummary(m);
-                            return `・**${m.grade} ${m.subject}「${m.title}」**（レベル：${info.level}）\n  ${info.summary}`;
-                        });
-                        return [
-                            '現在公開中のタマベン教材から、取り組みやすいプリントをピックアップしました！',
-                            ...picks,
-                            '\n気になる単元があれば「その単元の問題を3問出して」と言ってもらえれば、このチャット上でテキスト問題を出題します！'
-                        ].join('\n');
+
+                    // 1. 「高校入試対策は？」「受験対策のおすすめは？」などの質問
+                    if (/(高校入試|入試対策|受験対策|受験用)/.test(q)) {
+                        const nyushiList = published.filter(m => (m.tags && m.tags.includes('高校入試')) || String(m.grade).includes('入試'));
+                        if (nyushiList.length > 0) {
+                            const descLines = nyushiList.map(m => {
+                                const info = this.getMaterialInfoSummary(m);
+                                return `・**${m.grade} ${m.subject}「${m.title}」**\n  レベル：${info.level}\n  内容：${info.summary}`;
+                            });
+                            return [
+                                '高校入試対策でしたら、こちらのプリントがおすすめです！',
+                                ...descLines,
+                                '\nあわせて中3の重要文法である「Unit 1 受動態」「Unit 2 現在完了形」も入試の土台固めに最適です。下のリンクからすぐ開けますし、「長文や文法の問題を出して」と言ってもらえればテキスト問題も出題します！'
+                            ].join('\n');
+                        }
+                    }
+
+                    // 2. 学年別・教科別のプリント質問（例：「中1のおすすめは？」「英語のプリントはある？」）
+                    if (/(おすすめ|紹介|どのプリント|何がある|プリント.*ある|対策は)/.test(q)) {
+                        let matched = published;
+                        if (/(中1|中学1|１年)/.test(q)) matched = published.filter(m => String(m.grade).includes('1年'));
+                        else if (/(中3|中学3|３年)/.test(q)) matched = published.filter(m => String(m.grade).includes('3年') || (m.tags && m.tags.includes('中3')));
+                        else if (/(英語)/.test(q)) matched = published.filter(m => m.subject === '英語');
+                        else if (/(数学)/.test(q)) matched = published.filter(m => m.subject === '数学');
+
+                        const targetList = matched.length > 0 ? matched : published;
+                        if (targetList.length > 0) {
+                            const picks = targetList.slice(0, 3).map(m => {
+                                const info = this.getMaterialInfoSummary(m);
+                                return `・**${m.grade} ${m.subject}「${m.title}」**（レベル：${info.level}）\n  ${info.summary}`;
+                            });
+                            return [
+                                'ご希望に合うタマベンのおすすめプリントはこちらです！',
+                                ...picks,
+                                '\n「この単元の問題を3問出して」と話しかけてもらえれば、チャット上でテキスト問題も出題できます！'
+                            ].join('\n');
+                        }
                     }
                 }
 
@@ -5447,8 +5589,8 @@
 
                 return [
                     'タマベンAI（内蔵サポートモード）がお答えします！',
-                    '・「英語の問題を出して」「数学の問題を3問出して」「国語の問題を出して」「社会の問題を出して」のように送ると、各教科の正しいフォントでテキスト問題を出題します！',
-                    '・計算式（例：(-4) - (-7)）や単元の質問も気軽に送ってくださいね。'
+                    '・「高校入試対策は？」「中1数学のおすすめは？」と聞いてもらえれば、条件に合うおすすめプリントをご紹介します。',
+                    '・「英語の問題を出して」「数学の問題を3問出して」「国語の問題を出して」「社会の問題を出して」のように送ると、各教科の正しいフォントでテキスト問題を出題します！'
                 ].join('\n');
             },
 
@@ -5537,43 +5679,10 @@
         window.TamabenAI = TamabenAI;
 
         function buildInitialAiGreetingHtml() {
-            const pick = TamabenAI.pickRecommendedMaterial();
-            if (!pick) {
-                return `
-                    <div class="flex justify-start">
-                        <div class="max-w-[92%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed">
-                            こんにちは！タマベンAIです。わからない問題の質問や、「英語・数学・国語・社会の問題を出して」といったテキスト出題も気軽に話しかけてくださいね。
-                        </div>
-                    </div>
-                `;
-            }
-            // バックグラウンドで該当PDFの中身もキャッシュしておく
-            TamabenAI.inspectPdfContentIfAvailable(pick);
-            const info = TamabenAI.getMaterialInfoSummary(pick);
-            const safeId = escapeAiHtml(String(pick.id).replace(/'/g, ''));
-            const safeGrade = escapeAiHtml(pick.grade);
-            const safeSubject = escapeAiHtml(pick.subject);
-            const safeTitle = escapeAiHtml(pick.title);
-            const safeLevel = escapeAiHtml(info.level);
-            const safeSummary = escapeAiHtml(info.summary);
-
             return `
                 <div class="flex justify-start">
-                    <div class="max-w-[93%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed space-y-2">
-                        <p>こんにちは！タマベンAIです。質問への解説や、その場で解ける問題作成をお手伝いします。</p>
-                        <div class="bg-white border border-neutral-200/90 rounded-xl p-2.5 text-[11.5px] leading-relaxed">
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="font-bold text-ink">📄 今日のピックアップ教材</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-ink-muted border border-neutral-200">${safeLevel}</span>
-                            </div>
-                            <p class="font-bold text-ink mb-0.5">${safeGrade}・${safeSubject}「${safeTitle}」</p>
-                            <p class="text-ink-muted text-[11px]">${safeSummary}</p>
-                            <div class="mt-2 pt-1.5 border-t border-neutral-100 flex items-center flex-wrap gap-3">
-                                <button type="button" onclick="openRelatedMaterialFromAi('${safeId}')" class="text-[11px] font-bold text-ink underline underline-offset-2 hover:opacity-75">プリントを見る &rarr;</button>
-                                <button type="button" onclick="askAiExample('${safeSubject}「${safeTitle}」の確認問題を3問出して')" class="text-[11px] font-bold text-emerald-700 hover:underline underline-offset-2">この単元の問題をテキストで解く</button>
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-ink-muted">※「問題を出して」と話しかけてもらえれば、PDFではなくチャット上のテキスト（教科ごとの見やすいフォント）ですぐに出題します。</p>
+                    <div class="max-w-[90%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed">
+                        こんにちは！タマベンAIです。わからない問題の解説や、「高校入試対策は？」といった教材のご相談、「〇〇の問題を出して」といったテキスト問題作成も気軽に話しかけてくださいね。
                     </div>
                 </div>
             `;
@@ -5744,7 +5853,7 @@
 
             const activeItem = TamabenAI.getActiveDetailItem();
             const subjectKey = detectAiSubjectKey(q + ' ' + (activeItem ? activeItem.subject : ''), replyText);
-            const isProblemReply = /(問題|問\d|第\d問|【解答|答え)/.test(q + ' ' + replyText);
+            const isProblemReply = /(テキスト演習・全|問1\.|第1問|【解答・ワンポイント解説】)/.test(replyText) || /(問題.*(作って|出して|出題)|[1-9１-９]\s*問)/.test(q);
             const related = isProblemReply ? null : TamabenAI.findRelatedMaterial(q + ' ' + replyText);
 
             appendAiBubble('assistant', formatAiReplyHtml(replyText, subjectKey), related, subjectKey);
