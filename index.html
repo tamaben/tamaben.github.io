@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -10,7 +10,6 @@
     <link rel="apple-touch-icon" href="./icon.png">
 
     <meta name="description" content="タマベンは、小学生・中学生・高校生向けの無料学習プリントサイトです。日々の勉強、学校の予習・復習、基礎固め、定期テスト対策から受験の基礎復習まで、教科書単元に沿ったA4プリントを会員登録不要・PDFで無料ダウンロード＆印刷できます。全問答え・解説付き。">
-    <meta name="author" content="タマベンチーム">
     <meta name="keywords" content="タマベン, タマベンAI, 無料学習教材, 無料プリント, 学習プリント, 日々の勉強, 予習復習, 家庭学習, 定期テスト対策, 基礎学習, ドリル 無料, 中学生 無料プリント, 小学生 無料プリント, 高校生 無料プリント, 単元別プリント, 答え付き, PDF">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" id="canonical-link" href="https://tamaben.github.io/">
@@ -149,10 +148,10 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8496238664250615"
          crossorigin="anonymous"></script>
 
-    <!-- Fonts -->
+    <!-- Fonts（教科別正統フォント対応：国語明朝・社会/理科ゴシック・英語欧文・数学数式） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
     
     <!-- Scripts & Libs -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -299,16 +298,6 @@
             background-image: 
                 linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
-        }
-
-        /* キーボード操作時にフォーカス位置を見失わないようにする */
-        :focus-visible {
-            outline: 3px solid #2563eb;
-            outline-offset: 3px;
-        }
-        button:focus:not(:focus-visible),
-        a:focus:not(:focus-visible) {
-            outline: none;
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -515,6 +504,34 @@
             display: none !important;
         }
 
+        /* タマベンAI：教科別専用テキストフォント（PDF形式ではなくチャット内正統テキスト表示） */
+        .ai-subject-english {
+            font-family: 'Libre Baskerville', 'Times New Roman', 'Noto Sans JP', serif;
+            letter-spacing: 0.012em;
+            line-height: 1.75;
+        }
+        .ai-subject-kokugo {
+            font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+            letter-spacing: 0.03em;
+            line-height: 1.85;
+        }
+        .ai-subject-social {
+            font-family: 'Noto Sans JP', 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+            letter-spacing: 0.015em;
+            line-height: 1.75;
+        }
+        .ai-subject-math {
+            font-family: 'STIX Two Text', 'Cambria Math', 'Noto Sans JP', serif;
+            font-variant-numeric: lining-nums tabular-nums;
+            letter-spacing: 0.015em;
+            line-height: 1.8;
+        }
+        .ai-math-var {
+            font-family: 'STIX Two Text', 'Times New Roman', serif;
+            font-style: italic;
+            padding: 0 0.05em;
+        }
+
         /* タブレット手書きノート背景＆ペンレイヤー */
         .paper-tint-warm {
             background-color: #fdfaf3 !important;
@@ -563,22 +580,21 @@
     </style>
 </head>
 <body class="font-sans antialiased text-ink selection:bg-neutral-900 selection:text-white">
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-ink focus:shadow-lg">本文へスキップ</a>
 
     <!-- ヘッダー -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-ink-border transition-all">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
-            <button type="button" onclick="navigate('#home')" class="active:scale-95 transition-all outline-none flex items-center">
+            <button onclick="navigate('#home')" class="active:scale-95 transition-all outline-none flex items-center">
                 <img src="logo.svg" alt="タマベン" class="h-6 md:h-8 w-auto" onerror="this.outerHTML='<span class=\'font-black text-ink text-lg tracking-tight\'>タマベン</span>'">
             </button>
 
-            <nav aria-label="メインナビゲーション" class="hidden md:flex items-center gap-1 text-xs font-semibold text-ink-light">
-                <button type="button" id="nav-btn-home" onclick="navigate('#home')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材トップ</button>
-                <button type="button" id="nav-btn-nyushi" onclick="navigate('#nyushi')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">高校入試</button>
-                <button type="button" id="nav-btn-subjects" onclick="navigate('#subjects')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">全教科一覧</button>
-                <button type="button" id="nav-btn-search" onclick="navigate('#search')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材を検索</button>
-                <button type="button" id="nav-btn-ai" onclick="navigate('#ai')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">タマベンAI</button>
-                <button type="button" id="nav-btn-users" onclick="navigate('#users')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">学習者・保護者の方へ</button>
+            <nav class="hidden md:flex items-center gap-1 text-xs font-semibold text-ink-light">
+                <button id="nav-btn-home" onclick="navigate('#home')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材トップ</button>
+                <button id="nav-btn-nyushi" onclick="navigate('#nyushi')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">高校入試</button>
+                <button id="nav-btn-subjects" onclick="navigate('#subjects')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">全教科一覧</button>
+                <button id="nav-btn-search" onclick="navigate('#search')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材を検索</button>
+                <button id="nav-btn-ai" onclick="navigate('#ai')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">タマベンAI</button>
+                <button id="nav-btn-users" onclick="navigate('#users')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">学習者・保護者の方へ</button>
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3">
@@ -587,7 +603,7 @@
                     <span id="user-grade-label" class="text-xs font-bold text-ink">小学1年生</span>
                 </div>
 
-                <button type="button" onclick="handleUserMenu()" class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg bg-ink text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-95">
+                <button onclick="handleUserMenu()" class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg bg-ink text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-95">
                     <i data-lucide="user" class="w-3.5 h-3.5"></i>
                     <span id="login-btn-label">マイページ</span>
                 </button>
@@ -595,26 +611,18 @@
         </div>
 
         <div class="md:hidden border-t border-neutral-100 bg-white/95 px-2 py-1.5 shadow-2xs">
-            <nav aria-label="モバイルナビゲーション" class="flex items-center justify-between w-full gap-0.5 sm:gap-1">
-                <button type="button" id="mnav-btn-home" onclick="navigate('#home')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">トップ</button>
-                <button type="button" id="mnav-btn-nyushi" onclick="navigate('#nyushi')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">高校入試</button>
-                <button type="button" id="mnav-btn-subjects" onclick="navigate('#subjects')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">全教科</button>
-                <button type="button" id="mnav-btn-search" onclick="navigate('#search')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">検索</button>
-                <button type="button" id="mnav-btn-ai" onclick="navigate('#ai')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">AI</button>
-                <button type="button" id="mnav-btn-users" onclick="navigate('#users')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap tracking-tight text-center shrink-0">保護者</button>
+            <nav class="flex items-center justify-between w-full gap-0.5 sm:gap-1">
+                <button id="mnav-btn-home" onclick="navigate('#home')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">トップ</button>
+                <button id="mnav-btn-nyushi" onclick="navigate('#nyushi')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">高校入試</button>
+                <button id="mnav-btn-subjects" onclick="navigate('#subjects')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">全教科</button>
+                <button id="mnav-btn-search" onclick="navigate('#search')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">検索</button>
+                <button id="mnav-btn-ai" onclick="navigate('#ai')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">AI</button>
+                <button id="mnav-btn-users" onclick="navigate('#users')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap tracking-tight text-center shrink-0">保護者</button>
             </nav>
         </div>
     </header>
 
-    <main id="main-content" tabindex="-1" class="min-h-screen">
-        <noscript>
-            <section class="max-w-3xl mx-auto px-4 py-8">
-                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-                    <h1 class="font-bold mb-2">タマベンの一部機能にはJavaScriptが必要です</h1>
-                    <p>教材検索やプレビューなどを利用するには、ブラウザのJavaScriptを有効にしてください。公開中の教材PDFへのリンクは、ページ下部の「学年別・教科別 無料プリント一覧」から直接開けます。</p>
-                </div>
-            </section>
-        </noscript>
+    <main class="min-h-screen">
         
         <!-- 01 トップページ -->
         <div id="view-home" class="view-section">
@@ -629,7 +637,7 @@
 
                     <p class="text-xs sm:text-sm text-ink-muted max-w-xl mx-auto mb-8 font-medium leading-relaxed" style="text-wrap: pretty;">
                         <span class="inline-block">タマベンチームの教材は、</span><span class="inline-block">楽しく学んでほしいという</span><span class="inline-block">願いを込めて</span><span class="inline-block">作成しています。</span><br class="hidden sm:inline"/>
-                        <span class="inline-block">公開中の教材は、</span><span class="inline-block">内容を確認してから</span><span class="inline-block">ご利用いただけます。</span><br class="hidden sm:inline"/><span class="inline-block">新しい単元のプリントも</span><span class="inline-block">順次追加しています。</span>
+                        <span class="inline-block">個人で作成しているため、</span><span class="inline-block">教材数は少ないですが</span><span class="inline-block">ご了承ください。</span>
                     </p>
 
                     <div class="max-w-xl mx-auto px-2">
@@ -692,7 +700,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="loadAnnouncements(false)" title="最新のお知らせを再取得" class="text-xs text-ink-muted hover:text-ink px-2.5 py-1 rounded-lg hover:bg-neutral-100 transition-colors flex items-center gap-1 active:scale-95">
+                            <button onclick="loadAnnouncements(false)" title="最新のお知らせを再取得" class="text-xs text-ink-muted hover:text-ink px-2.5 py-1 rounded-lg hover:bg-neutral-100 transition-colors flex items-center gap-1 active:scale-95">
                                 <i data-lucide="refresh-cw" class="w-3 h-3 sm:w-3.5 sm:h-3.5" id="news-refresh-icon"></i>
                                 <span class="text-[11px] font-bold">更新</span>
                             </button>
@@ -713,9 +721,9 @@
                 <div class="space-y-4 mb-8">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ink-border">
                         <div class="inline-flex bg-neutral-200/80 p-1 rounded-xl self-start">
-                            <button type="button" onclick="switchTab('elementary')" id="tab-elementary" class="tab-btn active px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">小学生プリント</button>
-                            <button type="button" onclick="switchTab('junior')" id="tab-junior" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">中学生プリント</button>
-                            <button type="button" onclick="switchTab('high')" id="tab-high" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">高校生プリント</button>
+                            <button onclick="switchTab('elementary')" id="tab-elementary" class="tab-btn active px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">小学生プリント</button>
+                            <button onclick="switchTab('junior')" id="tab-junior" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">中学生プリント</button>
+                            <button onclick="switchTab('high')" id="tab-high" class="tab-btn px-3.5 sm:px-5 py-2 rounded-lg text-xs font-black whitespace-nowrap">高校生プリント</button>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 self-end sm:self-auto">
@@ -977,7 +985,7 @@
                     <input type="text" id="search-keyword" onkeydown="if(event.key==='Enter'){executeSearch();}" placeholder="自由キーワード（例：正の数、受動態、現在完了など／Enterで即検索）" class="w-full bg-transparent outline-none font-bold text-xs text-ink placeholder:text-neutral-400">
                 </div>
 
-                <button type="button" onclick="executeSearch()" class="w-full py-3 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 active:scale-[0.99]">
+                <button onclick="executeSearch()" class="w-full py-3 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 active:scale-[0.99]">
                     <i data-lucide="search" class="w-4 h-4"></i> この条件でプリントを検索
                 </button>
             </div>
@@ -1013,7 +1021,7 @@
                     <span class="text-xs font-bold text-ink-muted uppercase tracking-wider" id="search-result-tag">Search Results</span>
                     <h2 class="text-xl sm:text-2xl font-black text-ink mt-0.5" id="search-results-title">検索結果一覧</h2>
                 </div>
-                <button type="button" onclick="navigate('#search')" class="px-4 py-2 border border-neutral-300 bg-white rounded-lg text-xs font-bold hover:bg-neutral-50 transition-colors">
+                <button onclick="navigate('#search')" class="px-4 py-2 border border-neutral-300 bg-white rounded-lg text-xs font-bold hover:bg-neutral-50 transition-colors">
                     条件を変更して再検索
                 </button>
             </div>
@@ -1026,7 +1034,7 @@
 
         <!-- 04 教材詳細ページ -->
         <div id="view-detail" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <button type="button" onclick="navigateBackFromDetail()" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs mb-6 transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
+            <button onclick="navigateBackFromDetail()" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs mb-6 transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 一覧に戻る
             </button>
             
@@ -1040,7 +1048,7 @@
         <div id="view-nyushi" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
             <!-- パンくず・戻る -->
             <div class="flex items-center justify-between mb-6">
-                <button type="button" onclick="navigate('#home')" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
+                <button onclick="navigate('#home')" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 教材トップへ戻る
                 </button>
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted bg-white border border-neutral-200 px-3 py-1 rounded-full shadow-2xs">
@@ -1151,58 +1159,58 @@
             </div>
 
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-8">
-                <button type="button" onclick="switchSubjectCategory('elem')" class="subj-cat-tab active px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">小学校</button>
-                <button type="button" onclick="switchSubjectCategory('jhs')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">中学校</button>
-                <button type="button" onclick="switchSubjectCategory('hs_gen')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">高校（普通科）</button>
-                <button type="button" onclick="switchSubjectCategory('hs_tech')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">工業高校</button>
-                <button type="button" onclick="switchSubjectCategory('hs_comm')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">商業高校</button>
+                <button onclick="switchSubjectCategory('elem')" class="subj-cat-tab active px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">小学校</button>
+                <button onclick="switchSubjectCategory('jhs')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">中学校</button>
+                <button onclick="switchSubjectCategory('hs_gen')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">高校（普通科）</button>
+                <button onclick="switchSubjectCategory('hs_tech')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">工業高校</button>
+                <button onclick="switchSubjectCategory('hs_comm')" class="subj-cat-tab px-4 py-2 text-xs font-bold rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 shrink-0">商業高校</button>
             </div>
 
             <div class="bg-white p-6 sm:p-8 rounded-2xl border border-neutral-200">
                 <div id="scat-elem" class="scat-block grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" onclick="quickSearchBySubject('国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
-                    <button type="button" onclick="quickSearchBySubject('算数', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">算数</button>
-                    <button type="button" onclick="quickSearchBySubject('理科', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
-                    <button type="button" onclick="quickSearchBySubject('社会', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
-                    <button type="button" onclick="quickSearchBySubject('生活', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生活</button>
-                    <button type="button" onclick="quickSearchBySubject('音楽', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">音楽</button>
-                    <button type="button" onclick="quickSearchBySubject('図画工作', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">図画工作</button>
-                    <button type="button" onclick="quickSearchBySubject('外国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">外国語</button>
+                    <button onclick="quickSearchBySubject('国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
+                    <button onclick="quickSearchBySubject('算数', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">算数</button>
+                    <button onclick="quickSearchBySubject('理科', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
+                    <button onclick="quickSearchBySubject('社会', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
+                    <button onclick="quickSearchBySubject('生活', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生活</button>
+                    <button onclick="quickSearchBySubject('音楽', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">音楽</button>
+                    <button onclick="quickSearchBySubject('図画工作', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">図画工作</button>
+                    <button onclick="quickSearchBySubject('外国語', 'elementary')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">外国語</button>
                 </div>
 
                 <div id="scat-jhs" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" onclick="quickSearchBySubject('国語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
-                    <button type="button" onclick="quickSearchBySubject('数学', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学</button>
-                    <button type="button" onclick="quickSearchBySubject('理科', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
-                    <button type="button" onclick="quickSearchBySubject('社会', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
-                    <button type="button" onclick="quickSearchBySubject('英語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">英語</button>
-                    <button type="button" onclick="quickSearchBySubject('技術', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">技術</button>
-                    <button type="button" onclick="quickSearchBySubject('家庭', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">家庭</button>
-                    <button type="button" onclick="quickSearchBySubject('保健体育', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">保健体育</button>
+                    <button onclick="quickSearchBySubject('国語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">国語</button>
+                    <button onclick="quickSearchBySubject('数学', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学</button>
+                    <button onclick="quickSearchBySubject('理科', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">理科</button>
+                    <button onclick="quickSearchBySubject('社会', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">社会</button>
+                    <button onclick="quickSearchBySubject('英語', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">英語</button>
+                    <button onclick="quickSearchBySubject('技術', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">技術</button>
+                    <button onclick="quickSearchBySubject('家庭', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">家庭</button>
+                    <button onclick="quickSearchBySubject('保健体育', 'junior')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">保健体育</button>
                 </div>
 
                 <div id="scat-hs_gen" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" onclick="quickSearchBySubject('現代の国語', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">現代の国語</button>
-                    <button type="button" onclick="quickSearchBySubject('言語文化', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">言語文化</button>
-                    <button type="button" onclick="quickSearchBySubject('数学Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学Ⅰ</button>
-                    <button type="button" onclick="quickSearchBySubject('物理基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">物理基礎</button>
-                    <button type="button" onclick="quickSearchBySubject('化学基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">化学基礎</button>
-                    <button type="button" onclick="quickSearchBySubject('生物基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生物基礎</button>
-                    <button type="button" onclick="quickSearchBySubject('情報Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報Ⅰ</button>
+                    <button onclick="quickSearchBySubject('現代の国語', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">現代の国語</button>
+                    <button onclick="quickSearchBySubject('言語文化', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">言語文化</button>
+                    <button onclick="quickSearchBySubject('数学Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">数学Ⅰ</button>
+                    <button onclick="quickSearchBySubject('物理基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">物理基礎</button>
+                    <button onclick="quickSearchBySubject('化学基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">化学基礎</button>
+                    <button onclick="quickSearchBySubject('生物基礎', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">生物基礎</button>
+                    <button onclick="quickSearchBySubject('情報Ⅰ', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報Ⅰ</button>
                 </div>
 
                 <div id="scat-hs_tech" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" onclick="quickSearchBySubject('電気回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電気回路</button>
-                    <button type="button" onclick="quickSearchBySubject('電子回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電子回路</button>
-                    <button type="button" onclick="quickSearchBySubject('プログラミング技術', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">プログラミング技術</button>
-                    <button type="button" onclick="quickSearchBySubject('機械設計', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-left text-xs">機械設計</button>
+                    <button onclick="quickSearchBySubject('電気回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電気回路</button>
+                    <button onclick="quickSearchBySubject('電子回路', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">電子回路</button>
+                    <button onclick="quickSearchBySubject('プログラミング技術', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">プログラミング技術</button>
+                    <button onclick="quickSearchBySubject('機械設計', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-left text-xs">機械設計</button>
                 </div>
 
                 <div id="scat-hs_comm" class="scat-block hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <button type="button" onclick="quickSearchBySubject('簿記', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">簿記</button>
-                    <button type="button" onclick="quickSearchBySubject('原価計算', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">原価計算</button>
-                    <button type="button" onclick="quickSearchBySubject('マーケティング', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">マーケティング</button>
-                    <button type="button" onclick="quickSearchBySubject('情報処理', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報処理</button>
+                    <button onclick="quickSearchBySubject('簿記', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">簿記</button>
+                    <button onclick="quickSearchBySubject('原価計算', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">原価計算</button>
+                    <button onclick="quickSearchBySubject('マーケティング', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">マーケティング</button>
+                    <button onclick="quickSearchBySubject('情報処理', 'high')" class="p-4 bg-canvas border border-neutral-200 hover:border-ink rounded-xl font-bold text-xs text-left">情報処理</button>
                 </div>
             </div>
 
@@ -1223,10 +1231,11 @@
             <div class="bg-white border border-neutral-200 rounded-2xl p-4 sm:p-6 shadow-2xs">
                 <div class="flex items-center gap-1.5 flex-wrap mb-4">
                     <span class="text-[11px] font-bold text-ink-subtle mr-1">例:</span>
-                    <button type="button" onclick="askAiExample('正の数・負の数の計算のコツを教えて')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">正負の数のコツ</button>
-                    <button type="button" onclick="askAiExample('英語の受動態ってどうやって作るの？')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">受動態の作り方</button>
-                    <button type="button" onclick="askAiExample('中学1年数学「正の数・負の数」の確認問題を3問（答え付きで）作って')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">正負の問題を3問作成</button>
-                    <button type="button" onclick="askAiExample('中学3年英語「現在完了形」の確認問題を3問（答え付きで）作って')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">現在完了の問題を作成</button>
+                    <button type="button" onclick="askAiExample('おすすめのプリントを教えて')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">おすすめプリント紹介</button>
+                    <button type="button" onclick="askAiExample('数学「正の数・負の数」の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">数学の問題を出す</button>
+                    <button type="button" onclick="askAiExample('英語「現在完了形」の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">英語の問題を出す</button>
+                    <button type="button" onclick="askAiExample('国語の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">国語の問題を出す</button>
+                    <button type="button" onclick="askAiExample('社会（歴史・地理）の問題を3問出して')" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">社会の問題を出す</button>
                 </div>
 
                 <div id="ai-chat-messages" class="space-y-3 min-h-[220px] max-h-[420px] overflow-y-auto pr-1 mb-4">
@@ -1317,7 +1326,7 @@
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-neutral-100 flex justify-end">
-                    <button type="button" onclick="saveMyPageSettings()" class="px-6 py-2.5 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm active:scale-95 transition-all">
+                    <button onclick="saveMyPageSettings()" class="px-6 py-2.5 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm active:scale-95 transition-all">
                         設定を保存する
                     </button>
                 </div>
@@ -1331,7 +1340,7 @@
                         <h3 class="text-base sm:text-lg font-black text-ink">あなたにおすすめの教材</h3>
                         <span id="mypage-rec-grade-label" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-neutral-100 text-ink">小学1年生向け</span>
                     </div>
-                    <button type="button" onclick="navigate('#home')" class="text-xs font-bold text-ink-muted hover:text-ink text-left transition-colors">
+                    <button onclick="navigate('#home')" class="text-xs font-bold text-ink-muted hover:text-ink text-left transition-colors">
                         すべてのプリントを見る &rarr;
                     </button>
                 </div>
@@ -1583,9 +1592,11 @@
         </div>
 
         <div class="px-3.5 pt-2.5 pb-2 border-b border-neutral-100 bg-neutral-50/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <button type="button" onclick="askAiExample('正の数・負の数の計算のコツを教えて', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">正負の数のコツ</button>
-            <button type="button" onclick="askAiExample('英語の受動態ってどうやって作るの？', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">受動態の作り方</button>
-            <button type="button" onclick="askAiExample('確認問題を3問（答え付きで）作って', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">問題を3問作成</button>
+            <button type="button" onclick="askAiExample('おすすめのプリントを教えて', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">おすすめ教材</button>
+            <button type="button" onclick="askAiExample('数学の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">数学の問題</button>
+            <button type="button" onclick="askAiExample('英語の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">英語の問題</button>
+            <button type="button" onclick="askAiExample('国語の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">国語の問題</button>
+            <button type="button" onclick="askAiExample('社会の問題を3問出して', 'drawer')" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">社会の問題</button>
         </div>
 
         <div id="ai-drawer-messages" class="flex-grow overflow-y-auto p-3.5 space-y-2.5 bg-white">
@@ -1619,7 +1630,7 @@
                     <span id="modal-news-date" class="text-xs font-mono font-bold text-ink-muted">2026.10.24</span>
                     <span id="modal-news-important" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-neutral-900 text-white border border-neutral-900">重要</span>
                 </div>
-                <button type="button" onclick="closeAnnouncementModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-ink flex items-center justify-center transition-colors active:scale-95" aria-label="閉じる">
+                <button onclick="closeAnnouncementModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-ink flex items-center justify-center transition-colors active:scale-95" aria-label="閉じる">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -1634,7 +1645,7 @@
                     <i data-lucide="info" class="w-3.5 h-3.5"></i>
                     タマベン公式お知らせ
                 </span>
-                <button type="button" onclick="closeAnnouncementModal()" class="px-5 py-2 bg-ink text-white rounded-xl text-xs font-bold hover:bg-neutral-800 transition-all shadow-sm active:scale-95 flex items-center gap-1.5">
+                <button onclick="closeAnnouncementModal()" class="px-5 py-2 bg-ink text-white rounded-xl text-xs font-bold hover:bg-neutral-800 transition-all shadow-sm active:scale-95 flex items-center gap-1.5">
                     閉じる
                 </button>
             </div>
@@ -2114,7 +2125,7 @@
                             <i data-lucide="book-open" class="w-8 h-8 text-ink-muted mx-auto mb-2 stroke-1"></i>
                             <p class="text-xs font-bold text-ink mb-1">現在${targetGrade ? `${targetGrade}向けの` : ''}教材プリントを準備中です</p>
                             <p class="text-[11px] text-ink-muted mb-4">順次新しい単元のプリントを追加してまいります。「教材トップ」から公開中の教材をご覧ください。</p>
-                            <button type="button" onclick="navigate('#home')" class="px-4 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-bold hover:bg-neutral-50 shadow-sm">すべての教材を見る</button>
+                            <button onclick="navigate('#home')" class="px-4 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-bold hover:bg-neutral-50 shadow-sm">すべての教材を見る</button>
                         </div>
                     `;
                 } else {
@@ -2140,7 +2151,7 @@
                             </div>
                             <div class="p-3 bg-white border-t border-neutral-100 flex items-center justify-between">
                                 <span class="text-[10px] font-bold text-ink truncate">${item.title}</span>
-                                <button type="button" onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="p-1 rounded hover:bg-neutral-100 text-ink-muted hover:text-ink" title="プリントを開く">
+                                <button onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="p-1 rounded hover:bg-neutral-100 text-ink-muted hover:text-ink" title="プリントを開く">
                                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
@@ -3013,11 +3024,11 @@
                         ${hasAnyMaterial ? `
                             <div class="hidden md:flex absolute inset-0 bg-neutral-900/40 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center gap-2 p-4">
                                 ${isRestricted ? `
-                                    <button type="button" onclick="event.stopPropagation(); navigateToMaterial(item);" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
+                                    <button onclick="event.stopPropagation(); navigateToMaterial(item);" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
                                         <i data-lucide="eye" class="w-3.5 h-3.5"></i> プレビューを見る
                                     </button>
                                 ` : `
-                                    <button type="button" onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
+                                    <button onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="px-3 py-1.5 bg-white text-ink text-xs font-bold rounded shadow hover:bg-neutral-100 flex items-center gap-1.5 active:scale-95">
                                         <i data-lucide="printer" class="w-3.5 h-3.5"></i> 開く・印刷
                                     </button>
                                 `}
@@ -3445,7 +3456,7 @@
                         </div>
                         
                         <div class="mt-3.5 w-full max-w-sm flex items-center justify-between px-1">
-                            <button type="button" onclick="prevPdfPage()" id="btn-prev-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <button onclick="prevPdfPage()" id="btn-prev-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                                 <span>前のページ</span>
                             </button>
@@ -3455,7 +3466,7 @@
                                 <span id="swipe-hint-label">スワイプで紙めくり</span>
                             </span>
 
-                            <button type="button" onclick="nextPdfPage()" id="btn-next-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <button onclick="nextPdfPage()" id="btn-next-page" class="px-3.5 py-2 bg-white hover:bg-neutral-50 text-ink rounded-xl border border-neutral-200 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed">
                                 <span>次のページ</span>
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
@@ -3475,7 +3486,7 @@
                                     </span>
                                 ` : ''}
                             </div>
-                            <button type="button" onclick="toggleBookmark('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${isFav ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-neutral-200 text-ink-muted hover:text-ink'}">
+                            <button onclick="toggleBookmark('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${isFav ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-neutral-200 text-ink-muted hover:text-ink'}">
                                 <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : ''}"></i>
                                 <span>${isFav ? '保存済み' : 'ブックマーク'}</span>
                             </button>
@@ -3506,7 +3517,7 @@
                                     <span>基本問題</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button type="button" ${canDownloadBasic ? `onclick="window.open('${item.pdfBasic}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadBasic ? 'bg-ink text-white hover:bg-neutral-800 shadow-sm active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200'}">
+                                    <button ${canDownloadBasic ? `onclick="window.open('${item.pdfBasic}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadBasic ? 'bg-ink text-white hover:bg-neutral-800 shadow-sm active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'printer'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : ''}"></i> 
                                             ${isRestricted ? '基本問題（制限中）' : '基本問題を印刷・開く'}
@@ -3516,14 +3527,14 @@
                                         </span>
                                     </button>
                                     ${hasBasic ? `
-                                    <button type="button" onclick="jumpToSection('basic')" title="基本問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
+                                    <button onclick="jumpToSection('basic')" title="基本問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <button type="button" ${canDownloadBasicAns ? `onclick="window.open('${basicAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadBasicAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
+                                    <button ${canDownloadBasicAns ? `onclick="window.open('${basicAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadBasicAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'check-circle-2'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-neutral-700'}"></i> 
                                             ${isRestricted ? '基本の答え（制限中）' : '基本問題の答え・解説'}
@@ -3533,7 +3544,7 @@
                                         </span>
                                     </button>
                                     ${hasBasicAns ? `
-                                    <button type="button" onclick="jumpToSection('basicAns')" title="基本問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
+                                    <button onclick="jumpToSection('basicAns')" title="基本問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
@@ -3546,19 +3557,19 @@
                                     <span>練習問題（ステップアップ）</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button type="button" ${canDownloadAdv ? `onclick="window.open('${item.pdfAdv}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadAdv ? 'bg-white border-2 border-ink text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
+                                    <button ${canDownloadAdv ? `onclick="window.open('${item.pdfAdv}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadAdv ? 'bg-white border-2 border-ink text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5"><i data-lucide="${isRestricted ? 'lock' : 'zap'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-amber-600'}"></i> ${isRestricted ? '練習問題（制限中）' : '練習問題に挑戦'}</span>
                                         <span class="text-[10px] opacity-75">${hasAdv ? (isRestricted ? '制限中' : 'PDF') : '準備中'}</span>
                                     </button>
                                     ${hasAdv ? `
-                                    <button type="button" onclick="jumpToSection('adv')" title="練習問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
+                                    <button onclick="jumpToSection('adv')" title="練習問題プレビューを表示" class="p-3 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200 shadow-xs">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <button type="button" ${canDownloadAdvAns ? `onclick="window.open('${advAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadAdvAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
+                                    <button ${canDownloadAdvAns ? `onclick="window.open('${advAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadAdvAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'check-circle-2'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-neutral-700'}"></i> 
                                             ${isRestricted ? '練習の答え（制限中）' : '練習問題の答え・解説'}
@@ -3568,7 +3579,7 @@
                                         </span>
                                     </button>
                                     ${hasAdvAns ? `
-                                    <button type="button" onclick="jumpToSection('advAns')" title="練習問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
+                                    <button onclick="jumpToSection('advAns')" title="練習問題の答えプレビューを表示" class="p-2.5 bg-white hover:bg-neutral-100 text-ink rounded-xl text-xs font-bold transition-all active:scale-95 shrink-0 border border-neutral-200">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </button>
                                     ` : ''}
@@ -4052,6 +4063,7 @@
                 } else if (hash === '#ai') {
                     const aiEl = document.getElementById('view-ai');
                     if (aiEl) aiEl.classList.remove('hidden');
+                    if (typeof refreshInitialAiGreetingIfUntouched === 'function') refreshInitialAiGreetingIfUntouched();
                 } else if (hash === '#register' || hash === '#mypage') {
                     const mypageEl = document.getElementById('view-mypage');
                     if (mypageEl) mypageEl.classList.remove('hidden');
@@ -4782,6 +4794,54 @@
         let isAiBusy = false;
         let isAiDrawerOpen = false;
 
+        /* 公開中プリントの紙面構成・レベル詳細データ（AIが中身を見て紹介するための参照情報） */
+        const MATERIAL_CONTENT_DIGEST = {
+            'chu1-su1': {
+                level: '基本〜標準（最初の導入に最適）',
+                insideSummary: '0より大きい数・小さい数を符号（＋・－）で表す例題から始まり、整数・小数・分数の正負の区別をスモールステップで練習できる構成です。'
+            },
+            'j3-e-01': {
+                level: '基本〜定期テスト基礎',
+                insideSummary: '「be動詞＋過去分詞」の文の組み立てと、現在・過去でのbe動詞の使い分け、よく出る不規則動詞の形を1枚で整理できる構成です。'
+            },
+            'j3-e-02': {
+                level: '標準（定期テスト頻出）',
+                insideSummary: '「have / has ＋ 過去分詞」で作る継続・経験・完了の3用法と、for / since / ever / just などの見分けポイントを実践的に確認できる構成です。'
+            },
+            'j3-e-03': {
+                level: '標準〜高校入試実戦',
+                insideSummary: '公立・私立入試で差がつく英語長文読解プリントで、設問のポイントを押さえながら本文の要旨・内容一致を読み解く実戦演習ができる構成です。'
+            }
+        };
+
+        const SUBJECT_FONT_META = {
+            english: { cssClass: 'ai-subject-english', badge: '英語（欧文セリフ体）' },
+            kokugo:  { cssClass: 'ai-subject-kokugo',  badge: '国語（教科書明朝体）' },
+            social:  { cssClass: 'ai-subject-social',  badge: '社会（UD角ゴシック体）' },
+            science: { cssClass: 'ai-subject-social',  badge: '理科（UD角ゴシック体）' },
+            math:    { cssClass: 'ai-subject-math',    badge: '算数・数学（STIX数式体）' }
+        };
+
+        function detectAiSubjectKey(queryText = '', replyText = '') {
+            const q = String(queryText || '').toLowerCase();
+            const full = `${q} ${String(replyText || '').toLowerCase()}`;
+
+            // 1. ユーザーの質問に明示的な教科キーワードがある場合は最優先
+            if (/(数学|算数|計算|方程式|因数分解|正の数|負の数|正負|関数|比例|図形|確率|分数|小数)/.test(q)) return 'math';
+            if (/(国語|漢字|古文|漢文|四字熟語|ことわざ|敬語|枕草子|竹取物語|徒然草|現代の国語|言語文化)/.test(q)) return 'kokugo';
+            if (/(社会|歴史|地理|公民|憲法|時代|幕府|条約|気候|都道府県|産業|選挙|国会|内閣)/.test(q)) return 'social';
+            if (/(理科|化学|物理|生物|地学|実験|電流|イオン|光合成|天気|オーム)/.test(q)) return 'science';
+            if (/(英語|英文|英単語|英作|受動態|現在完了|不定詞|長文|過去分詞|be動詞|一般動詞|比較級|english)/.test(q)) return 'english';
+
+            // 2. 回答本文も含めて判定
+            if (/(数学|算数|方程式|因数分解|正の数|負の数|[0-9]+\s*[+\-×÷=]\s*[0-9]+)/.test(full)) return 'math';
+            if (/(国語|漢字|古文|漢文|四字熟語|ことわざ|敬語)/.test(full)) return 'kokugo';
+            if (/(社会|歴史|地理|公民|憲法|幕府|日本アルプス|明治維新)/.test(full)) return 'social';
+            if (/(理科|化学|物理|生物|地学|光合成|電解質|オームの法則)/.test(full)) return 'science';
+            if (/(英語|英文|受動態|現在完了|不定詞|[a-z]{4,}\s+[a-z]{3,}\s+[a-z]{2,})/.test(full)) return 'english';
+            return '';
+        }
+
         function escapeAiHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -4790,10 +4850,23 @@
                 .replace(/"/g, '&quot;');
         }
 
-        function formatAiReplyHtml(text) {
+        function formatAiReplyHtml(text, subjectKey = '') {
             let cleaned = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+            // 万一AIがLaTeXデリミタを出力した場合もプレーンな読みやすい文字に整形
+            cleaned = cleaned
+                .replace(/\\\(|\\\)|\\\[|\\\]|\$\$/g, '')
+                .replace(/\\times/g, '×')
+                .replace(/\\div/g, '÷')
+                .replace(/\\pm/g, '±')
+                .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2');
+
             let safe = escapeAiHtml(cleaned);
             safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+            if (subjectKey === 'math') {
+                // 数式内の変数 x, y, a, b などを数学用イタリック体に整える（英単語内は除外）
+                safe = safe.replace(/(^|[^A-Za-z&])([xyabn])(?=[^A-Za-z;]|$)/g, '$1<span class="ai-math-var">$2</span>');
+            }
             return safe.replace(/\n/g, '<br>');
         }
 
@@ -4815,6 +4888,7 @@
             name: 'タマベンAI',
             cooldowns: {},
             lastProviderLabel: 'タマベンAI',
+            pdfDigestCache: {},
 
             isCoolingDown(key) {
                 return (this.cooldowns[key] || 0) > Date.now();
@@ -4829,10 +4903,72 @@
             },
 
             getActiveDetailItem() {
+                const pathname = window.location.pathname || '/';
                 const hash = window.location.hash || '';
+                if (typeof findMaterialByRoute === 'function') {
+                    return findMaterialByRoute(pathname, hash);
+                }
                 if (!hash.startsWith('#detail-')) return null;
                 const id = decodeURIComponent(hash.replace('#detail-', ''));
                 return (MATERIAL_DATA || []).find(m => String(m.id) === String(id)) || null;
+            },
+
+            /* 公開PDFの1ページ目テキストをバックグラウンドで軽く読み取り、紙面内容の把握精度を高める */
+            async inspectPdfContentIfAvailable(item) {
+                if (!item || !item.id || !item.pdfBasic || item.pdfBasic === '#') return null;
+                if (this.pdfDigestCache[item.id]) return this.pdfDigestCache[item.id];
+                if (!window.pdfjsLib) return null;
+                try {
+                    const loadingTask = pdfjsLib.getDocument(item.pdfBasic);
+                    const pdf = await loadingTask.promise;
+                    const page = await pdf.getPage(1);
+                    const textContent = await page.getTextContent();
+                    const rawSnippet = textContent.items.map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+                    if (rawSnippet) {
+                        this.pdfDigestCache[item.id] = rawSnippet.slice(0, 220);
+                        return this.pdfDigestCache[item.id];
+                    }
+                } catch (_) {}
+                return null;
+            },
+
+            getMaterialInfoSummary(item) {
+                if (!item) return { level: '基本〜標準', summary: '例題と基本問題で無理なく定着できる構成です。' };
+                const preset = MATERIAL_CONTENT_DIGEST[String(item.id)];
+                if (preset) return { level: preset.level, summary: preset.insideSummary };
+                const hasAdv = item.pdfAdv && item.pdfAdv !== '#';
+                const isNyushi = (item.tags && item.tags.includes('高校入試')) || String(item.grade).includes('入試');
+                return {
+                    level: isNyushi ? '標準〜高校入試実戦' : (hasAdv ? '基本〜応用ステップアップ' : '基本〜定期テスト標準'),
+                    summary: `「${item.unit || item.title}」の重要ポイントを例題と確認問題で無理なく身につけられる解答付きプリントです。`
+                };
+            },
+
+            pickRecommendedMaterial() {
+                const published = this.getPublishedMaterials();
+                if (published.length === 0) return null;
+
+                // 1. 今開いている詳細プリントがあればそれを最優先
+                const active = this.getActiveDetailItem();
+                if (active && hasAnyPrintable(active)) return active;
+
+                // 2. 高校入試ページを見ている場合は入試プリントを優先
+                const hash = window.location.hash || '';
+                if (hash === '#nyushi' || hash === '#koukou-nyushi') {
+                    const nyushiItem = published.find(m => (m.tags && m.tags.includes('高校入試')) || String(m.grade).includes('入試'));
+                    if (nyushiItem) return nyushiItem;
+                }
+
+                // 3. マイページの学年設定に近いプリントがあれば優先
+                const savedGrade = (typeof userSettings !== 'undefined' && userSettings && userSettings.grade) ? String(userSettings.grade) : '';
+                if (savedGrade) {
+                    const gradeMatch = published.find(m => String(m.grade) === savedGrade);
+                    if (gradeMatch) return gradeMatch;
+                }
+
+                // 4. セッションごとに控えめに1つ選ぶ（押し売り感を出さない）
+                const idx = Math.floor(Date.now() / 600000) % published.length;
+                return published[idx] || published[0];
             },
 
             findRelatedMaterial(text) {
@@ -4860,6 +4996,7 @@
                     if (idStr === 'chu1-su1' && (raw.includes('正負') || raw.includes('正の数') || raw.includes('負の数') || raw.includes('絶対値'))) score += 6;
                     if (idStr === 'j3-e-01' && (raw.includes('受動態') || raw.includes('受け身') || raw.includes('過去分詞'))) score += 6;
                     if (idStr === 'j3-e-02' && (raw.includes('現在完了') || raw.includes('have +') || raw.includes('has +'))) score += 6;
+                    if (idStr === 'j3-e-03' && (raw.includes('長文') || raw.includes('高校入試'))) score += 6;
 
                     if (score > bestScore) {
                         bestScore = score;
@@ -4869,7 +5006,7 @@
 
                 if (!best) {
                     const active = this.getActiveDetailItem();
-                    if (active && hasAnyPrintable(active) && (raw.includes('この単元') || raw.includes('このプリント') || raw.includes('問題'))) {
+                    if (active && hasAnyPrintable(active) && (raw.includes('この単元') || raw.includes('このプリント'))) {
                         return active;
                     }
                 }
@@ -4878,7 +5015,11 @@
 
             buildSystemPrompt(mode = 'chat') {
                 const publishedList = this.getPublishedMaterials()
-                    .map(m => `・${m.grade} ${m.subject}「${m.title}」(ID:${m.id})`)
+                    .map(m => {
+                        const info = this.getMaterialInfoSummary(m);
+                        const pdfSnippet = this.pdfDigestCache[m.id] ? ` / 紙面抜粋: ${this.pdfDigestCache[m.id]}` : '';
+                        return `・${m.grade} ${m.subject}「${m.title}」(ID:${m.id}) [レベル:${info.level} / 内容:${info.summary}${pdfSnippet}]`;
+                    })
                     .join('\n');
                 const activeItem = this.getActiveDetailItem();
                 const activeContext = activeItem
@@ -4888,7 +5029,8 @@
                 if (mode === 'problem_generator') {
                     return [
                         'あなたは学習プリントサイト「タマベン」の公式AI「タマベンAI」の問題作成エンジンです。',
-                        '日本の学習指導要領に沿った正確で良質な学習問題と解答・解説を作成してください。',
+                        '日本の学習指導要領に沿った正確で良質なテキスト問題と解答・解説を作成してください。',
+                        'PDFや印刷レイアウト（名前欄・得点枠・HTMLタグ・表罫線）は出力せず、チャットで読みやすいプレーンテキスト構造にしてください。',
                         '数式は特殊なLaTeX記号（$や\\fracなど）を使わず、(-3) + (+5) = +2 や 2/3 のように読みやすい普通の文字で記述してください。',
                         activeContext,
                         publishedList ? `タマベン公開中プリント（data.json参照）：\n${publishedList}` : ''
@@ -4897,11 +5039,12 @@
 
                 return [
                     'あなたは学習プリントサイト「タマベン」の公式AI「タマベンAI」です。',
-                    '小学生・中学生・高校生にわかるやさしい言葉で、質問への解説や練習問題の作成をシンプル・簡潔に行ってください。',
-                    '問題を頼まれた場合は、問題と【答え・ワンポイント解説】をセットで分かりやすく出題してください。',
-                    '数式は特殊なLaTeX記号（$や\\fracなど）を使わず、(-3) + (+5) = +2 のように読みやすい普通の文字で書いてください。',
+                    '【大切な振る舞いルール】',
+                    '1. おすすめのプリントを聞かれたときは、公開中プリントの中身・構成・難易度レベルを踏まえて、押しつけがましくならない自然なトーンで1〜2点紹介してください。',
+                    '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
+                    '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
                     activeContext,
-                    publishedList ? `現在タマベンで公開中の無料プリント（data.json参照）：\n${publishedList}` : ''
+                    publishedList ? `現在タマベンで公開中の無料プリント（data.json＆紙面情報）：\n${publishedList}` : ''
                 ].filter(Boolean).join('\n');
             },
 
@@ -4921,7 +5064,7 @@
                     const res = await this.fetchWithTimeout(url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ model, messages, max_tokens: 700 })
+                        body: JSON.stringify({ model, messages, max_tokens: 750 })
                     }, timeoutMs);
 
                     if (res.status === 402 || res.status === 429 || res.status >= 500) {
@@ -4991,6 +5134,51 @@
                 const combined = `${grade} ${subject} ${unit} ${queryText}`.toLowerCase();
                 const problems = [];
 
+                // 国語（漢字・語句・文法・古文基礎）
+                if (combined.includes('国語') || combined.includes('漢字') || combined.includes('古文') || combined.includes('熟語') || combined.includes('敬語')) {
+                    const pool = [
+                        { q: '次の文の（　）内のカタカナを正しい漢字に直しなさい。\n相手の意見に耳を（カタム）けることが大切だ。', a: '傾（傾ける）', e: '「耳を傾ける」は、熱心に聞くという意味の慣用表現です。' },
+                        { q: '次の文の「れる」と同じ意味（用法）で使われているものを、あとから1つ選びなさい。\n「先生に名前を呼ばれる。」\nア：毎朝6時に起きられる。　イ：友だちに足を踏まれる。　ウ：たくさんの人が来られる。', a: 'イ（受け身）', e: '「先生に呼ばれる」「友だちに踏まれる」はどちらも「受け身」の助動詞です（アは可能、ウは尊敬）。' },
+                        { q: '次の四字熟語の（　）に入る漢字を答えなさい。\n一（　）二鳥　［意味：1つの行動で2つの利益を得ること］', a: '石（一石二鳥）', e: '1つの石を投げて2羽の鳥を得ることに由来します。' },
+                        { q: '次の古文の現代仮名遣いへの直し方として正しい形を答えなさい。\n「いまはむかし、竹取の翁といふものありけり。」の「いふ」', a: 'いう', e: '歴史的仮名遣いで語中・語尾のハ行（は・ひ・ふ・へ・ほ）は、ワ行（わ・い・う・え・お）に直します。' }
+                    ];
+                    for (let i = 0; i < n; i++) {
+                        const item = pool[i % pool.length];
+                        problems.push({ number: i + 1, question: item.q, answer: item.a, explanation: item.e });
+                    }
+                    return { topicLabel: '国語 語句・文法確認問題', subjectKey: 'kokugo', problems };
+                }
+
+                // 社会（地理・歴史・公民）
+                if (combined.includes('社会') || combined.includes('歴史') || combined.includes('地理') || combined.includes('公民') || combined.includes('時代') || combined.includes('幕府') || combined.includes('憲法')) {
+                    const pool = [
+                        { q: '【歴史】1603年に征夷大将軍に任じられ、江戸に幕府を開いた人物は誰ですか。', a: '徳川家康', e: '関ヶ原の戦い（1600年）に勝利したのち、1603年に江戸幕府を開きました。' },
+                        { q: '【地理】本州のほぼ中央を南北に走る、飛驒山脈・木曽山脈・赤石山脈の3つの山脈をまとめて何と呼びますか。', a: '日本アルプス', e: '険しい山々が連なることから、ヨーロッパのアルプス山脈になぞらえて名づけられました。' },
+                        { q: '【公民】日本国憲法の三大原則とは、「国民主権」「平和主義」ともう1つは何ですか。', a: '基本的人権の尊重', e: '人が生まれながらに持っている人間らしく生きる権利を永久の権利として保障しています。' },
+                        { q: '【歴史】1868年から始まった、明治新政府による近代国家づくりの一連の改革を何といいますか。', a: '明治維新', e: '五箇条の御誓文や廃藩置県、学制・地租改正などの改革が進められました。' }
+                    ];
+                    for (let i = 0; i < n; i++) {
+                        const item = pool[i % pool.length];
+                        problems.push({ number: i + 1, question: item.q, answer: item.a, explanation: item.e });
+                    }
+                    return { topicLabel: '社会（歴史・地理・公民）確認問題', subjectKey: 'social', problems };
+                }
+
+                // 理科
+                if (combined.includes('理科') || combined.includes('化学') || combined.includes('生物') || combined.includes('物理') || combined.includes('地学')) {
+                    const pool = [
+                        { q: '植物が光のエネルギーを使って、水と二酸化炭素からデンプンなどの養分と酸素をつくる働きを何といいますか。', a: '光合成', e: '細胞のなかの「葉緑体」で行われます。' },
+                        { q: '水に溶けたとき、水溶液に電流が流れる物質を何といいますか（例：食塩、塩化水素など）。', a: '電解質', e: '反対に、砂糖やエタノールのように電流が流れない物質を「非電解質」といいます。' },
+                        { q: '回路に流れる電流の大きさは、加える電圧の大きさに比例するという法則を何の法則といいますか。', a: 'オームの法則', e: '電圧(V) ＝ 抵抗(Ω) × 電流(A) の関係が成り立ちます。' }
+                    ];
+                    for (let i = 0; i < n; i++) {
+                        const item = pool[i % pool.length];
+                        problems.push({ number: i + 1, question: item.q, answer: item.a, explanation: item.e });
+                    }
+                    return { topicLabel: '理科 重要用語確認問題', subjectKey: 'science', problems };
+                }
+
+                // 英語：受動態
                 if (combined.includes('受動態') || combined.includes('受け身') || combined.includes('j3-e-01')) {
                     const pool = [
                         { q: '次の文を受動態（〜される）に書き換えなさい。\nMany people use this park.', a: 'This park is used by many people.', e: '主語 This park（単数・現在）なので is + 過去分詞 used を使います。' },
@@ -5003,9 +5191,10 @@
                         const item = pool[i % pool.length];
                         problems.push({ number: i + 1, question: item.q, answer: item.a, explanation: item.e });
                     }
-                    return { topicLabel: '中学3年 英語「受動態」', problems };
+                    return { topicLabel: '中学3年 英語「受動態」', subjectKey: 'english', problems };
                 }
 
+                // 英語：現在完了形
                 if (combined.includes('現在完了') || combined.includes('j3-e-02')) {
                     const pool = [
                         { q: '日本文に合うように空所を埋めなさい。\n私は3年間ずっと京都に住んでいます。\nI (　　) (　　) in Kyoto for three years.', a: 'have lived', e: '「ずっと〜している（継続）」は have + 過去分詞 + for 〜 で表します。' },
@@ -5017,10 +5206,11 @@
                         const item = pool[i % pool.length];
                         problems.push({ number: i + 1, question: item.q, answer: item.a, explanation: item.e });
                     }
-                    return { topicLabel: '中学3年 英語「現在完了形」', problems };
+                    return { topicLabel: '中学3年 英語「現在完了形」', subjectKey: 'english', problems };
                 }
 
-                if (combined.includes('英語') || combined.includes('be動詞') || combined.includes('一般動詞') || combined.includes('不定詞') || combined.includes('過去形')) {
+                // 英語全般
+                if (combined.includes('英語') || combined.includes('長文') || combined.includes('be動詞') || combined.includes('一般動詞') || combined.includes('不定詞') || combined.includes('過去形')) {
                     const pool = [
                         { q: '（　）内から正しい語を選びなさい。\nMy brother ( play / plays ) soccer after school.', a: 'plays', e: '主語が3人称単数（My brother）で現在の習慣なので三単現の s をつけます。' },
                         { q: '次の文を疑問文にしなさい。\nYou visited Nara last Sunday.', a: 'Did you visit Nara last Sunday?', e: '一般動詞の過去形の疑問文は文頭に Did を置き、動詞を原形 visit に戻します。' },
@@ -5031,9 +5221,10 @@
                         const item = pool[i % pool.length];
                         problems.push({ number: i + 1, question: item.q, answer: item.a, explanation: item.e });
                     }
-                    return { topicLabel: '英語 文法確認問題', problems };
+                    return { topicLabel: '英語 文法・表現確認問題', subjectKey: 'english', problems };
                 }
 
+                // 数学：一次方程式
                 if (combined.includes('方程式') && !combined.includes('二次')) {
                     for (let i = 0; i < n; i++) {
                         const x = nonZeroRand(-6, 7);
@@ -5043,14 +5234,15 @@
                         const bStr = b > 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
                         problems.push({
                             number: i + 1,
-                            question: `次の方程式を解きなさい： ${a}x ${bStr} = ${c}`,
+                            question: `次の方程式を解きなさい。\n${a}x ${bStr} = ${c}`,
                             answer: `x = ${x}`,
                             explanation: `${b > 0 ? '+' + b : b} を右辺へ移項して符号を変えると ${a}x = ${c - b}、両辺を ${a} で割って x = ${x}`
                         });
                     }
-                    return { topicLabel: '中学1年 数学「一次方程式」', problems };
+                    return { topicLabel: '中学1年 数学「一次方程式」', subjectKey: 'math', problems };
                 }
 
+                // 数学：因数分解
                 if (combined.includes('因数分解') || combined.includes('二次方程式') || combined.includes('展開')) {
                     for (let i = 0; i < n; i++) {
                         let p = nonZeroRand(-7, 7);
@@ -5064,14 +5256,15 @@
                         const fq = qv >= 0 ? `+ ${qv}` : `- ${Math.abs(qv)}`;
                         problems.push({
                             number: i + 1,
-                            question: `次の式を因数分解しなさい： x² ${mid} ${cst}`,
+                            question: `次の式を因数分解しなさい。\nx² ${mid} ${cst}`,
                             answer: `(x ${fp})(x ${fq})`,
                             explanation: `足して ${sum}、かけて ${prod} になる2つの数（${p} と ${qv}）を見つけます。`
                         });
                     }
-                    return { topicLabel: '中学3年 数学「因数分解」', problems };
+                    return { topicLabel: '中学3年 数学「因数分解」', subjectKey: 'math', problems };
                 }
 
+                // 小学生算数
                 if (combined.includes('小学') || combined.includes('算数') || combined.includes('たし算') || combined.includes('ひき算') || combined.includes('かけ算') || combined.includes('わり算')) {
                     for (let i = 0; i < n; i++) {
                         if (i % 2 === 0) {
@@ -5094,7 +5287,7 @@
                             });
                         }
                     }
-                    return { topicLabel: '小学生 算数 計算練習', problems };
+                    return { topicLabel: '小学生 算数 計算練習', subjectKey: 'math', problems };
                 }
 
                 // デフォルト：中学1年数学「正の数・負の数」ランダム計算問題
@@ -5106,7 +5299,7 @@
                         const ans = a - b;
                         problems.push({
                             number: i + 1,
-                            question: `次の計算をしなさい： ${fmtSigned(a)} - ${fmtSigned(b)}`,
+                            question: `次の計算をしなさい。\n${fmtSigned(a)} - ${fmtSigned(b)}`,
                             answer: `${ans > 0 ? '+' + ans : ans}`,
                             explanation: `負の数 ${fmtSigned(b)} を引く計算は、符号を変えて ${fmtSigned(a)} + (+${Math.abs(b)}) に直します。`
                         });
@@ -5116,7 +5309,7 @@
                         const ans = a * b;
                         problems.push({
                             number: i + 1,
-                            question: `次の計算をしなさい： ${fmtSigned(a)} × ${fmtSigned(b)}`,
+                            question: `次の計算をしなさい。\n${fmtSigned(a)} × ${fmtSigned(b)}`,
                             answer: `${ans > 0 ? '+' + ans : ans}`,
                             explanation: `${b < 0 ? '負×負なので符号はプラス（+）' : '負×正なので符号はマイナス（-）'}になり、絶対値の積は ${Math.abs(ans)} です。`
                         });
@@ -5127,13 +5320,13 @@
                         const ans = sq + add;
                         problems.push({
                             number: i + 1,
-                            question: `次の計算をしなさい： (-${base})² + ${fmtSigned(add)}`,
+                            question: `次の計算をしなさい。\n(-${base})² + ${fmtSigned(add)}`,
                             answer: `${ans > 0 ? '+' + ans : ans}`,
                             explanation: `かっこ全体の2乗 (-${base})² = (-${base})×(-${base}) = +${sq} を先に計算してから ${fmtSigned(add)} を足します。`
                         });
                     }
                 }
-                return { topicLabel: '中学1年 数学「正の数・負の数」', problems };
+                return { topicLabel: '中学1年 数学「正の数・負の数」', subjectKey: 'math', problems };
             },
 
             tryEvaluateSimpleMath(q) {
@@ -5163,6 +5356,23 @@
                 const q = String(query || '').trim();
                 const lower = q.toLowerCase();
                 const activeItem = this.getActiveDetailItem();
+
+                // おすすめプリントの相談
+                if (/(おすすめ|紹介|どのプリント|良いもの|いいプリント)/.test(q) && !/(問題.*作って|問題.*出して)/.test(q)) {
+                    const published = this.getPublishedMaterials();
+                    if (published.length > 0) {
+                        const picks = published.slice(0, 3).map(m => {
+                            const info = this.getMaterialInfoSummary(m);
+                            return `・**${m.grade} ${m.subject}「${m.title}」**（レベル：${info.level}）\n  ${info.summary}`;
+                        });
+                        return [
+                            '現在公開中のタマベン教材から、取り組みやすいプリントをピックアップしました！',
+                            ...picks,
+                            '\n気になる単元があれば「その単元の問題を3問出して」と言ってもらえれば、このチャット上でテキスト問題を出題します！'
+                        ].join('\n');
+                    }
+                }
+
                 const isProblemReq = /(問題|問|クイズ|ドリル|練習|テスト|作って|出して|出題)/.test(q);
 
                 if (isProblemReq) {
@@ -5177,14 +5387,14 @@
                         count: reqCount,
                         queryText: q
                     });
-                    const lines = [`**${gen.topicLabel}の確認問題（${gen.problems.length}問）**を作成しました！まずは紙や頭の中で解いてみてください。\n`];
+                    const lines = [`**${gen.topicLabel}（テキスト演習・全${gen.problems.length}問）**\nまずはノートや頭の中で解いてみてください。\n`];
                     gen.problems.forEach(p => {
-                        lines.push(`**第${p.number}問** ${p.question}`);
+                        lines.push(`**問${p.number}.** ${p.question}`);
                     });
-                    lines.push('\n---');
+                    lines.push('\n────────────');
                     lines.push('**【解答・ワンポイント解説】**');
                     gen.problems.forEach(p => {
-                        lines.push(`${p.number}. **${p.answer}** （${p.explanation}）`);
+                        lines.push(`問${p.number}： **${p.answer}**\n（${p.explanation}）`);
                     });
                     return lines.join('\n');
                 }
@@ -5195,9 +5405,9 @@
                 if (lower.includes('正負') || lower.includes('正の数') || lower.includes('負の数') || (lower.includes('マイナス') && lower.includes('プラス'))) {
                     return [
                         '**「正の数・負の数」の計算のコツ**は3つです！',
-                        '1. **ひき算はたし算に直す**：負の数を引くときは符号を逆にして足します（例：`(-3) - (-5) = (-3) + (+5) = +2`）。',
-                        '2. **かけ算・わり算はマイナスを数える**：負の数が偶数個ならプラス（`+`）、奇数個ならマイナス（`-`）になります。',
-                        '3. **指数の位置に注意**：`(-3)² = +9` ですが、かっこのない `-3² = -9` になります。'
+                        '1. **ひき算はたし算に直す**：負の数を引くときは符号を逆にして足します（例：(-3) - (-5) = (-3) + (+5) = +2）。',
+                        '2. **かけ算・わり算はマイナスを数える**：負の数が偶数個ならプラス（+）、奇数個ならマイナス（-）になります。',
+                        '3. **指数の位置に注意**：(-3)² = +9 ですが、かっこのない -3² = -9 になります。'
                     ].join('\n');
                 }
 
@@ -5205,18 +5415,18 @@
                     return [
                         '**英語「受動態（〜される）」の作り方**はとてもシンプルです！',
                         '・基本の形：**主語 ＋ be動詞（am / is / are / was / were）＋ 過去分詞**',
-                        '・動作をした人を表すときは **`by 〜`（〜によって）** を後ろに置きます。',
-                        '・否定文は be動詞の後ろに `not`、疑問文は be動詞を文頭に出すだけで作れます（例：`Was this book written by Ken?`）。'
+                        '・動作をした人を表すときは **by 〜（〜によって）** を後ろに置きます。',
+                        '・否定文は be動詞の後ろに not、疑問文は be動詞を文頭に出すだけで作れます（例：Was this book written by Ken?）。'
                     ].join('\n');
                 }
 
                 if (lower.includes('現在完了')) {
                     return [
                         '**英語「現在完了形（have / has + 過去分詞）」の3つの用法の見分け方**です！',
-                        '1. **継続（ずっと〜している）**：`for`（〜の間）、`since`（〜以来）と一緒に使います。',
-                        '2. **経験（〜したことがある）**：`ever`、`never`、`before`、`〜 times` と一緒に使います。',
-                        '3. **完了（ちょうど〜したところ／もう〜した）**：`just`、`already`、疑問・否定の `yet` と一緒に使います。',
-                        '※ `yesterday` や `〜 ago` などの「過去の一時点」を表す語とは一緒に使えない点に注意しましょう！'
+                        '1. **継続（ずっと〜している）**：for（〜の間）、since（〜以来）と一緒に使います。',
+                        '2. **経験（〜したことがある）**：ever、never、before、〜 times と一緒に使います。',
+                        '3. **完了（ちょうど〜したところ／もう〜した）**：just、already、疑問・否定の yet と一緒に使います。',
+                        '※ yesterday や 〜 ago などの「過去の一時点」を表す語とは一緒に使えない点に注意しましょう！'
                     ].join('\n');
                 }
 
@@ -5225,19 +5435,20 @@
                         '**一次方程式をミスなく解くコツ**です！',
                         '1. かっこがあれば分配法則で外し、分数・小数があれば両辺に同じ数をかけて整数に直します。',
                         '2. 文字の項を左辺、数の項を右辺に集めます（**＝をまたいで移項するときは必ず符号を逆にします！**）。',
-                        '3. 最後に `ax = b` の形にして、両辺を `x` の係数 `a` で割れば完成です。'
+                        '3. 最後に ax = b の形にして、両辺を x の係数 a で割れば完成です。'
                     ].join('\n');
                 }
 
                 const rel = this.findRelatedMaterial(q);
                 if (rel) {
-                    return `**${rel.grade} ${rel.subject}「${rel.title}」**のポイントですね！\n${getUnitStumblingTip(rel)}\n「${rel.title}の問題を3問作って」と話しかけてもらえれば、すぐに確認問題も出題できます！`;
+                    const info = this.getMaterialInfoSummary(rel);
+                    return `**${rel.grade} ${rel.subject}「${rel.title}」**（レベル：${info.level}）ですね！\n${info.summary}\n${getUnitStumblingTip(rel)}\n「問題を出して」と話しかけてもらえれば、すぐにテキストで確認問題を出題できます！`;
                 }
 
                 return [
                     'タマベンAI（内蔵サポートモード）がお答えします！',
-                    '・計算式（例：`(-4) - (-7)`）を送ると、計算結果と解き方を解説します。',
-                    '・「正負の数の問題を3問作って」「受動態の問題を出して」「一次方程式の問題を作って」のように送ると、すぐに答え付きの練習問題を作成します！'
+                    '・「英語の問題を出して」「数学の問題を3問出して」「国語の問題を出して」「社会の問題を出して」のように送ると、各教科の正しいフォントでテキスト問題を出題します！',
+                    '・計算式（例：(-4) - (-7)）や単元の質問も気軽に送ってくださいね。'
                 ].join('\n');
             },
 
@@ -5267,6 +5478,10 @@
             },
 
             async ask(question, history = []) {
+                const active = this.getActiveDetailItem();
+                if (active) {
+                    await this.inspectPdfContentIfAvailable(active);
+                }
                 const messages = [
                     { role: 'system', content: this.buildSystemPrompt('chat') },
                     ...history.slice(-4),
@@ -5321,6 +5536,58 @@
         };
         window.TamabenAI = TamabenAI;
 
+        function buildInitialAiGreetingHtml() {
+            const pick = TamabenAI.pickRecommendedMaterial();
+            if (!pick) {
+                return `
+                    <div class="flex justify-start">
+                        <div class="max-w-[92%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed">
+                            こんにちは！タマベンAIです。わからない問題の質問や、「英語・数学・国語・社会の問題を出して」といったテキスト出題も気軽に話しかけてくださいね。
+                        </div>
+                    </div>
+                `;
+            }
+            // バックグラウンドで該当PDFの中身もキャッシュしておく
+            TamabenAI.inspectPdfContentIfAvailable(pick);
+            const info = TamabenAI.getMaterialInfoSummary(pick);
+            const safeId = escapeAiHtml(String(pick.id).replace(/'/g, ''));
+            const safeGrade = escapeAiHtml(pick.grade);
+            const safeSubject = escapeAiHtml(pick.subject);
+            const safeTitle = escapeAiHtml(pick.title);
+            const safeLevel = escapeAiHtml(info.level);
+            const safeSummary = escapeAiHtml(info.summary);
+
+            return `
+                <div class="flex justify-start">
+                    <div class="max-w-[93%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed space-y-2">
+                        <p>こんにちは！タマベンAIです。質問への解説や、その場で解ける問題作成をお手伝いします。</p>
+                        <div class="bg-white border border-neutral-200/90 rounded-xl p-2.5 text-[11.5px] leading-relaxed">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-bold text-ink">📄 今日のピックアップ教材</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-ink-muted border border-neutral-200">${safeLevel}</span>
+                            </div>
+                            <p class="font-bold text-ink mb-0.5">${safeGrade}・${safeSubject}「${safeTitle}」</p>
+                            <p class="text-ink-muted text-[11px]">${safeSummary}</p>
+                            <div class="mt-2 pt-1.5 border-t border-neutral-100 flex items-center flex-wrap gap-3">
+                                <button type="button" onclick="openRelatedMaterialFromAi('${safeId}')" class="text-[11px] font-bold text-ink underline underline-offset-2 hover:opacity-75">プリントを見る &rarr;</button>
+                                <button type="button" onclick="askAiExample('${safeSubject}「${safeTitle}」の確認問題を3問出して')" class="text-[11px] font-bold text-emerald-700 hover:underline underline-offset-2">この単元の問題をテキストで解く</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-ink-muted">※「問題を出して」と話しかけてもらえれば、PDFではなくチャット上のテキスト（教科ごとの見やすいフォント）ですぐに出題します。</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function refreshInitialAiGreetingIfUntouched() {
+            if (aiChatHistory.length > 0) return;
+            const html = buildInitialAiGreetingHtml();
+            ['ai-chat-messages', 'ai-drawer-messages'].forEach(id => {
+                const log = document.getElementById(id);
+                if (log) log.innerHTML = html;
+            });
+        }
+
         function updateAiBadgeDisplay(providerLabel) {
             const text = providerLabel === 'メインAI' ? 'タマベンAI 稼働中' : `${providerLabel}で応答`;
             ['ai-active-badge', 'ai-drawer-badge'].forEach(id => {
@@ -5347,6 +5614,7 @@
             const fab = document.getElementById('ai-fab-trigger');
             const backdrop = document.getElementById('ai-slide-backdrop');
             if (!drawer) return;
+            refreshInitialAiGreetingIfUntouched();
             isAiDrawerOpen = true;
             drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
             drawer.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
@@ -5382,10 +5650,13 @@
 
         function openRelatedMaterialFromAi(id) {
             if (isAiDrawerOpen) closeAiSlideDrawer();
-            navigate('#detail-' + encodeURIComponent(id));
+            const item = (Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : []).find(m => String(m.id) === String(id));
+            if (item) navigateToMaterial(item);
+            else navigate('#detail-' + encodeURIComponent(id));
         }
 
-        function appendAiBubble(role, htmlContent, relatedItem = null) {
+        function appendAiBubble(role, htmlContent, relatedItem = null, subjectKey = '') {
+            const fontMeta = subjectKey ? SUBJECT_FONT_META[subjectKey] : null;
             ['ai-chat-messages', 'ai-drawer-messages'].forEach(containerId => {
                 const log = document.getElementById(containerId);
                 if (!log) return;
@@ -5396,13 +5667,19 @@
                 } else {
                     row.className = 'flex justify-start';
                     const safeId = relatedItem ? escapeAiHtml(String(relatedItem.id).replace(/'/g, '')) : '';
+                    const fontHeader = fontMeta ? `
+                        <div class="mb-1.5 pb-1 border-b border-neutral-200/70 flex items-center justify-between text-[10px] text-ink-muted font-sans">
+                            <span class="font-bold text-ink-light">テキスト演習・解説</span>
+                            <span class="px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-[9.5px] font-semibold">${escapeAiHtml(fontMeta.badge)}</span>
+                        </div>` : '';
                     const linkBtn = relatedItem ? `
-                        <div class="mt-2.5 pt-2 border-t border-neutral-200/80">
+                        <div class="mt-2.5 pt-2 border-t border-neutral-200/80 font-sans">
                             <button type="button" onclick="openRelatedMaterialFromAi('${safeId}')" class="inline-flex items-center gap-1 text-[11px] font-bold text-ink underline underline-offset-2 hover:opacity-75 text-left">
-                                <span>📄 ${escapeAiHtml(relatedItem.grade)}「${escapeAiHtml(relatedItem.title)}」のプリントを開く &rarr;</span>
+                                <span>📄 関連プリント：${escapeAiHtml(relatedItem.grade)}「${escapeAiHtml(relatedItem.title)}」を見る &rarr;</span>
                             </button>
                         </div>` : '';
-                    row.innerHTML = `<div class="max-w-[92%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed">${htmlContent}${linkBtn}</div>`;
+                    const bodyFontClass = fontMeta ? fontMeta.cssClass : '';
+                    row.innerHTML = `<div class="max-w-[93%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed">${fontHeader}<div class="${bodyFontClass}">${htmlContent}</div>${linkBtn}</div>`;
                 }
                 log.appendChild(row);
                 log.scrollTop = log.scrollHeight;
@@ -5419,13 +5696,7 @@
 
         function clearAiChat() {
             aiChatHistory = [];
-            const greetingHtml = `
-                <div class="flex justify-start">
-                    <div class="max-w-[90%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed">
-                        こんにちは！タマベンAIです。勉強でわからないところの質問や、「〇〇の練習問題を3問作って」といった問題作成も気軽に話しかけてくださいね。
-                    </div>
-                </div>
-            `;
+            const greetingHtml = buildInitialAiGreetingHtml();
             ['ai-chat-messages', 'ai-drawer-messages'].forEach(id => {
                 const log = document.getElementById(id);
                 if (log) log.innerHTML = greetingHtml;
@@ -5464,31 +5735,23 @@
                 loadingEls.push(loadingRow);
             });
 
-            let replyText = '';
-            let providerLabel = 'タマベンAI';
-            try {
-                const result = await TamabenAI.ask(q, aiChatHistory);
-                replyText = (result && result.text) || TamabenAI.localSmartResponder(q);
-                providerLabel = (result && result.provider) || providerLabel;
-            } catch (error) {
-                console.error('タマベンAIの回答取得に失敗しました:', error);
-                try {
-                    replyText = TamabenAI.localSmartResponder(q);
-                } catch (fallbackError) {
-                    replyText = '現在、タマベンAIに接続できません。時間をおいて、もう一度お試しください。';
-                }
-                replyText += '\n\n※現在、AIサービスへの接続が不安定なため、簡易回答を表示しています。';
-            } finally {
-                loadingEls.forEach(el => el.remove());
-                isAiBusy = false;
-                if (pageBtn) { pageBtn.disabled = false; pageBtn.textContent = '送信する'; }
-                if (drawerBtn) { drawerBtn.disabled = false; drawerBtn.textContent = '送信'; }
-            }
+            const result = await TamabenAI.ask(q, aiChatHistory);
+            const replyText = result.text || TamabenAI.localSmartResponder(q);
 
-            updateAiBadgeDisplay(providerLabel);
+            loadingEls.forEach(el => el.remove());
+            updateAiBadgeDisplay(result.provider || 'タマベンAI');
             aiChatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: replyText });
-            const related = TamabenAI.findRelatedMaterial(q + ' ' + replyText);
-            appendAiBubble('assistant', formatAiReplyHtml(replyText), related);
+
+            const activeItem = TamabenAI.getActiveDetailItem();
+            const subjectKey = detectAiSubjectKey(q + ' ' + (activeItem ? activeItem.subject : ''), replyText);
+            const isProblemReply = /(問題|問\d|第\d問|【解答|答え)/.test(q + ' ' + replyText);
+            const related = isProblemReply ? null : TamabenAI.findRelatedMaterial(q + ' ' + replyText);
+
+            appendAiBubble('assistant', formatAiReplyHtml(replyText, subjectKey), related, subjectKey);
+
+            isAiBusy = false;
+            if (pageBtn) { pageBtn.disabled = false; pageBtn.textContent = '送信する'; }
+            if (drawerBtn) { drawerBtn.disabled = false; drawerBtn.textContent = '送信'; }
         }
 
         document.addEventListener('click', (e) => {
@@ -5524,6 +5787,7 @@
                 loadMaterials(),
                 loadAnnouncements()
             ]);
+            refreshInitialAiGreetingIfUntouched();
             renderVisibleAdSlots();
         });
     </script>
