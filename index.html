@@ -5158,35 +5158,70 @@
             updateDsControls();
         }
 
-        // Trackpad two-finger horizontal swipe support (desktop browsers).
+        // Trackpad gesture recognition: horizontal two-finger swipes change pages;
+        // vertical scrolling and pinch-to-zoom are deliberately left untouched.
         let dsTrackpadSwipeDelta = 0;
         let dsTrackpadSwipeLastAt = 0;
+        let dsTrackpadSwipeLastSign = 0;
         let dsTrackpadSwipeLockUntil = 0;
         let dsTrackpadSwipeResetTimer = null;
+
+        function resetDsTrackpadSwipe() {
+            dsTrackpadSwipeDelta = 0;
+            dsTrackpadSwipeLastAt = 0;
+            dsTrackpadSwipeLastSign = 0;
+            if (dsTrackpadSwipeResetTimer) {
+                clearTimeout(dsTrackpadSwipeResetTimer);
+                dsTrackpadSwipeResetTimer = null;
+            }
+        }
 
         function handleDsTrackpadWheel(e) {
             const modal = document.getElementById('digital-solve-modal');
             if (!modal || modal.classList.contains('hidden')) return;
-            // Ctrl+wheel is commonly a trackpad pinch gesture. Leave it for browser zoom.
-            if (e.ctrlKey || e.metaKey) return;
-            const dx = Number(e.deltaX || 0);
-            const dy = Number(e.deltaY || 0);
-            // Only treat clearly horizontal gestures as page navigation.
-            if (Math.abs(dx) < 1 || Math.abs(dx) <= Math.abs(dy) * 1.15) return;
+
+            // Ctrl/Meta + wheel is normally a trackpad pinch gesture or browser zoom.
+            if (e.ctrlKey || e.metaKey) {
+                resetDsTrackpadSwipe();
+                return;
+            }
+
+            // Normalize wheel deltas across pixel/line/page modes.
+            const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? Math.max(1, document.getElementById('ds-viewport')?.clientWidth || 800) : 1);
+            const dx = e.deltaX * unit;
+            const dy = e.deltaY * unit;
+            const ax = Math.abs(dx), ay = Math.abs(dy);
+
+            // Reject vertical scrolls and ambiguous diagonal gestures. Do not preventDefault,
+            // so normal document/paper scrolling remains available.
+            if (ax < 2 || ax < ay * 1.45) {
+                resetDsTrackpadSwipe();
+                return;
+            }
+
+            // This is a clear horizontal gesture. Prevent browser back/forward navigation
+            // and accumulate the gesture until it crosses the navigation threshold.
             e.preventDefault();
             const now = performance.now();
             if (now < dsTrackpadSwipeLockUntil) return;
-            if (now - dsTrackpadSwipeLastAt > 180) dsTrackpadSwipeDelta = 0;
-            dsTrackpadSwipeLastAt = now;
-            dsTrackpadSwipeDelta += dx;
-            if (dsTrackpadSwipeResetTimer) clearTimeout(dsTrackpadSwipeResetTimer);
-            dsTrackpadSwipeResetTimer = setTimeout(() => { dsTrackpadSwipeDelta = 0; }, 240);
-            if (Math.abs(dsTrackpadSwipeDelta) >= 65) {
-                const direction = dsTrackpadSwipeDelta > 0 ? 1 : -1;
-                // Natural trackpad direction: swipe left (negative deltaX) advances.
-                changeDsPage(direction < 0 ? 1 : -1);
+
+            const sign = Math.sign(dx);
+            if (now - dsTrackpadSwipeLastAt > 260 || (dsTrackpadSwipeLastSign && sign !== dsTrackpadSwipeLastSign)) {
                 dsTrackpadSwipeDelta = 0;
-                dsTrackpadSwipeLockUntil = now + 420;
+            }
+            dsTrackpadSwipeLastAt = now;
+            dsTrackpadSwipeLastSign = sign;
+            dsTrackpadSwipeDelta += dx;
+
+            if (dsTrackpadSwipeResetTimer) clearTimeout(dsTrackpadSwipeResetTimer);
+            dsTrackpadSwipeResetTimer = setTimeout(resetDsTrackpadSwipe, 320);
+
+            // A higher threshold filters small accidental horizontal wheel movements.
+            if (Math.abs(dsTrackpadSwipeDelta) >= 90) {
+                const direction = dsTrackpadSwipeDelta < 0 ? 1 : -1;
+                resetDsTrackpadSwipe();
+                dsTrackpadSwipeLockUntil = now + 520;
+                changeDsPage(direction);
             }
         }
 
@@ -5199,8 +5234,12 @@
             canvas.addEventListener('pointerup', dsPointerUp);
             canvas.addEventListener('pointercancel', dsPointerUp);
             canvas.addEventListener('lostpointercapture', dsPointerUp);
-            // Trackpad gestures may be delivered as wheel events by Chrome/Safari.
-            canvas.addEventListener('wheel', handleDsTrackpadWheel, { passive: false });
+            // Wheel events bubble from the canvas to the viewport; bind once to the full workspace.
+            const viewport = document.getElementById('ds-viewport');
+            if (viewport && viewport.dataset.wheelBound !== '1') {
+                viewport.addEventListener('wheel', handleDsTrackpadWheel, { passive: false });
+                viewport.dataset.wheelBound = '1';
+            }
             dsCanvasReady = true;
         }
 
