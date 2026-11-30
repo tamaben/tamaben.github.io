@@ -592,10 +592,27 @@
     </style>
 
     <style>
-      /* Digital solve: consistent high-contrast controls and predictable touch gestures */
+      /* Digital solve: all drawing tools share one visual system */
       #digital-solve-modal button { min-height: 36px; }
-      #digital-solve-modal .ds-tool-btn { border: 2px solid #64748b !important; }
-      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] { outline: 3px solid #0f172a; outline-offset: 1px; background: #e2e8f0; }
+      #digital-solve-modal .ds-tool-btn {
+        box-sizing: border-box;
+        min-height: 40px;
+        padding: 8px 12px !important;
+        border: 2px solid #64748b !important;
+        border-radius: 12px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+      }
+      /* Selected state is shown by an outer ring, not a different fill color. */
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] {
+        outline: 3px solid #0f172a !important;
+        outline-offset: 1px;
+        background: #ffffff !important;
+      }
+      #digital-solve-modal .ds-tool-btn:hover { background: #f8fafc !important; }
+      #digital-solve-modal .ds-tool-btn:active { background: #f1f5f9 !important; }
       #ds-draw-canvas { touch-action: none; }
       #digital-solve-modal button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     </style>
@@ -3419,6 +3436,7 @@
             ];
 
             pdfCarouselSlides = [];
+            dsStorageKey = getDsStorageKey(item);
 
             for (const sec of sections) {
                 const hasUrl = sec.url && sec.url !== '#' && sec.url.trim() !== '';
@@ -3476,8 +3494,17 @@
             }
 
             pdfCarouselCurrentIndex = 0;
+            const savedDsSession = loadDsSession();
+            if (savedDsSession) {
+                pdfCarouselCurrentIndex = Math.max(0, Math.min(savedDsSession.currentIndex || 0, pdfCarouselSlides.length - 1));
+                dsCurrentIndex = pdfCarouselCurrentIndex;
+            }
             renderCarouselSlides(item);
             initSwipeGestures();
+            // 前回デジタルで解いていた場合は、同じ教材・ページで演習画面を復元する。
+            if (savedDsSession && savedDsSession.wasOpen) {
+                requestAnimationFrame(() => openDigitalSolveMode());
+            }
         }
 
         function renderCarouselSlides(item) {
@@ -4941,6 +4968,68 @@
         let dsActiveStroke = null;
         let dsGestureTap = null;
         let dsCanvasReady = false;
+        let dsStoredStrokesNeedScale = false;
+        let dsStorageKey = '';
+        const DS_SAVE_DAYS = 30;
+        const DS_SAVE_MS = DS_SAVE_DAYS * 24 * 60 * 60 * 1000;
+
+        function getDsStorageKey(item) {
+            const identity = item && (item.id || item.slug || item.title) || location.pathname;
+            return `tamaben:digital-solve:v1:${String(identity)}`;
+        }
+
+        function saveDsSession() {
+            if (!dsStorageKey) return;
+            const canvas = document.getElementById('ds-draw-canvas');
+            const width = Math.max(1, canvas ? canvas.width : 1);
+            const height = Math.max(1, canvas ? canvas.height : 1);
+            const strokes = {};
+            dsStrokeHistory.forEach((list, index) => {
+                strokes[index] = (list || []).map(stroke => ({
+                    style: { ...stroke.style, width: stroke.style.width / width },
+                    points: (stroke.points || []).map(pt => ({ x: pt.x / width, y: pt.y / height }))
+                }));
+            });
+            const payload = {
+                version: 1,
+                savedAt: Date.now(),
+                expiresAt: Date.now() + DS_SAVE_MS,
+                wasOpen: !document.getElementById('digital-solve-modal')?.classList.contains('hidden'),
+                currentIndex: dsCurrentIndex,
+                currentTool: dsCurrentTool,
+                strokes
+            };
+            try { localStorage.setItem(dsStorageKey, JSON.stringify(payload)); }
+            catch (err) { console.warn('[Tamaben] Could not save digital solve data:', err); }
+        }
+
+        function loadDsSession() {
+            if (!dsStorageKey) return null;
+            try {
+                const raw = localStorage.getItem(dsStorageKey);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (!data || data.version !== 1 || !data.expiresAt || Date.now() > data.expiresAt) {
+                    localStorage.removeItem(dsStorageKey);
+                    return null;
+                }
+                dsStrokeHistory = new Map();
+                dsStoredStrokesNeedScale = true;
+                Object.entries(data.strokes || {}).forEach(([index, list]) => {
+                    dsStrokeHistory.set(Number(index), (list || []).map(stroke => ({
+                        style: { ...stroke.style, width: (stroke.style?.width || 0) },
+                        points: (stroke.points || []).map(pt => ({ x: pt.x, y: pt.y }))
+                    })));
+                });
+                dsRedoHistory = new Map();
+                dsCurrentTool = data.currentTool || 'black';
+                dsCurrentIndex = Math.max(0, Math.min(Number(data.currentIndex) || 0, Math.max(0, pdfCarouselSlides.length - 1)));
+                return data;
+            } catch (err) {
+                console.warn('[Tamaben] Could not load digital solve data:', err);
+                return null;
+            }
+        }
 
         function openDigitalSolveMode() {
             const modal = document.getElementById('digital-solve-modal');
@@ -4950,6 +5039,8 @@
                 return;
             }
             dsCurrentIndex = Math.max(0, Math.min(pdfCarouselCurrentIndex || 0, pdfCarouselSlides.length - 1));
+            const savedSession = loadDsSession();
+            if (savedSession) dsCurrentIndex = Math.max(0, Math.min(savedSession.currentIndex || 0, pdfCarouselSlides.length - 1));
             dsZoom = 1; dsPanX = 0; dsPanY = 0;
             modal.classList.remove('hidden');
             document.body.dataset.dsPreviousOverflow = document.body.style.overflow || '';
@@ -4966,6 +5057,7 @@
                 setDsTool(dsCurrentTool);
                 updateDsControls();
                 if (window.lucide) lucide.createIcons();
+                saveDsSession();
             });
         }
 
@@ -4974,6 +5066,7 @@
             if (modal) modal.classList.add('hidden');
             document.body.style.overflow = document.body.dataset.dsPreviousOverflow || '';
             dsPointers.clear(); dsPointer = null; dsGesture = null; dsGestureTap = null; dsActiveStroke = null;
+            saveDsSession();
         }
 
         // 用紙サイズは端末画面ではなく、教材表示タブ（ds-viewport）の実寸から算出する。
@@ -5011,6 +5104,15 @@
             if (!slide || !bg || !draw || !stage) return;
             fitDsStageToViewport();
             resizeDsCanvas();
+            if (dsStoredStrokesNeedScale) {
+                const drawCanvas = document.getElementById('ds-draw-canvas');
+                const w = Math.max(1, drawCanvas.width), h = Math.max(1, drawCanvas.height);
+                dsStrokeHistory.forEach(list => list.forEach(stroke => {
+                    stroke.style.width *= w;
+                    stroke.points.forEach(pt => { pt.x *= w; pt.y *= h; });
+                }));
+                dsStoredStrokesNeedScale = false;
+            }
             const ctx = bg.getContext('2d');
             ctx.clearRect(0, 0, bg.width, bg.height);
             try {
@@ -5132,6 +5234,7 @@
                 }
                 list.push(dsActiveStroke); dsStrokeHistory.set(dsCurrentIndex, list);
                 dsRedoHistory.set(dsCurrentIndex, []);
+                saveDsSession();
             }
             dsActiveStroke = null;
             dsPointers.delete(e.pointerId);
@@ -5180,6 +5283,7 @@
             const removed = list.pop(); dsStrokeHistory.set(dsCurrentIndex, list);
             const redo = dsRedoHistory.get(dsCurrentIndex) || []; redo.push(removed); dsRedoHistory.set(dsCurrentIndex, redo);
             restoreDsStrokes();
+            saveDsSession();
         }
         function redoDsStroke() {
             const redo = dsRedoHistory.get(dsCurrentIndex) || [];
@@ -5187,12 +5291,14 @@
             const restored = redo.pop(); dsRedoHistory.set(dsCurrentIndex, redo);
             const list = dsStrokeHistory.get(dsCurrentIndex) || []; list.push(restored); dsStrokeHistory.set(dsCurrentIndex, list);
             restoreDsStrokes();
+            saveDsSession();
         }
-        function clearDsCanvas() { dsStrokeHistory.set(dsCurrentIndex, []); dsRedoHistory.set(dsCurrentIndex, []); restoreDsStrokes(); }
+        function clearDsCanvas() { dsStrokeHistory.set(dsCurrentIndex, []); dsRedoHistory.set(dsCurrentIndex, []); restoreDsStrokes(); saveDsSession(); }
         function changeDsPage(delta) {
             const next = dsCurrentIndex + delta;
             if (next < 0 || next >= pdfCarouselSlides.length) return;
             dsCurrentIndex = next; dsPointers.clear(); dsGesture = null; dsActiveStroke = null;
+            saveDsSession();
             dsZoom = 1; dsPanX = 0; dsPanY = 0; applyDsTransform(); renderDsPage();
         }
         function applyDsTransform() {
