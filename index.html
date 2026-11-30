@@ -529,7 +529,45 @@
         .ai-sprout-button:not(.is-sprouting) { transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease, background-color 220ms ease; }
         .ai-sprout-button:hover { transform: translateY(-2px) scale(1.025); box-shadow: 0 14px 28px rgba(15,23,42,.22); }
         .ai-sprout-button:active { transform: scale(.96); }
-        @media (prefers-reduced-motion: reduce) { .ai-sprout-button.is-sprouting { animation: none; opacity: 1; transform: none; clip-path: none; } }
+
+        /* タマベンAIパネル：起動ボタンを起点に、Apple風の自然な拡張で展開 */
+        #ai-slide-drawer {
+            transform-origin: var(--ai-origin-x, 100%) var(--ai-origin-y, 100%);
+            transform: scale(.08);
+            opacity: 0;
+            clip-path: inset(48% 0 0 48% round 28px);
+            visibility: hidden;
+            transition: none !important;
+            will-change: transform, opacity, clip-path;
+        }
+        #ai-slide-drawer.ai-drawer-opening {
+            visibility: visible;
+            animation: aiDrawerBloom 620ms cubic-bezier(.2,.82,.2,1) both;
+        }
+        #ai-slide-drawer.ai-drawer-open {
+            visibility: visible;
+            transform: scale(1);
+            opacity: 1;
+            clip-path: inset(0 0 0 0 round 16px);
+        }
+        #ai-slide-drawer.ai-drawer-closing {
+            visibility: visible;
+            animation: aiDrawerFold 360ms cubic-bezier(.4,0,1,1) both;
+            pointer-events: none;
+        }
+        @keyframes aiDrawerBloom {
+            0% { opacity: 0; transform: scale(.08); clip-path: inset(48% 0 0 48% round 28px); filter: blur(3px); }
+            58% { opacity: 1; transform: scale(1.025); clip-path: inset(0 0 0 0 round 16px); filter: blur(0); }
+            78% { transform: scale(.992); }
+            100% { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 16px); filter: blur(0); }
+        }
+        @keyframes aiDrawerFold {
+            0% { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 16px); }
+            100% { opacity: 0; transform: scale(.08); clip-path: inset(48% 0 0 48% round 28px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #ai-slide-drawer.ai-drawer-opening, #ai-slide-drawer.ai-drawer-closing { animation-duration: 1ms; }
+        }
 
         /* タマベンAI：教科別専用テキストフォント（PDF形式ではなくチャット内正統テキスト表示） */
         .ai-subject-english {
@@ -1631,7 +1669,7 @@
     </footer>
 
     <!-- 右下スライド呼び出し：タマベンAI トリガー＆ドロワー -->
-    <button type="button" id="ai-fab-trigger" onclick="toggleAiSlideDrawer()" aria-label="タマベンAIを開く" class="fixed right-0 bottom-20 md:bottom-6 z-[78] flex items-center gap-1.5 bg-[#0f172a] hover:bg-[#334155] text-white pl-3.5 pr-3 py-2.5 rounded-l-2xl shadow-lg border border-r-0 border-[#e2e8f0] transition-all duration-200 hover:pr-4 active:scale-95 cursor-pointer">
+    <button type="button" id="ai-fab-trigger" onclick="toggleAiSlideDrawer(this)" aria-label="タマベンAIを開く" class="fixed right-0 bottom-20 md:bottom-6 z-[78] flex items-center gap-1.5 bg-[#0f172a] hover:bg-[#334155] text-white pl-3.5 pr-3 py-2.5 rounded-l-2xl shadow-lg border border-r-0 border-[#e2e8f0] transition-all duration-200 hover:pr-4 active:scale-95 cursor-pointer">
         <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
         <span class="text-xs font-bold tracking-tight whitespace-nowrap">タマベンAI</span>
         <i data-lucide="chevron-left" class="w-3.5 h-3.5 opacity-75 shrink-0"></i>
@@ -1935,7 +1973,7 @@
     <!-- 全画面「デジタルで解く」モード（Apple Pencil・ピンチ拡大縮小対応） -->
     <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-[#f8fafc] flex flex-col select-none overflow-hidden" style="touch-action: none;">
         <!-- デジタルで解く画面専用：右下のタマベンAIボタン -->
-        <button type="button" onclick="openAiFromDigitalSolve()" aria-label="タマベンAIを開く" class="ai-sprout-button fixed right-4 bottom-16 sm:right-6 sm:bottom-6 z-[145] flex items-center gap-2 rounded-full bg-[#0f172a] hover:bg-[#334155] text-white px-4 py-3 shadow-xl border border-white/20">
+        <button type="button" onclick="openAiFromDigitalSolve(this)" aria-label="タマベンAIを開く" class="ai-sprout-button fixed right-4 bottom-16 sm:right-6 sm:bottom-6 z-[145] flex items-center gap-2 rounded-full bg-[#0f172a] hover:bg-[#334155] text-white px-4 py-3 shadow-xl border border-white/20">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
             <span class="text-xs font-bold whitespace-nowrap">タマベンAI</span>
         </button>
@@ -5140,11 +5178,19 @@
             if (!stage || !draw || !bg) return;
             const rect = stage.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            [draw, bg].forEach(c => {
-                const w = Math.max(1, Math.round(rect.width * dpr));
-                const h = Math.max(1, Math.round(rect.height * dpr));
-                if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-            });
+            // PDF背景は最大ズーム(3x)でも鮮明さを保てる解像度で保持する。
+            // 書き込みキャンバスは従来どおり端末DPRに合わせ、描画負荷を抑える。
+            const bgFactor = dpr * 3;
+            const drawW = Math.max(1, Math.round(rect.width * dpr));
+            const drawH = Math.max(1, Math.round(rect.height * dpr));
+            const bgW = Math.max(1, Math.round(rect.width * bgFactor));
+            const bgH = Math.max(1, Math.round(rect.height * bgFactor));
+            if (draw.width !== drawW || draw.height !== drawH) {
+                draw.width = drawW; draw.height = drawH;
+            }
+            if (bg.width !== bgW || bg.height !== bgH) {
+                bg.width = bgW; bg.height = bgH;
+            }
         }
 
         async function renderDsPage() {
@@ -5172,9 +5218,14 @@
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
                     const rect = stage.getBoundingClientRect();
                     const base = page.getViewport({ scale: 1 });
-                    const scale = Math.min(rect.width / base.width, rect.height / base.height) * dpr;
+                    // 元PDFから直接、最大3倍ズーム相当の高解像度で描画する。
+                    const scale = Math.min(rect.width / base.width, rect.height / base.height) * dpr * 3;
                     const viewport = page.getViewport({ scale });
-                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    await page.render({
+                        canvasContext: ctx,
+                        viewport,
+                        intent: 'display'
+                    }).promise;
                 } else {
                     const source = document.querySelector(`#pdf-carousel-track > :nth-child(${dsCurrentIndex + 1}) canvas`);
                     if (source) ctx.drawImage(source, 0, 0, bg.width, bg.height);
@@ -7796,30 +7847,50 @@ let isTamabenVoiceGuideEnabled = true;
             }
         }
 
-        function openAiFromDigitalSolve() {
+        function setAiDrawerOrigin(trigger, drawer) {
+            if (!drawer) return;
+            const panel = drawer.getBoundingClientRect();
+            const button = trigger && trigger.getBoundingClientRect ? trigger.getBoundingClientRect() : null;
+            const x = button ? Math.max(0, Math.min(panel.width, button.left + button.width / 2 - panel.left)) : panel.width;
+            const y = button ? Math.max(0, Math.min(panel.height, button.top + button.height / 2 - panel.top)) : panel.height;
+            drawer.style.setProperty('--ai-origin-x', `${x}px`);
+            drawer.style.setProperty('--ai-origin-y', `${y}px`);
+        }
+
+        function openAiFromDigitalSolve(trigger) {
             const drawer = document.getElementById('ai-slide-drawer');
             const backdrop = document.getElementById('ai-slide-backdrop');
             if (drawer) drawer.style.zIndex = '160';
             if (backdrop) backdrop.style.zIndex = '159';
-            openAiSlideDrawer();
+            openAiSlideDrawer(trigger);
         }
 
-        function toggleAiSlideDrawer() {
+        function toggleAiSlideDrawer(trigger) {
             if (isAiDrawerOpen) closeAiSlideDrawer();
-            else openAiSlideDrawer();
+            else openAiSlideDrawer(trigger);
         }
 
-        function openAiSlideDrawer() {
+        function openAiSlideDrawer(trigger) {
             const drawer = document.getElementById('ai-slide-drawer');
             const backdrop = document.getElementById('ai-slide-backdrop');
             if (!drawer) return;
             isAiDrawerOpen = true;
-            drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
-            drawer.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
+            if (drawer._aiCloseTimer) clearTimeout(drawer._aiCloseTimer);
+            setAiDrawerOrigin(trigger, drawer);
+            drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none', 'ai-drawer-closing', 'ai-drawer-open', 'ai-drawer-opening');
+            drawer.classList.add('pointer-events-auto', 'ai-drawer-opening');
             if (backdrop) backdrop.classList.remove('hidden');
+            drawer.addEventListener('animationend', function onOpenEnd(event) {
+                if (event.animationName !== 'aiDrawerBloom') return;
+                drawer.removeEventListener('animationend', onOpenEnd);
+                if (isAiDrawerOpen) {
+                    drawer.classList.remove('ai-drawer-opening');
+                    drawer.classList.add('ai-drawer-open');
+                }
+            });
             refreshDynamicAiExamples();
             const inp = document.getElementById('ai-drawer-input');
-            if (inp) setTimeout(() => inp.focus(), 120);
+            if (inp) setTimeout(() => inp.focus(), 220);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -7828,9 +7899,16 @@ let isTamabenVoiceGuideEnabled = true;
             const backdrop = document.getElementById('ai-slide-backdrop');
             if (!drawer) return;
             isAiDrawerOpen = false;
-            drawer.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
-            drawer.classList.add('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
+            drawer.classList.remove('ai-drawer-opening', 'ai-drawer-open', 'translate-x-0', 'opacity-100', 'pointer-events-auto');
+            drawer.classList.add('ai-drawer-closing', 'pointer-events-none');
             if (backdrop) backdrop.classList.add('hidden');
+            if (drawer._aiCloseTimer) clearTimeout(drawer._aiCloseTimer);
+            drawer._aiCloseTimer = setTimeout(() => {
+                if (!isAiDrawerOpen) {
+                    drawer.classList.remove('ai-drawer-closing');
+                    drawer.classList.add('opacity-0', 'pointer-events-none');
+                }
+            }, 380);
             const solveModal = document.getElementById('digital-solve-modal');
             if (!solveModal || solveModal.classList.contains('hidden')) {
                 drawer.style.zIndex = '';
