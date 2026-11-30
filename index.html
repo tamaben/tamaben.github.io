@@ -7743,6 +7743,33 @@ let isTamabenVoiceGuideEnabled = true;
             if (drawerBadge && providerLabel) drawerBadge.textContent = providerLabel;
         }
 
+        // デジタルで解く画面で開いているプリントを、AIへの質問コンテキストとして取得する。
+        async function getDigitalSolvePrintContext() {
+            const modal = document.getElementById('digital-solve-modal');
+            if (!modal || modal.classList.contains('hidden')) return '';
+            const slide = (Array.isArray(pdfCarouselSlides) ? pdfCarouselSlides[dsCurrentIndex] : null);
+            if (!slide) return 'デジタルで解く画面が開いています。';
+            let extractedText = '';
+            if (slide.type === 'pdf' && slide.pdfDoc && typeof slide.pdfDoc.getPage === 'function') {
+                try {
+                    const page = await slide.pdfDoc.getPage(slide.pageNum);
+                    const content = await page.getTextContent();
+                    extractedText = (content.items || []).map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
+                } catch (error) {
+                    console.warn('[Tamaben] Could not extract current PDF page text for AI:', error);
+                }
+            }
+            const detail = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem) ? TamabenAI.getActiveDetailItem() : null;
+            const title = detail ? `${detail.grade || ''} ${detail.subject || ''}「${detail.title || ''}」` : (slide.label || '現在のプリント');
+            return [
+                '【デジタルで解く画面のプリント情報】',
+                `教材：${title}`,
+                `表示中：${slide.label || 'PDF'} ${slide.pageNum || dsCurrentIndex + 1}/${slide.pageTotal || pdfCarouselSlides.length}ページ`,
+                extractedText ? `【表示中ページのPDF本文】\n${extractedText.slice(0, 7000)}` : 'PDFから文字を抽出できない場合があります。読み取れない内容を推測せず、ユーザーに問題文や該当箇所を尋ねてください。',
+                'ユーザーの質問には、このプリントの内容を最優先して答えてください。プリントに書かれていない情報を、書かれているかのように説明しないでください。問題の解き方、選択肢、語句、本文の根拠などを質問された場合は、表示中のプリントに即して具体的に説明してください。'
+            ].join('\n');
+        }
+
         async function sendAiQuestion(source = 'page') {
             if (isAiBusy) return;
             const inputEl = document.getElementById(source === 'drawer' ? 'ai-drawer-input' : 'ai-question-input');
@@ -7755,20 +7782,15 @@ let isTamabenVoiceGuideEnabled = true;
             setAiLoadingState(true);
 
             try {
-                const isAskingCurrentPage = /(このページ|今.*(開|見|表示)|現在のページ|ここの問題|このプリント|何が開)/.test(question);
-                const autoOps = isAskingCurrentPage ? [] : executeTamabenAutoOperation(question);
-                const wantsWebSearch = !isAskingCurrentPage && /(インターネット|ネット|検索|調べ|ググ|最新|ニュース|意味|とは|って何|歴史|人物|地理|用語)/.test(question);
-                let webContext = '';
-                if (wantsWebSearch) {
-                    const searched = await searchInternetForTamabenAI(question);
-                    if (searched) {
-                        webContext = `\n【インターネット検索結果】\n${searched}`;
-                    }
-                }
+                const digitalSolveModal = document.getElementById('digital-solve-modal');
+                const isDigitalSolveActive = !!(digitalSolveModal && !digitalSolveModal.classList.contains('hidden'));
+                const isAskingCurrentPage = !isDigitalSolveActive && /(このページ|今.*(開|見|表示)|現在のページ|ここの問題|このプリント|何が開)/.test(question);
+                const autoOps = isAskingCurrentPage || isDigitalSolveActive ? [] : executeTamabenAutoOperation(question);
 
                 const curCtx = getCurrentOpenedPageContext();
                 const pageContextPrompt = `【現在開いている画面情報】${curCtx.pageLabel}${curCtx.currentSlide ? '（' + curCtx.currentSlide.label + ' ' + curCtx.currentSlide.pageNum + '/' + curCtx.currentSlide.pageTotal + 'ページ）' : ''}`;
-                const augmentedQuestion = `${question}\n${pageContextPrompt}${webContext ? '\n※以下のインターネット検索結果も踏まえて分かりやすく回答してください：' + webContext : ''}`;
+                const digitalPrintContext = isDigitalSolveActive ? await getDigitalSolvePrintContext() : '';
+                const augmentedQuestion = `${question}\n${pageContextPrompt}${digitalPrintContext ? '\n\n' + digitalPrintContext : ''}`;
 
                 let replyText = '';
                 let speechText = '';
@@ -7785,9 +7807,6 @@ let isTamabenVoiceGuideEnabled = true;
                     const result = await TamabenAI.ask(augmentedQuestion, aiChatHistory);
                     setAiLoadingState(false);
                     replyText = (result && result.text) ? result.text : TamabenAI.localSmartResponder(question);
-                    if (webContext && !replyText.includes('Web検索')) {
-                        replyText = `${replyText}\n\n${webContext}`;
-                    }
                     related = TamabenAI.findRelatedMaterial(`${question} ${replyText}`) || related;
                     const guidedOps = runGuidedPageOperations(question, related);
                     const allOps = [...new Set([...autoOps, ...guidedOps])];
