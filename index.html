@@ -3953,12 +3953,18 @@
         function switchSubjectCategory(catId, evt) {
             const ev = evt || window.event;
             document.querySelectorAll('.subj-cat-tab').forEach(b => {
-                b.classList.remove('active', 'bg-ink', 'text-white');
+                b.classList.remove('active', 'bg-[#0f172a]', 'bg-ink', 'text-white');
                 b.classList.add('bg-white', 'text-ink');
             });
-            if (ev && ev.target) {
-                const btn = ev.target.closest ? ev.target.closest('.subj-cat-tab') || ev.target : ev.target;
-                if (btn && btn.classList) btn.classList.add('active', 'bg-ink', 'text-white');
+            let btn = (ev && ev.target && ev.target.closest) ? ev.target.closest('.subj-cat-tab') : null;
+            if (!btn) {
+                const map = { elem: 0, jhs: 1, hs_gen: 2, hs_tech: 3, hs_comm: 4 };
+                const tabs = document.querySelectorAll('.subj-cat-tab');
+                if (catId in map && tabs[map[catId]]) btn = tabs[map[catId]];
+            }
+            if (btn && btn.classList) {
+                btn.classList.remove('bg-white', 'text-ink');
+                btn.classList.add('active', 'bg-[#0f172a]', 'text-white');
             }
             document.querySelectorAll('.scat-block').forEach(b => b.classList.add('hidden'));
             const el = document.getElementById(`scat-${catId}`);
@@ -4211,7 +4217,7 @@
             document.querySelectorAll('.nyushi-filter-btn').forEach(btn => {
                 const isMatch = btn.getAttribute('data-subject') === subject;
                 btn.classList.toggle('active', isMatch);
-                btn.classList.toggle('bg-[#f8fafc]', isMatch);
+                btn.classList.toggle('bg-[#0f172a]', isMatch);
                 btn.classList.toggle('text-white', isMatch);
                 btn.classList.toggle('bg-neutral-100', !isMatch);
                 btn.classList.toggle('text-ink-muted', !isMatch);
@@ -4299,7 +4305,10 @@
         }
 
         function updateNavActiveState(hash) {
-            document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('bg-neutral-100', 'text-ink', 'font-black'));
+            document.querySelectorAll('.nav-item-btn').forEach(b => {
+                b.classList.remove('bg-[#0f172a]', 'bg-ink', 'bg-neutral-100', 'text-white', 'text-ink', 'font-black', 'shadow-2xs');
+                b.classList.add('text-ink-light');
+            });
             let activeId = 'nav-btn-home';
             if (hash === '#nyushi' || hash === '#koukou-nyushi') activeId = 'nav-btn-nyushi';
             else if (hash === '#subjects') activeId = 'nav-btn-subjects';
@@ -4309,11 +4318,12 @@
             
             const activeNav = document.getElementById(activeId);
             if (activeNav) {
-                activeNav.classList.add('bg-neutral-100', 'text-ink', 'font-black');
+                activeNav.classList.remove('text-ink-light');
+                activeNav.classList.add('bg-[#0f172a]', 'text-white', 'font-black', 'shadow-2xs');
             }
 
             document.querySelectorAll('.mnav-item-btn').forEach(b => {
-                b.classList.remove('bg-[#f8fafc]', 'text-white', 'font-bold');
+                b.classList.remove('bg-[#0f172a]', 'bg-[#f8fafc]', 'bg-ink', 'text-white', 'font-bold', 'shadow-2xs');
                 b.classList.add('text-ink-muted');
             });
             let mActiveId = 'mnav-btn-home';
@@ -4326,7 +4336,7 @@
             const activeMNav = document.getElementById(mActiveId);
             if (activeMNav) {
                 activeMNav.classList.remove('text-ink-muted');
-                activeMNav.classList.add('bg-[#f8fafc]', 'text-white', 'font-bold');
+                activeMNav.classList.add('bg-[#0f172a]', 'text-white', 'font-bold', 'shadow-2xs');
             }
         }
 
