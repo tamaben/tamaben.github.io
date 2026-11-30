@@ -4392,6 +4392,9 @@
                     if (homeEl) homeEl.classList.remove('hidden');
                     renderMaterials();
                 }
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    try { window.lucide.createIcons(); } catch (_) {}
+                }
                 updateNavActiveState(hash);
                 updateSeoForRoute(hash, matchedMaterial);
                 if (typeof syncAiFabVisibility === 'function') syncAiFabVisibility(hash);
@@ -7193,6 +7196,9 @@ let isTamabenVoiceGuideEnabled = true;
         }
 
         window.addEventListener('hashchange', () => {
+            handleHashChange(false, true);
+        });
+        window.addEventListener('popstate', () => {
             handleHashChange(false, true);
         });
 
