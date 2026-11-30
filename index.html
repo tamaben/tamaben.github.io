@@ -6146,7 +6146,7 @@
            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
         const AI_EXAMPLE_ENGINE = {
             getSeasonContext(date = new Date()) {
-                const month = date.getMonth() + 1; // 1..12
+                const month = date.getMonth() + 1;
                 const day = date.getDate();
                 const hour = date.getHours();
 
@@ -6158,7 +6158,7 @@
                 if (month === 3 || (month === 4 && day <= 15)) {
                     return {
                         id: 'spring_prep',
-                        badge: '春休み・新学期先取り',
+                        badge: `${timeSlot}・春休み／新学期先取り`,
                         focusTags: ['総復習', '新学年の予習', '前学年の苦手克服', 'スタートダッシュ'],
                         termIndex: 0
                     };
@@ -6166,7 +6166,7 @@
                 if ((month === 4 && day > 15) || month === 5) {
                     return {
                         id: 'term1_mid',
-                        badge: '1学期・中間テスト対策期',
+                        badge: `${timeSlot}・1学期中間テスト対策期`,
                         focusTags: ['1学期中間テスト', '基礎固め', '計算・基本文法', 'ノートのまとめ方'],
                         termIndex: 0
                     };
@@ -6174,7 +6174,7 @@
                 if (month === 6 || (month === 7 && day <= 15)) {
                     return {
                         id: 'term1_final',
-                        badge: '1学期・期末テスト直前期',
+                        badge: `${timeSlot}・1学期期末テスト直前期`,
                         focusTags: ['1学期期末テスト', '応用問題', 'ミス防止', 'テスト前総点検'],
                         termIndex: 0
                     };
@@ -6182,7 +6182,7 @@
                 if ((month === 7 && day > 15) || month === 8) {
                     return {
                         id: 'summer',
-                        badge: '夏休み・苦手克服＆受験基礎期',
+                        badge: `${timeSlot}・夏休み苦手克服＆受験基礎期`,
                         focusTags: ['夏休みの宿題', '1学期の総復習', '苦手単元の克服', '入試基礎固め'],
                         termIndex: 0
                     };
@@ -6190,7 +6190,7 @@
                 if (month === 9 || (month === 10 && day <= 20)) {
                     return {
                         id: 'term2_mid',
-                        badge: '2学期・中間テスト対策期',
+                        badge: `${timeSlot}・2学期中間テスト対策期`,
                         focusTags: ['2学期中間テスト', '重要単元の定着', 'スモールステップ練習', '記述・読解対策'],
                         termIndex: 1
                     };
@@ -6198,7 +6198,7 @@
                 if ((month === 10 && day > 20) || month === 11) {
                     return {
                         id: 'term2_final_nyushi',
-                        badge: '2学期期末・冬の受験対策スタート期',
+                        badge: `${timeSlot}・2学期期末＆高校入試対策期`,
                         focusTags: ['2学期期末テスト', '高校入試対策', '実戦演習', '頻出パターン攻略'],
                         termIndex: 1
                     };
@@ -6206,15 +6206,14 @@
                 if (month === 12) {
                     return {
                         id: 'winter_nyushi',
-                        badge: '冬休み・2学期総復習＆入試直前特訓',
+                        badge: `${timeSlot}・冬休み総復習＆入試特訓期`,
                         focusTags: ['冬休みの総復習', '高校入試直前対策', '弱点補強', '時間配分トレーニング'],
                         termIndex: 1
                     };
                 }
-                // 1月〜2月
                 return {
                     id: 'nyushi_climax',
-                    badge: '入試本番直前・学年末テスト対策期',
+                    badge: `${timeSlot}・入試直前＆学年末テスト期`,
                     focusTags: ['高校入試本番対策', '学年末テスト', '最後の総仕上げ', 'ケアレスミス対策'],
                     termIndex: 2
                 };
@@ -6253,7 +6252,6 @@
                 const savedGrade = (typeof userSettings !== 'undefined' && userSettings && userSettings.grade) ? String(userSettings.grade) : '';
                 const activeItem = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem) ? TamabenAI.getActiveDetailItem() : null;
                 const recentViews = (typeof userStats !== 'undefined' && userStats && Array.isArray(userStats.views)) ? userStats.views : [];
-                const favIds = (typeof userStats !== 'undefined' && userStats && Array.isArray(userStats.favMaterials)) ? userStats.favMaterials : [];
                 const published = (typeof TamabenAI !== 'undefined' && TamabenAI.getPublishedMaterials) ? TamabenAI.getPublishedMaterials() : [];
 
                 const unitPool = this.getGradeUnitPool(savedGrade);
@@ -6280,197 +6278,218 @@
                     return true;
                 };
 
-                // 1. 現在開いている詳細プリントがある場合は最優先で2枠生成
                 if (activeItem) {
                     const n1 = this.pickRandom([3, 4, 5]);
                     const focus1 = this.pickRandom(season.focusTags);
-                    const activeTemplates = [
-                        {
-                            short: `この単元の類題${n1}問`,
-                            full: `${activeItem.grade} ${activeItem.subject}「${activeItem.title}」の類題を${n1}問出して`
-                        },
-                        {
-                            short: 'つまずき注意点',
-                            full: `「${activeItem.title}」でテスト前に気をつけるべきつまずきポイントを教えて`
-                        },
-                        {
-                            short: `${focus1}演習`,
-                            full: `「${activeItem.title}」について、${focus1}向けの応用問題を${n1}問作って`
-                        }
-                    ];
-                    const shuffledActive = activeTemplates.sort(() => Math.random() - 0.5);
-                    pushExample(shuffledActive[0].short, shuffledActive[0].full);
-                    pushExample(shuffledActive[1].short, shuffledActive[1].full);
+                    pushExample(`この単元の類題${n1}問`, `${activeItem.grade} ${activeItem.subject}「${activeItem.title}」の類題を${n1}問出して`);
+                    pushExample('つまずき注意点', `「${activeItem.title}」でテスト前に気をつけるべきつまずきポイントを教えて`);
+                    pushExample(`${focus1}演習`, `「${activeItem.title}」について、${focus1}向けの練習問題を${n1}問作って`);
                 }
 
-                // 2. 時期・学年に合わせた受験／季節トピック枠
-                const isJhs3OrHigh = savedGrade.includes('中学3') || savedGrade.includes('高校') || (window.location.hash || '').includes('nyushi');
-                if (isJhs3OrHigh || season.id.includes('nyushi') || season.id === 'winter_nyushi') {
-                    const nyushiPrompts = [
-                        { short: '高校入試対策は？', full: '高校入試対策におすすめのプリントと勉強の進め方を教えて' },
-                        { short: '英語長文の速読法', full: '高校入試の英語長文を時間内に正確に解くコツを教えて' },
-                        { short: '入試英作文のコツ', full: '高校入試の自由英作文で減点されない書き方と例文を教えて' },
-                        { short: '入試頻出文法3問', full: '高校入試によく出る英語文法（受動態・現在完了）の問題を3問出して' },
-                        { short: '入試計算ミス防止', full: '高校入試の数学・小問集合でケアレスミスを防ぐコツと練習問題を3問出して' }
-                    ];
-                    const pickN = this.pickRandom(nyushiPrompts);
-                    if (pickN) pushExample(pickN.short, pickN.full);
-                } else {
-                    const seasonPrompts = [
-                        { short: `${season.focusTags[0]}のコツ`, full: `${savedGrade || '今の学年'}の${season.focusTags[0]}に向けた効率的な勉強法を教えて` },
-                        { short: 'おすすめプリント', full: `${savedGrade || '今の学年'}の${season.focusTags[1]}に合うタマベンのおすすめプリントを教えて` }
-                    ];
-                    const pickS = this.pickRandom(seasonPrompts);
-                    if (pickS) pushExample(pickS.short, pickS.full);
+                if (recentViews.length > 0) {
+                    const lastView = recentViews[recentViews.length - 1];
+                    const n2 = this.pickRandom(counts);
+                    pushExample(`復習：${String(lastView.title).slice(0, 8)}`, `最近見た「${lastView.title}」の復習問題を${n2}問出して`);
                 }
 
-                // 3. ブックマークや最近の閲覧履歴に基づくパーソナライズ枠
-                if (favIds.length > 0 || recentViews.length > 0) {
-                    const favItem = favIds.length > 0
-                        ? published.find(m => String(m.id) === String(this.pickRandom(favIds)))
-                        : null;
-                    if (favItem) {
-                        const n = this.pickRandom([3, 4]);
-                        pushExample(
-                            `${favItem.unit}の復習`,
-                            `ブックマークした「${favItem.title}」の定着確認問題を${n}問出して`
-                        );
-                    } else if (recentViews.length > 0) {
-                        const lastV = recentViews[recentViews.length - 1];
-                        if (lastV && lastV.title) {
-                            pushExample(
-                                'さっき見た単元を復習',
-                                `さっき見た「${lastV.title}」の理解度チェック問題を3問作って`
-                            );
-                        }
-                    }
+                if (unitPool.length > 0) {
+                    const uPick = this.pickRandom(unitPool);
+                    const n3 = this.pickRandom(counts);
+                    const lvl = this.pickRandom(levels);
+                    const foc = this.pickRandom(season.focusTags);
+                    const st = this.pickRandom(styles);
+                    const promptText = `${uPick.grade} ${uPick.subject}「${uPick.unit}」` +
+                        st.replace('{N}', String(n3)).replace('{LEVEL}', lvl).replace('{FOCUS}', foc);
+                    pushExample(`${uPick.unit} ${n3}問`, promptText);
                 }
 
-                // 4. 対象学年×全教科×全単元×出題スタイル×問題数×難易度の組み合わせから残りを生成（数万通り）
-                let guard = 0;
-                while (results.length < count && guard < 40) {
-                    guard++;
-                    const uObj = this.pickRandom(unitPool);
-                    if (!uObj) break;
-                    const n = this.pickRandom(counts);
-                    const lv = this.pickRandom(levels);
-                    const fc = this.pickRandom(season.focusTags);
-                    const tpl = this.pickRandom(styles)
-                        .replace('{N}', String(n))
-                        .replace('{LEVEL}', lv)
-                        .replace('{FOCUS}', fc);
+                pushExample('高校入試対策は？', '高校入試対策におすすめのプリントや勉強法を教えて');
+                pushExample('計算問題3問', '正の数・負の数の計算問題を3問作って');
+                pushExample('受動態の問題3問', '英語の受動態の確認問題を3問出して');
 
-                    const shortUnit = uObj.unit.length > 10 ? uObj.unit.slice(0, 10) + '…' : uObj.unit;
-                    const shortLabel = `${uObj.subject}：${shortUnit}`;
-                    const fullPrompt = `${uObj.grade} ${uObj.subject}「${uObj.unit}」${tpl}`;
-                    pushExample(shortLabel, fullPrompt);
+                if (published.length > 0) {
+                    const pubPick = this.pickRandom(published);
+                    pushExample(`${pubPick.subject}のコツ`, `${pubPick.grade} ${pubPick.subject}「${pubPick.title}」の解き方のコツを教えて`);
                 }
 
                 return {
-                    seasonBadge: season.badge,
-                    gradeBadge: savedGrade || '全学年対応',
-                    examples: results.slice(0, count)
+                    contextText: `${savedGrade ? savedGrade + '・' : ''}${season.badge}`,
+                    items: results.slice(0, count)
                 };
             }
         };
 
         function refreshDynamicAiExamples() {
-            const generated = AI_EXAMPLE_ENGINE.generateExamples(5);
-            const ctxLabel = document.getElementById('ai-page-examples-context');
-            if (ctxLabel) {
-                ctxLabel.textContent = `${generated.seasonBadge}・${generated.gradeBadge}向けの質問例`;
-            }
-
+            const gen = AI_EXAMPLE_ENGINE.generateExamples(5);
+            const ctxEl = document.getElementById('ai-page-examples-context');
             const pageList = document.getElementById('ai-page-examples-list');
-            if (pageList) {
-                pageList.innerHTML = generated.examples.map(ex => {
-                    const safeFull = escapeAiHtml(ex.full).replace(/'/g, '&#39;');
-                    const safeShort = escapeAiHtml(ex.short);
-                    return `<button type="button" onclick="askAiExample('${safeFull}', 'page')" title="${safeFull}" class="px-2.5 py-1 rounded-full bg-canvas border border-neutral-200 hover:border-ink text-[11px] font-semibold text-ink transition-colors">${safeShort}</button>`;
-                }).join('');
-            }
-
             const drawerList = document.getElementById('ai-drawer-examples-list');
-            if (drawerList) {
-                drawerList.innerHTML = generated.examples.map(ex => {
-                    const safeFull = escapeAiHtml(ex.full).replace(/'/g, '&#39;');
-                    const safeShort = escapeAiHtml(ex.short);
-                    return `<button type="button" onclick="askAiExample('${safeFull}', 'drawer')" title="${safeFull}" class="px-2.5 py-1 rounded-full bg-white border border-neutral-200 hover:border-ink text-[10.5px] font-semibold text-ink whitespace-nowrap transition-colors shrink-0">${safeShort}</button>`;
-                }).join('');
+
+            if (ctxEl) {
+                ctxEl.textContent = `おすすめ質問例（${gen.contextText}）`;
             }
 
-            if (window.lucide) lucide.createIcons();
-        }
+            const renderChips = (container, isDrawer) => {
+                if (!container) return;
+                container.innerHTML = '';
+                gen.items.forEach((ex) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = isDrawer
+                        ? 'px-2.5 py-1 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 hover:border-ink text-[10.5px] font-bold text-ink whitespace-nowrap shrink-0 transition-colors active:scale-95'
+                        : 'px-2.5 py-1 rounded-full bg-canvas hover:bg-neutral-100 border border-neutral-200 hover:border-ink text-[11px] font-bold text-ink transition-colors active:scale-95';
+                    btn.textContent = ex.short;
+                    btn.title = ex.full;
+                    btn.onclick = () => {
+                        const input = document.getElementById(isDrawer ? 'ai-drawer-input' : 'ai-question-input');
+                        if (input) input.value = ex.full;
+                        sendAiQuestion(isDrawer ? 'drawer' : 'page');
+                    };
+                    container.appendChild(btn);
+                });
+            };
 
-        function buildInitialAiGreetingHtml() {
-            return `
-                <div class="flex justify-start">
-                    <div class="max-w-[90%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed">
-                        こんにちは！タマベンAIです。わからない問題の解説や、「高校入試対策は？」といった教材のご相談、「〇〇の問題を出して」といったテキスト問題作成も気軽に話しかけてくださいね。
-                    </div>
-                </div>
-            `;
+            renderChips(pageList, false);
+            renderChips(drawerList, true);
         }
 
         function refreshInitialAiGreetingIfUntouched() {
             if (aiChatHistory.length > 0) return;
-            const html = buildInitialAiGreetingHtml();
-            ['ai-chat-messages', 'ai-drawer-messages'].forEach(id => {
-                const log = document.getElementById(id);
-                if (log) log.innerHTML = html;
+            const savedGrade = (typeof userSettings !== 'undefined' && userSettings && userSettings.grade) ? String(userSettings.grade) : '';
+            const greeting = savedGrade
+                ? `こんにちは！タマベンAIです。${savedGrade}向けの解説や、「高校入試対策は？」「〇〇の問題を3問出して」といったテキスト問題作成も気軽に話しかけてくださいね。`
+                : 'こんにちは！タマベンAIです。勉強でわからないところの解説や、「高校入試対策は？」といった教材のご相談、「〇〇の問題を出して」といったテキスト問題作成も気軽に話しかけてくださいね。';
+
+            ['ai-chat-messages', 'ai-drawer-messages'].forEach((boxId) => {
+                const box = document.getElementById(boxId);
+                if (!box || box.children.length !== 1) return;
+                const firstBubble = box.querySelector('div > div');
+                if (firstBubble) firstBubble.textContent = greeting;
             });
         }
 
-        function updateAiBadgeDisplay(providerLabel) {
-            const text = providerLabel === 'メインAI' ? 'タマベンAI 稼働中' : `${providerLabel}で応答`;
-            ['ai-active-badge', 'ai-drawer-badge'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = text;
-            });
-        }
-
-        function syncAiFabVisibility(hash = (window.location.hash || '#home')) {
-            const fab = document.getElementById('ai-fab-trigger');
-            if (!fab) return;
-            if (hash === '#ai') {
+        function openRelatedMaterialFromAi(materialId) {
+            const list = Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : [];
+            const target = list.find(m => String(m.id) === String(materialId));
+            if (target) {
                 closeAiSlideDrawer();
-                fab.classList.add('hidden');
-            } else if (isAiDrawerOpen) {
-                fab.classList.add('hidden');
-            } else {
-                fab.classList.remove('hidden');
+                navigateToMaterial(target);
             }
         }
 
-        function openAiSlideDrawer() {
-            const drawer = document.getElementById('ai-slide-drawer');
-            const fab = document.getElementById('ai-fab-trigger');
-            const backdrop = document.getElementById('ai-slide-backdrop');
-            if (!drawer) return;
-            refreshInitialAiGreetingIfUntouched();
-            if (typeof refreshDynamicAiExamples === 'function') refreshDynamicAiExamples();
-            isAiDrawerOpen = true;
-            drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
-            drawer.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
-            if (fab) fab.classList.add('hidden');
-            if (backdrop && window.innerWidth < 640) backdrop.classList.remove('hidden');
-            setTimeout(() => {
-                const inp = document.getElementById('ai-drawer-input');
-                if (inp && window.innerWidth >= 640) inp.focus();
-            }, 220);
+        function appendAiMessageBubble(role, text, queryText = '', relatedMaterial = null) {
+            const targets = ['ai-chat-messages', 'ai-drawer-messages'];
+            const subjectKey = role === 'assistant' ? detectAiSubjectKey(queryText, text) : '';
+            const fontMeta = subjectKey ? SUBJECT_FONT_META[subjectKey] : null;
+
+            targets.forEach((boxId) => {
+                const box = document.getElementById(boxId);
+                if (!box) return;
+
+                const row = document.createElement('div');
+                row.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+                const bubble = document.createElement('div');
+                if (role === 'user') {
+                    bubble.className = 'max-w-[85%] bg-ink text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs font-medium leading-relaxed';
+                    bubble.innerHTML = escapeAiHtml(text).replace(/\n/g, '<br>');
+                } else {
+                    bubble.className = `max-w-[92%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed ${fontMeta ? fontMeta.cssClass : ''}`;
+                    let extraHtml = formatAiReplyHtml(text, subjectKey);
+                    if (relatedMaterial && hasAnyPrintable(relatedMaterial)) {
+                        const safeId = String(relatedMaterial.id).replace(/'/g, '');
+                        extraHtml += `<div class="mt-2.5 pt-2 border-t border-neutral-200 flex items-center justify-between gap-2"><span class="text-[10.5px] font-bold text-ink truncate">${escapeAiHtml(relatedMaterial.grade)} ${escapeAiHtml(relatedMaterial.subject)}「${escapeAiHtml(relatedMaterial.title)}」</span><button type="button" onclick="openRelatedMaterialFromAi('${safeId}')" class="px-2.5 py-1 rounded-lg bg-ink text-white text-[10.5px] font-bold shrink-0 hover:bg-neutral-800 transition-colors">プリントを開く</button></div>`;
+                    }
+                    bubble.innerHTML = extraHtml;
+                }
+
+                row.appendChild(bubble);
+                box.appendChild(row);
+                box.scrollTop = box.scrollHeight;
+            });
         }
 
-        function closeAiSlideDrawer() {
-            const drawer = document.getElementById('ai-slide-drawer');
+        function setAiLoadingState(loading) {
+            isAiBusy = loading;
+            ['ai-send-btn', 'ai-drawer-send-btn'].forEach((id) => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = loading;
+            });
+
+            if (loading) {
+                ['ai-chat-messages', 'ai-drawer-messages'].forEach((boxId) => {
+                    const box = document.getElementById(boxId);
+                    if (!box) return;
+                    const loadingEl = document.createElement('div');
+                    loadingEl.id = `${boxId}-loading-row`;
+                    loadingEl.className = 'flex justify-start';
+                    loadingEl.innerHTML = '<div class="bg-canvas border border-neutral-200 text-ink-muted rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs font-bold">タマベンAIが考えています...</div>';
+                    box.appendChild(loadingEl);
+                    box.scrollTop = box.scrollHeight;
+                });
+            } else {
+                ['ai-chat-messages-loading-row', 'ai-drawer-messages-loading-row'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.remove();
+                });
+            }
+        }
+
+        function updateAiProviderBadge(providerLabel) {
+            const pageBadge = document.getElementById('ai-active-badge');
+            const drawerBadge = document.getElementById('ai-drawer-badge');
+            if (pageBadge && providerLabel) pageBadge.textContent = providerLabel;
+            if (drawerBadge && providerLabel) drawerBadge.textContent = providerLabel;
+        }
+
+        async function sendAiQuestion(source = 'page') {
+            if (isAiBusy) return;
+            const inputEl = document.getElementById(source === 'drawer' ? 'ai-drawer-input' : 'ai-question-input');
+            const question = inputEl ? inputEl.value.trim() : '';
+            if (!question) return;
+
+            if (inputEl) inputEl.value = '';
+            appendAiMessageBubble('user', question, question);
+            aiChatHistory.push({ role: 'user', content: question });
+            setAiLoadingState(true);
+
+            try {
+                const result = await TamabenAI.ask(question, aiChatHistory);
+                setAiLoadingState(false);
+                const replyText = (result && result.text) ? result.text : TamabenAI.localSmartResponder(question);
+                const related = TamabenAI.findRelatedMaterial(`${question} ${replyText}`);
+                appendAiMessageBubble('assistant', replyText, question, related);
+                aiChatHistory.push({ role: 'assistant', content: replyText });
+                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                if (result && result.provider) updateAiProviderBadge(result.provider);
+            } catch (err) {
+                setAiLoadingState(false);
+                const fallback = TamabenAI.localSmartResponder(question);
+                appendAiMessageBubble('assistant', fallback, question);
+                aiChatHistory.push({ role: 'assistant', content: fallback });
+            }
+        }
+
+        function clearAiChat() {
+            aiChatHistory = [];
+            const defaultMsg = '会話をリセットしました。わからない問題の解説や、「高校入試対策は？」「〇〇の問題を出して」といった問題作成も気軽に話しかけてくださいね。';
+            ['ai-chat-messages', 'ai-drawer-messages'].forEach((boxId) => {
+                const box = document.getElementById(boxId);
+                if (!box) return;
+                box.innerHTML = `<div class="flex justify-start"><div class="max-w-[90%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed">${escapeAiHtml(defaultMsg)}</div></div>`;
+            });
+            refreshInitialAiGreetingIfUntouched();
+        }
+
+        function syncAiFabVisibility(hash = window.location.hash) {
             const fab = document.getElementById('ai-fab-trigger');
-            const backdrop = document.getElementById('ai-slide-backdrop');
-            if (!drawer) return;
-            isAiDrawerOpen = false;
-            drawer.classList.add('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
-            drawer.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
-            if (backdrop) backdrop.classList.add('hidden');
-            const hash = window.location.hash || '#home';
-            if (fab && hash !== '#ai') fab.classList.remove('hidden');
+            if (!fab) return;
+            if (hash === '#ai') {
+                fab.classList.add('hidden');
+                closeAiSlideDrawer();
+            } else {
+                fab.classList.remove('hidden');
+            }
         }
 
         function toggleAiSlideDrawer() {
@@ -6478,468 +6497,48 @@
             else openAiSlideDrawer();
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && isAiDrawerOpen) closeAiSlideDrawer();
+        function openAiSlideDrawer() {
+            const drawer = document.getElementById('ai-slide-drawer');
+            const backdrop = document.getElementById('ai-slide-backdrop');
+            if (!drawer) return;
+            isAiDrawerOpen = true;
+            drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
+            drawer.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
+            if (backdrop) backdrop.classList.remove('hidden');
+            refreshDynamicAiExamples();
+            const inp = document.getElementById('ai-drawer-input');
+            if (inp) setTimeout(() => inp.focus(), 120);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAiSlideDrawer() {
+            const drawer = document.getElementById('ai-slide-drawer');
+            const backdrop = document.getElementById('ai-slide-backdrop');
+            if (!drawer) return;
+            isAiDrawerOpen = false;
+            drawer.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
+            drawer.classList.add('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        window.addEventListener('hashchange', () => {
+            handleHashChange(false, true);
         });
 
-        function openRelatedMaterialFromAi(id) {
-            if (isAiDrawerOpen) closeAiSlideDrawer();
-            const item = (Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : []).find(m => String(m.id) === String(id));
-            if (item) navigateToMaterial(item);
-            else navigate('#detail-' + encodeURIComponent(id));
-        }
-
-        function appendAiBubble(role, htmlContent, relatedItem = null, subjectKey = '') {
-            const fontMeta = subjectKey ? SUBJECT_FONT_META[subjectKey] : null;
-            ['ai-chat-messages', 'ai-drawer-messages'].forEach(containerId => {
-                const log = document.getElementById(containerId);
-                if (!log) return;
-                const row = document.createElement('div');
-                if (role === 'user') {
-                    row.className = 'flex justify-end';
-                    row.innerHTML = `<div class="max-w-[85%] bg-ink text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed">${escapeAiHtml(htmlContent)}</div>`;
-                } else {
-                    row.className = 'flex justify-start';
-                    const safeId = relatedItem ? escapeAiHtml(String(relatedItem.id).replace(/'/g, '')) : '';
-                    const fontHeader = fontMeta ? `
-                        <div class="mb-1.5 pb-1 border-b border-neutral-200/70 flex items-center justify-between text-[10px] text-ink-muted font-sans">
-                            <span class="font-bold text-ink-light">テキスト演習・解説</span>
-                            <span class="px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-[9.5px] font-semibold">${escapeAiHtml(fontMeta.badge)}</span>
-                        </div>` : '';
-                    const linkBtn = relatedItem ? `
-                        <div class="mt-2.5 pt-2 border-t border-neutral-200/80 font-sans">
-                            <button type="button" onclick="openRelatedMaterialFromAi('${safeId}')" class="inline-flex items-center gap-1 text-[11px] font-bold text-ink underline underline-offset-2 hover:opacity-75 text-left">
-                                <span>📄 関連プリント：${escapeAiHtml(relatedItem.grade)}「${escapeAiHtml(relatedItem.title)}」を見る &rarr;</span>
-                            </button>
-                        </div>` : '';
-                    const bodyFontClass = fontMeta ? fontMeta.cssClass : '';
-                    row.innerHTML = `<div class="max-w-[93%] bg-canvas border border-neutral-200 text-ink rounded-2xl rounded-bl-sm px-3.5 py-3 text-xs leading-relaxed">${fontHeader}<div class="${bodyFontClass}">${htmlContent}</div>${linkBtn}</div>`;
-                }
-                log.appendChild(row);
-                log.scrollTop = log.scrollHeight;
-            });
-        }
-
-        function askAiExample(text, source = 'page') {
-            const inputId = source === 'drawer' ? 'ai-drawer-input' : 'ai-question-input';
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            input.value = text;
-            sendAiQuestion(source);
-        }
-
-        function clearAiChat() {
-            aiChatHistory = [];
-            const greetingHtml = buildInitialAiGreetingHtml();
-            ['ai-chat-messages', 'ai-drawer-messages'].forEach(id => {
-                const log = document.getElementById(id);
-                if (log) log.innerHTML = greetingHtml;
-            });
-        }
-
-        async function sendAiQuestion(source = 'page') {
-            if (isAiBusy) return;
-            const pageInput = document.getElementById('ai-question-input');
-            const drawerInput = document.getElementById('ai-drawer-input');
-            const activeInput = source === 'drawer' ? drawerInput : pageInput;
-            if (!activeInput) return;
-
-            const q = activeInput.value.trim();
-            if (!q) return;
-
-            if (pageInput) pageInput.value = '';
-            if (drawerInput) drawerInput.value = '';
-            appendAiBubble('user', q);
-
-            isAiBusy = true;
-            const pageBtn = document.getElementById('ai-send-btn');
-            const drawerBtn = document.getElementById('ai-drawer-send-btn');
-            if (pageBtn) { pageBtn.disabled = true; pageBtn.textContent = '考え中...'; }
-            if (drawerBtn) { drawerBtn.disabled = true; drawerBtn.textContent = '考え中'; }
-
-            const loadingEls = [];
-            ['ai-chat-messages', 'ai-drawer-messages'].forEach(id => {
-                const log = document.getElementById(id);
-                if (!log) return;
-                const loadingRow = document.createElement('div');
-                loadingRow.className = 'flex justify-start';
-                loadingRow.innerHTML = `<div class="bg-canvas border border-neutral-200 text-ink-muted rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs">タマベンAIが回答を作成しています...</div>`;
-                log.appendChild(loadingRow);
-                log.scrollTop = log.scrollHeight;
-                loadingEls.push(loadingRow);
-            });
-
-            const result = await TamabenAI.ask(q, aiChatHistory);
-            const replyText = result.text || TamabenAI.localSmartResponder(q);
-
-            loadingEls.forEach(el => el.remove());
-            updateAiBadgeDisplay(result.provider || 'タマベンAI');
-            aiChatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: replyText });
-
-            const activeItem = TamabenAI.getActiveDetailItem();
-            const subjectKey = detectAiSubjectKey(q + ' ' + (activeItem ? activeItem.subject : ''), replyText);
-            const isProblemReply = /(テキスト演習・全|問1\.|第1問|【解答・ワンポイント解説】)/.test(replyText) || /(問題.*(作って|出して|出題)|[1-9１-９]\s*問)/.test(q);
-            const related = isProblemReply ? null : TamabenAI.findRelatedMaterial(q + ' ' + replyText);
-
-            appendAiBubble('assistant', formatAiReplyHtml(replyText, subjectKey), related, subjectKey);
-
-            isAiBusy = false;
-            if (pageBtn) { pageBtn.disabled = false; pageBtn.textContent = '送信する'; }
-            if (drawerBtn) { drawerBtn.disabled = false; drawerBtn.textContent = '送信'; }
-        }
-
-        document.addEventListener('click', (e) => {
-            const a = e.target.closest && e.target.closest('a[data-spa-id]');
-            if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-            e.preventDefault();
-            const id = a.dataset.spaId;
-            const item = (Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : []).find(m => String(m.id) === String(id));
-            if (item) navigateToMaterial(item);
-            else navigate('#detail-' + encodeURIComponent(id));
-        });
-
-        window.addEventListener('hashchange', () => handleHashChange(true, true));
-        window.addEventListener('popstate', () => handleHashChange(true, true));
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            try {
-                sessionStorage.removeItem('tamaben_route_pathname');
-                if (window.location.pathname !== '/' && !window.location.pathname.endsWith('index.html')) {
-                    history.replaceState(null, '', '/' + (window.location.hash || ''));
-                }
-            } catch(e) {}
-
-            if (window.pdfjsLib) {
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
             }
-            lucide.createIcons();
-            initCookieConsent();
-            loadStatsFromStorage();
             loadSettingsFromStorage();
-            if (window.TamabenAI && typeof TamabenAI.loadScannedPrintsFromCookies === 'function') {
-                TamabenAI.loadScannedPrintsFromCookies();
-            }
-            await Promise.all([
-                loadAiCatalog(),
-                loadMaterials(),
-                loadAnnouncements()
-            ]);
-            refreshInitialAiGreetingIfUntouched();
+            loadStatsFromStorage();
+            initCookieConsent();
             refreshDynamicAiExamples();
-            renderVisibleAdSlots();
+            refreshInitialAiGreetingIfUntouched();
+            loadAiCatalog();
+            loadMaterials(false);
+            loadAnnouncements(false);
+            if (window.lucide) lucide.createIcons();
         });
-
-        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-           全画面「デジタルで解く」エンジン（Apple Pencil筆圧・パームリジェクション・2本指ピンチ拡大縮小対応）
-           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-        const dsState = {
-            isOpen: false,
-            scale: 1,
-            translateX: 0,
-            translateY: 0,
-            tool: 'black',
-            pageDrawings: {},
-            undoStacks: {},
-            activePointers: new Map(),
-            isDrawing: false,
-            lastPt: null,
-            pinchStartDist: 0,
-            pinchStartScale: 1,
-            panStartMid: null,
-            panStartTranslate: { x: 0, y: 0 }
-        };
-
-        function openDigitalSolveMode() {
-            const modal = document.getElementById('digital-solve-modal');
-            if (!modal || !pdfCarouselSlides || pdfCarouselSlides.length === 0) return;
-
-            dsState.isOpen = true;
-            dsState.pageDrawings = {};
-            dsState.undoStacks = {};
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-
-            const activeItem = TamabenAI.getActiveDetailItem();
-            const titleEl = document.getElementById('ds-title');
-            if (titleEl && activeItem) {
-                titleEl.textContent = `${activeItem.grade} ${activeItem.subject}「${activeItem.title}」`;
-            }
-
-            setDsTool('black');
-            resetDsTransform();
-            bindDsGestures();
-            renderDsCurrentSlide();
-            lucide.createIcons();
-        }
-
-        function closeDigitalSolveMode() {
-            const modal = document.getElementById('digital-solve-modal');
-            if (modal) modal.classList.add('hidden');
-            dsState.isOpen = false;
-            document.body.style.overflow = '';
-        }
-
-        function saveCurrentDsPageDrawing() {
-            const drawCanvas = document.getElementById('ds-draw-canvas');
-            if (!drawCanvas || drawCanvas.width === 0) return;
-            try {
-                dsState.pageDrawings[pdfCarouselCurrentIndex] = drawCanvas.toDataURL('image/png');
-            } catch (_) {}
-        }
-
-        async function renderDsCurrentSlide() {
-            const slide = pdfCarouselSlides[pdfCarouselCurrentIndex];
-            const bgCanvas = document.getElementById('ds-bg-canvas');
-            const drawCanvas = document.getElementById('ds-draw-canvas');
-            const loader = document.getElementById('ds-loader');
-            const badge = document.getElementById('ds-page-badge');
-            const counter = document.getElementById('ds-page-counter');
-            const prevBtn = document.getElementById('ds-prev-btn');
-            const nextBtn = document.getElementById('ds-next-btn');
-
-            if (!slide || !bgCanvas || !drawCanvas) return;
-
-            if (badge) badge.textContent = slide.label || 'プリント';
-            if (counter) counter.textContent = `${pdfCarouselCurrentIndex + 1} / ${pdfCarouselSlides.length}`;
-            if (prevBtn) prevBtn.disabled = pdfCarouselCurrentIndex === 0;
-            if (nextBtn) nextBtn.disabled = pdfCarouselCurrentIndex === pdfCarouselSlides.length - 1;
-
-            if (loader) loader.classList.remove('hidden');
-
-            const targetW = 1414;
-            const targetH = 2000;
-            bgCanvas.width = targetW;
-            bgCanvas.height = targetH;
-            drawCanvas.width = targetW;
-            drawCanvas.height = targetH;
-
-            const bgCtx = bgCanvas.getContext('2d');
-            bgCtx.fillStyle = '#ffffff';
-            bgCtx.fillRect(0, 0, targetW, targetH);
-
-            if (slide.type === 'pdf' && slide.pdfDoc) {
-                try {
-                    const page = await slide.pdfDoc.getPage(slide.pageNum);
-                    const baseVp = page.getViewport({ scale: 1 });
-                    const scale = Math.min(targetW / baseVp.width, targetH / baseVp.height);
-                    const vp = page.getViewport({ scale });
-                    await page.render({ canvasContext: bgCtx, viewport: vp }).promise;
-                } catch (e) {
-                    console.warn('[Tamaben] Digital Solve PDF render error:', e);
-                }
-            }
-
-            if (loader) loader.classList.add('hidden');
-
-            const drawCtx = drawCanvas.getContext('2d');
-            drawCtx.clearRect(0, 0, targetW, targetH);
-            const savedDataUrl = dsState.pageDrawings[pdfCarouselCurrentIndex];
-            if (savedDataUrl) {
-                const img = new Image();
-                img.onload = () => drawCtx.drawImage(img, 0, 0, targetW, targetH);
-                img.src = savedDataUrl;
-            }
-        }
-
-        function changeDsPage(delta) {
-            const nextIdx = pdfCarouselCurrentIndex + delta;
-            if (nextIdx < 0 || nextIdx >= pdfCarouselSlides.length) return;
-            saveCurrentDsPageDrawing();
-            pdfCarouselCurrentIndex = nextIdx;
-            updateCarouselPosition(null);
-            renderDsCurrentSlide();
-        }
-
-        function applyDsTransform() {
-            const stage = document.getElementById('ds-stage');
-            if (!stage) return;
-            stage.style.transform = `translate(${dsState.translateX}px, ${dsState.translateY}px) scale(${dsState.scale})`;
-            const pct = `${Math.round(dsState.scale * 100)}%`;
-            const lbl1 = document.getElementById('ds-zoom-label');
-            const lbl2 = document.getElementById('ds-zoom-label-mobile');
-            if (lbl1) lbl1.textContent = pct;
-            if (lbl2) lbl2.textContent = pct;
-        }
-
-        function adjustDsZoom(delta) {
-            dsState.scale = Math.max(0.5, Math.min(3.5, dsState.scale + delta));
-            if (dsState.scale === 1) {
-                dsState.translateX = 0;
-                dsState.translateY = 0;
-            }
-            applyDsTransform();
-        }
-
-        function resetDsTransform() {
-            dsState.scale = 1;
-            dsState.translateX = 0;
-            dsState.translateY = 0;
-            applyDsTransform();
-        }
-
-        function setDsTool(tool) {
-            dsState.tool = tool;
-            document.querySelectorAll('.ds-tool-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-neutral-900', 'font-black');
-                btn.classList.add('bg-neutral-800');
-            });
-            const active = document.getElementById(`ds-tool-${tool}`);
-            if (active) {
-                active.classList.remove('bg-neutral-800');
-                active.classList.add('bg-white', 'text-neutral-900', 'font-black');
-            }
-        }
-
-        function pushDsUndoSnapshot() {
-            const drawCanvas = document.getElementById('ds-draw-canvas');
-            if (!drawCanvas) return;
-            if (!dsState.undoStacks[pdfCarouselCurrentIndex]) {
-                dsState.undoStacks[pdfCarouselCurrentIndex] = [];
-            }
-            const stack = dsState.undoStacks[pdfCarouselCurrentIndex];
-            if (stack.length >= 15) stack.shift();
-            stack.push(drawCanvas.toDataURL('image/png'));
-        }
-
-        function undoDsStroke() {
-            const drawCanvas = document.getElementById('ds-draw-canvas');
-            const stack = dsState.undoStacks[pdfCarouselCurrentIndex];
-            if (!drawCanvas || !stack || stack.length === 0) return;
-            const prevUrl = stack.pop();
-            const ctx = drawCanvas.getContext('2d');
-            ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-            const img = new Image();
-            img.onload = () => {
-                ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
-                saveCurrentDsPageDrawing();
-            };
-            img.src = prevUrl;
-        }
-
-        function clearDsCanvas() {
-            const drawCanvas = document.getElementById('ds-draw-canvas');
-            if (!drawCanvas) return;
-            pushDsUndoSnapshot();
-            const ctx = drawCanvas.getContext('2d');
-            ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-            delete dsState.pageDrawings[pdfCarouselCurrentIndex];
-        }
-
-        function bindDsGestures() {
-            const viewport = document.getElementById('ds-viewport');
-            const drawCanvas = document.getElementById('ds-draw-canvas');
-            if (!viewport || !drawCanvas || viewport.dataset.bound === '1') return;
-            viewport.dataset.bound = '1';
-
-            const getCanvasPt = (e) => {
-                const r = drawCanvas.getBoundingClientRect();
-                return {
-                    x: (e.clientX - r.left) * (drawCanvas.width / r.width),
-                    y: (e.clientY - r.top) * (drawCanvas.height / r.height)
-                };
-            };
-
-            viewport.addEventListener('pointerdown', (e) => {
-                if (!dsState.isOpen) return;
-                e.preventDefault();
-                dsState.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
-
-                if (dsState.activePointers.size === 2) {
-                    dsState.isDrawing = false;
-                    const pts = Array.from(dsState.activePointers.values());
-                    dsState.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-                    dsState.pinchStartScale = dsState.scale;
-                    dsState.panStartMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-                    dsState.panStartTranslate = { x: dsState.translateX, y: dsState.translateY };
-                    return;
-                }
-
-                if (dsState.activePointers.size === 1) {
-                    pushDsUndoSnapshot();
-                    dsState.isDrawing = true;
-                    dsState.lastPt = getCanvasPt(e);
-                }
-            });
-
-            viewport.addEventListener('pointermove', (e) => {
-                if (!dsState.isOpen || !dsState.activePointers.has(e.pointerId)) return;
-                e.preventDefault();
-                dsState.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
-
-                if (dsState.activePointers.size === 2 && dsState.pinchStartDist > 0) {
-                    const pts = Array.from(dsState.activePointers.values());
-                    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-                    const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-
-                    dsState.scale = Math.max(0.5, Math.min(3.5, dsState.pinchStartScale * (dist / dsState.pinchStartDist)));
-                    dsState.translateX = dsState.panStartTranslate.x + (mid.x - dsState.panStartMid.x);
-                    dsState.translateY = dsState.panStartTranslate.y + (mid.y - dsState.panStartMid.y);
-                    applyDsTransform();
-                    return;
-                }
-
-                if (dsState.isDrawing && dsState.activePointers.size === 1 && dsState.lastPt) {
-                    const ctx = drawCanvas.getContext('2d');
-                    const pt = getCanvasPt(e);
-                    const pressure = (e.pointerType === 'pen' && e.pressure > 0) ? (0.65 + e.pressure * 0.7) : 1.0;
-
-                    ctx.save();
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-
-                    if (dsState.tool === 'eraser') {
-                        ctx.globalCompositeOperation = 'destination-out';
-                        ctx.lineWidth = 34;
-                        ctx.strokeStyle = 'rgba(0,0,0,1)';
-                    } else if (dsState.tool === 'marker') {
-                        ctx.globalCompositeOperation = 'source-over';
-                        ctx.lineWidth = 24;
-                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.32)';
-                    } else if (dsState.tool === 'red') {
-                        ctx.globalCompositeOperation = 'source-over';
-                        ctx.lineWidth = 3.6 * pressure;
-                        ctx.strokeStyle = '#dc2626';
-                    } else if (dsState.tool === 'blue') {
-                        ctx.globalCompositeOperation = 'source-over';
-                        ctx.lineWidth = 3.6 * pressure;
-                        ctx.strokeStyle = '#0284c7';
-                    } else {
-                        ctx.globalCompositeOperation = 'source-over';
-                        ctx.lineWidth = 3.4 * pressure;
-                        ctx.strokeStyle = '#0f172a';
-                    }
-
-                    ctx.beginPath();
-                    ctx.moveTo(dsState.lastPt.x, dsState.lastPt.y);
-                    ctx.lineTo(pt.x, pt.y);
-                    ctx.stroke();
-                    ctx.restore();
-
-                    dsState.lastPt = pt;
-                }
-            });
-
-            const endPointer = (e) => {
-                dsState.activePointers.delete(e.pointerId);
-                if (dsState.isDrawing) {
-                    dsState.isDrawing = false;
-                    dsState.lastPt = null;
-                    saveCurrentDsPageDrawing();
-                }
-                if (dsState.activePointers.size < 2) {
-                    dsState.pinchStartDist = 0;
-                }
-            };
-
-            viewport.addEventListener('pointerup', endPointer);
-            viewport.addEventListener('pointercancel', endPointer);
-
-            viewport.addEventListener('wheel', (e) => {
-                if (!dsState.isOpen) return;
-                e.preventDefault();
-                adjustDsZoom(e.deltaY < 0 ? 0.15 : -0.15);
-            }, { passive: false });
-        }
-    </script>
+</script>
 </body>
 </html>
