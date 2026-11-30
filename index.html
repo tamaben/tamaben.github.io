@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -56,7 +56,7 @@
             "https://www.youtube.com/@tamaben-tama",
             "https://www.youtube.com/@tamapiko",
             "https://tamapiko.fanbox.cc/",
-            "https://note.com/tamaben_team"
+            "https://note.com/tamaben-team"
           ]
         },
         {
@@ -154,68 +154,16 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8496238664250615"
          crossorigin="anonymous"></script>
 
-        <!-- Fonts -->
+    <!-- Fonts（教科別正統フォント対応：国語明朝・社会/理科ゴシック・英語欧文・数学数式） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
     
-    <!-- Scripts & Libs（初期描画の高速化・軽量化） -->
-        <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        (function() {
-            function loadScriptOnce(id, url, onloadCb) {
-                if (document.getElementById(id)) {
-                    if (onloadCb) onloadCb();
-                    return;
-                }
-                const s = document.createElement('script');
-                s.id = id;
-                s.src = url;
-                s.async = true;
-                if (onloadCb) s.onload = onloadCb;
-                document.head.appendChild(s);
-            }
-            window.ensureLucide = function(cb) {
-                if (window.lucide) {
-                    try { if (window.lucide) window.lucide.createIcons(); } catch (_) {}
-                    if (cb) cb();
-                    return;
-                }
-                loadScriptOnce('tamaben-lucide-js', 'https://unpkg.com/lucide@latest', function() {
-                    try { if (window.lucide) window.lucide.createIcons(); } catch (_) {}
-                    if (cb) cb();
-                });
-            };
-            window.ensurePdfJs = function(cb) {
-                if (window.pdfjsLib) {
-                    if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                    }
-                    if (cb) cb();
-                    return;
-                }
-                loadScriptOnce('tamaben-pdfjs-js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', function() {
-                    if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                    }
-                    if (cb) cb();
-                });
-            };
-            window.ensureQrCodeJs = function(cb) {
-                if (window.QRCode) {
-                    if (cb) cb();
-                    return;
-                }
-                loadScriptOnce('tamaben-qrcode-js', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', cb);
-            };
-            const scheduleLucide = () => window.ensureLucide();
-            if (typeof window.requestIdleCallback === 'function') {
-                window.requestIdleCallback(scheduleLucide, { timeout: 1500 });
-            } else {
-                setTimeout(scheduleLucide, 500);
-            }
-        })();
-    </script>
+    <!-- Scripts & Libs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -641,42 +589,41 @@
 
     <!-- ヘッダー -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-ink-border transition-all">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-            <button onclick="navigate('#home')" class="active:scale-95 transition-all outline-none flex items-center shrink-0">
-                <img src="logo.svg" alt="タマベン" class="h-6 sm:h-7 lg:h-8 w-auto shrink-0" onerror="this.outerHTML='<span class=\'font-black text-ink text-lg tracking-tight whitespace-nowrap\'>タマベン</span>'">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
+            <button onclick="navigate('#home')" class="active:scale-95 transition-all outline-none flex items-center">
+                <img src="logo.svg" alt="タマベン" class="h-6 md:h-8 w-auto" onerror="this.outerHTML='<span class=\'font-black text-ink text-lg tracking-tight\'>タマベン</span>'">
             </button>
 
-            <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold text-ink-light shrink-0">
-                <button id="nav-btn-home" onclick="navigate('#home')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 whitespace-nowrap">教材トップ</button>
-                <button id="nav-btn-nyushi" onclick="navigate('#nyushi')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 whitespace-nowrap">高校入試</button>
-                <button id="nav-btn-subjects" onclick="navigate('#subjects')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 whitespace-nowrap">全教科一覧</button>
-                <button id="nav-btn-search" onclick="navigate('#search')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 whitespace-nowrap">教材を検索</button>
-                <button id="nav-btn-ai" onclick="navigate('#ai')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 whitespace-nowrap">タマベンAI</button>
-                <button id="nav-btn-users" onclick="navigate('#users')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 whitespace-nowrap">学習者・保護者の方へ</button>
+            <nav class="hidden md:flex items-center gap-1 text-xs font-semibold text-ink-light">
+                <button id="nav-btn-home" onclick="navigate('#home')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材トップ</button>
+                <button id="nav-btn-nyushi" onclick="navigate('#nyushi')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">高校入試</button>
+                <button id="nav-btn-subjects" onclick="navigate('#subjects')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">全教科一覧</button>
+                <button id="nav-btn-search" onclick="navigate('#search')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">教材を検索</button>
+                <button id="nav-btn-ai" onclick="navigate('#ai')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">タマベンAI</button>
+                <button id="nav-btn-users" onclick="navigate('#users')" class="nav-item-btn px-3.5 py-2 rounded-lg hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">学習者・保護者の方へ</button>
             </nav>
 
-            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                <div id="grade-badge" class="hidden sm:flex items-center gap-1.5 border border-neutral-200 px-2.5 py-1 rounded-full bg-neutral-50 whitespace-nowrap shrink-0">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span id="user-grade-label" class="text-xs font-bold text-ink whitespace-nowrap">小学1年生</span>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="grade-badge" class="hidden sm:flex items-center gap-2 border border-neutral-200 px-3 py-1 rounded-full bg-neutral-50">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span id="user-grade-label" class="text-xs font-bold text-ink">小学1年生</span>
                 </div>
 
-                <button onclick="handleUserMenu()" class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg bg-ink text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-95 whitespace-nowrap shrink-0">
-                    <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span id="login-btn-label" class="whitespace-nowrap">マイページ</span>
+                <button onclick="handleUserMenu()" class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg bg-ink text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-95">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <span id="login-btn-label">マイページ</span>
                 </button>
             </div>
         </div>
 
-        <!-- スマホ・縦向き表示時は二段目下に配置 -->
-        <div class="lg:hidden border-t border-neutral-100 bg-white/95 px-2 py-1.5 shadow-2xs overflow-x-auto no-scrollbar">
-            <nav class="flex items-center justify-between min-w-max w-full gap-1 sm:gap-2">
-                <button id="mnav-btn-home" onclick="navigate('#home')" class="mnav-item-btn py-1.5 px-2.5 rounded-lg text-[#334155] hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] sm:text-xs font-bold whitespace-nowrap text-center shrink-0">教材トップ</button>
-                <button id="mnav-btn-nyushi" onclick="navigate('#nyushi')" class="mnav-item-btn py-1.5 px-2.5 rounded-lg text-[#334155] hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] sm:text-xs font-bold whitespace-nowrap text-center shrink-0">高校入試</button>
-                <button id="mnav-btn-subjects" onclick="navigate('#subjects')" class="mnav-item-btn py-1.5 px-2.5 rounded-lg text-[#334155] hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] sm:text-xs font-bold whitespace-nowrap text-center shrink-0">全教科一覧</button>
-                <button id="mnav-btn-search" onclick="navigate('#search')" class="mnav-item-btn py-1.5 px-2.5 rounded-lg text-[#334155] hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] sm:text-xs font-bold whitespace-nowrap text-center shrink-0">教材を検索</button>
-                <button id="mnav-btn-ai" onclick="navigate('#ai')" class="mnav-item-btn py-1.5 px-2.5 rounded-lg text-[#334155] hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] sm:text-xs font-bold whitespace-nowrap text-center shrink-0">タマベンAI</button>
-                <button id="mnav-btn-users" onclick="navigate('#users')" class="mnav-item-btn py-1.5 px-2.5 rounded-lg text-[#334155] hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] sm:text-xs font-bold whitespace-nowrap text-center shrink-0">保護者</button>
+        <div class="md:hidden border-t border-neutral-100 bg-white/95 px-2 py-1.5 shadow-2xs">
+            <nav class="flex items-center justify-between w-full gap-0.5 sm:gap-1">
+                <button id="mnav-btn-home" onclick="navigate('#home')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">トップ</button>
+                <button id="mnav-btn-nyushi" onclick="navigate('#nyushi')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">高校入試</button>
+                <button id="mnav-btn-subjects" onclick="navigate('#subjects')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">全教科</button>
+                <button id="mnav-btn-search" onclick="navigate('#search')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">検索</button>
+                <button id="mnav-btn-ai" onclick="navigate('#ai')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[11px] font-bold whitespace-nowrap text-center shrink-0">AI</button>
+                <button id="mnav-btn-users" onclick="navigate('#users')" class="mnav-item-btn py-1.5 px-2 rounded-lg text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95 text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap tracking-tight text-center shrink-0">保護者</button>
             </nav>
         </div>
     </header>
@@ -689,7 +636,7 @@
                 <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
                     
                     <h1 class="text-2xl sm:text-3xl md:text-5xl font-black text-ink tracking-tight leading-snug md:leading-snug mb-5">
-                        <span class="block text-[11px] sm:text-xs font-bold text-[#334155] tracking-wider mb-3">小学生・中学生・高校生の無料学習プリントサイト「タマベン」</span>
+                        <span class="block text-[11px] sm:text-xs font-bold text-ink-muted tracking-wider mb-3">小学生・中学生・高校生の無料学習プリントサイト「タマベン」</span>
                         <span class="inline-block">学ぶことは、</span><span class="inline-block">もっと<span class="ink-marker">楽しく</span>。</span><br class="hidden sm:inline"/>
                         <span class="inline-block">「できた！」に出会える、</span><span class="inline-block">毎日の<span class="ink-marker ink-marker-2">無料プリント</span>。</span>
                     </h1>
@@ -702,11 +649,8 @@
                     <div class="max-w-xl mx-auto px-2">
                         <div onclick="navigate('#search')" class="cursor-pointer flex items-center justify-between rounded-xl p-2.5 sm:p-3 bg-white border-2 border-neutral-200 hover:border-ink transition-all shadow-sm group">
                             <div class="flex items-center gap-3 pl-2">
-                                <svg class="w-4 h-4 text-[#334155] group-hover:text-ink transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <path d="m21 21-4.3-4.3"></path>
-                                </svg>
-                                <span class="text-xs sm:text-sm text-[#334155] font-medium text-left">教科、単元名、学年で教材を探す...</span>
+                                <i data-lucide="search" class="w-4 h-4 text-ink-subtle group-hover:text-ink transition-colors"></i>
+                                <span class="text-xs sm:text-sm text-ink-subtle font-medium text-left">教科、単元名、学年で教材を探す...</span>
                             </div>
                             <span class="px-3 py-1.5 bg-neutral-100 group-hover:bg-ink group-hover:text-white rounded-lg text-xs font-bold text-ink-light transition-all">検索する</span>
                         </div>
@@ -731,12 +675,12 @@
                     </div>
 
                     <div class="flex items-center justify-center gap-1.5 flex-wrap mt-4 text-[11px]" id="hero-popular-units-bar">
-                        <span id="hero-popular-units-label" class="text-[#334155] font-semibold mr-1">人気の単元:</span>
+                        <span id="hero-popular-units-label" class="text-ink-subtle font-semibold mr-1">人気の単元:</span>
                         <div id="hero-popular-units-list" class="inline-flex items-center gap-1.5 flex-wrap"></div>
                     </div>
 
                     <div class="mt-3">
-                        <button type="button" onclick="navigate('#ai')" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#334155] hover:text-ink transition-colors">
+                        <button type="button" onclick="navigate('#ai')" class="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted hover:text-ink transition-colors">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                             <span>タマベンAIに質問する &rarr;</span>
                         </button>
@@ -758,11 +702,11 @@
                                     <h2 class="text-sm sm:text-base font-black text-ink tracking-tight">お知らせ</h2>
                                     <span id="news-badge-count" class="text-[10px] bg-neutral-100 text-neutral-600 font-bold px-2 py-0.5 rounded-full border border-neutral-200">読み込み中...</span>
                                 </div>
-                                <p class="text-[10.5px] text-[#334155] font-medium hidden sm:block mt-0.5">メンテナンスや教材に関する最新情報をお知らせします</p>
+                                <p class="text-[10.5px] text-ink-muted font-medium hidden sm:block mt-0.5">メンテナンスや教材に関する最新情報をお知らせします</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="loadAnnouncements(false)" title="最新のお知らせを再取得" class="text-xs text-[#334155] hover:text-ink px-2.5 py-1 rounded-lg hover:bg-neutral-100 transition-colors flex items-center gap-1 active:scale-95">
+                            <button onclick="loadAnnouncements(false)" title="最新のお知らせを再取得" class="text-xs text-ink-muted hover:text-ink px-2.5 py-1 rounded-lg hover:bg-neutral-100 transition-colors flex items-center gap-1 active:scale-95">
                                 <i data-lucide="refresh-cw" class="w-3 h-3 sm:w-3.5 sm:h-3.5" id="news-refresh-icon"></i>
                                 <span class="text-[11px] font-bold">更新</span>
                             </button>
@@ -770,8 +714,8 @@
                     </div>
 
                     <div id="announcements-list" class="divide-y divide-neutral-100">
-                        <div class="py-6 text-center text-[#334155] text-xs font-bold flex items-center justify-center gap-2">
-                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-[#334155]"></i>
+                        <div class="py-6 text-center text-ink-muted text-xs font-bold flex items-center justify-center gap-2">
+                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-ink-subtle"></i>
                             お知らせを読み込み中...
                         </div>
                     </div>
@@ -790,15 +734,15 @@
 
                         <div class="flex flex-wrap items-center gap-2 self-end sm:self-auto">
                             <div class="flex items-center gap-1.5">
-                                <label for="catalog-unit-select" class="text-xs font-semibold text-[#334155]">単元:</label>
-                                <select id="catalog-unit-select" class="bg-white border border-neutral-300 rounded-lg px-3 py-1.5 text-xs font-bold text-ink outline-none cursor-pointer focus:border-ink shadow-sm max-w-[160px] truncate" onchange="onCatalogUnitChange()" aria-label="入力欄">
+                                <label for="catalog-unit-select" class="text-xs font-semibold text-ink-muted">単元:</label>
+                                <select id="catalog-unit-select" class="bg-white border border-neutral-300 rounded-lg px-3 py-1.5 text-xs font-bold text-ink outline-none cursor-pointer focus:border-ink shadow-sm max-w-[160px] truncate" onchange="onCatalogUnitChange()">
                                     <option value="">すべての単元</option>
                                 </select>
                             </div>
 
                             <div class="flex items-center gap-1.5">
-                                <label for="material-filter" class="text-xs font-semibold text-[#334155]">表示:</label>
-                                <select id="material-filter" class="bg-white border border-neutral-300 rounded-lg px-3 py-1.5 text-xs font-bold text-ink outline-none cursor-pointer focus:border-ink shadow-sm" onchange="onMaterialFilterChange()" aria-label="入力欄">
+                                <label for="material-filter" class="text-xs font-semibold text-ink-muted">表示:</label>
+                                <select id="material-filter" class="bg-white border border-neutral-300 rounded-lg px-3 py-1.5 text-xs font-bold text-ink outline-none cursor-pointer focus:border-ink shadow-sm" onchange="onMaterialFilterChange()">
                                     <option value="available" selected>今すぐ印刷可能のみ</option>
                                     <option value="all">すべて表示</option>
                                 </select>
@@ -824,7 +768,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                         <div class="lg:col-span-4 bg-white border border-neutral-200 rounded-2xl p-4 shadow-2xs space-y-2 text-xs">
                             <h2 class="font-black text-ink">ご利用案内</h2>
-                            <p class="text-[#334155] leading-relaxed">
+                            <p class="text-ink-muted leading-relaxed">
                                 A4の無料学習プリント（解答付き）です。ご家庭や学校・塾での印刷・配布は自由ですが、PDFの再配布や販売はご遠慮ください。
                             </p>
                         </div>
@@ -833,27 +777,27 @@
                             <h2 id="print-index-title" class="font-black text-ink mb-2">公開中のプリント一覧</h2>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                 <div class="p-2.5 bg-canvas rounded-xl border border-neutral-200">
-                                    <span class="text-[10px] font-bold text-[#334155] block">中1 数学</span>
+                                    <span class="text-[10px] font-bold text-ink-muted block">中1 数学</span>
                                     <a href="./?id=chu1-su1" data-spa-id="chu1-su1" class="font-bold text-ink hover:underline">正の数・負の数</a>
-                                    <span class="text-[#334155] text-[11px]">（<a href="/print/chu1-su1.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/chu1-su1-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
+                                    <span class="text-ink-subtle text-[11px]">（<a href="/print/chu1-su1.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/chu1-su1-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
                                 </div>
                                 <div class="p-2.5 bg-canvas rounded-xl border border-neutral-200">
-                                    <span class="text-[10px] font-bold text-[#334155] block">中3 英語</span>
+                                    <span class="text-[10px] font-bold text-ink-muted block">中3 英語</span>
                                     <div class="space-y-0.5">
                                         <div>
                                             <a href="./?id=j3-e-01" data-spa-id="j3-e-01" class="font-bold text-ink hover:underline">Unit 1 受動態</a>
-                                            <span class="text-[#334155] text-[11px]">（<a href="/print/chu3-en1.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/chu3-en1-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
+                                            <span class="text-ink-subtle text-[11px]">（<a href="/print/chu3-en1.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/chu3-en1-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
                                         </div>
                                         <div>
                                             <a href="./?id=j3-e-02" data-spa-id="j3-e-02" class="font-bold text-ink hover:underline">Unit 2 現在完了形</a>
-                                            <span class="text-[#334155] text-[11px]">（<a href="/print/chu3-en2.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/chu3-en2-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
+                                            <span class="text-ink-subtle text-[11px]">（<a href="/print/chu3-en2.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/chu3-en2-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="p-2.5 bg-canvas rounded-xl border border-neutral-200">
-                                    <span class="text-[10px] font-bold text-[#334155] block">高校入試 英語</span>
+                                    <span class="text-[10px] font-bold text-ink-muted block">高校入試 英語</span>
                                     <a href="./?id=j3-e-03" data-spa-id="j3-e-03" class="font-bold text-ink hover:underline">高校入試・英語長文対策(1)</a>
-                                    <span class="text-[#334155] text-[11px]">（<a href="/print/Kou-eng-chu1.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/Kou-eng-cho1-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
+                                    <span class="text-ink-subtle text-[11px]">（<a href="/print/Kou-eng-chu1.pdf" target="_blank" rel="noopener" class="hover:underline">問題</a>・<a href="/print/Kou-eng-cho1-cota.pdf" target="_blank" rel="noopener" class="hover:underline">答え</a>）</span>
                                 </div>
                             </div>
                         </nav>
@@ -866,31 +810,31 @@
                             <div class="space-y-1.5">
                                 <a href="https://www.youtube.com/@tamaben-tama" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-canvas hover:bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2 transition-colors">
                                     <span class="inline-flex items-center gap-2 font-bold text-ink">
-                                        <svg class="w-4 h-4 text-[#334155] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10.2 9.3L14.8 12L10.2 14.7V9.3Z"/></svg>
+                                        <svg class="w-4 h-4 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                                         <span>タマベンチャンネル</span>
                                     </span>
-                                    <span class="text-[10.5px] font-mono text-[#334155]">@tamaben-tama</span>
+                                    <span class="text-[10.5px] font-mono text-ink-muted">@tamaben-tama</span>
                                 </a>
                                 <a href="https://www.youtube.com/@tamapiko" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-canvas hover:bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2 transition-colors">
                                     <span class="inline-flex items-center gap-2 font-bold text-ink">
-                                        <svg class="w-4 h-4 text-[#334155] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10.2 9.3L14.8 12L10.2 14.7V9.3Z"/></svg>
+                                        <svg class="w-4 h-4 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                                         <span>タマピコチャンネル</span>
                                     </span>
-                                    <span class="text-[10.5px] font-mono text-[#334155]">@tamapiko</span>
+                                    <span class="text-[10.5px] font-mono text-ink-muted">@tamapiko</span>
                                 </a>
                                 <a href="https://tamapiko.fanbox.cc/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-canvas hover:bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2 transition-colors">
                                     <span class="inline-flex items-center gap-2 font-bold text-ink">
-                                        <svg class="w-4 h-4 text-[#334155] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M9.5 16.5V7.5h5.5"/><path d="M9.5 12h4.2"/></svg>
+                                        <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                                         <span>FANBOX</span>
                                     </span>
-                                    <span class="text-[10.5px] text-[#334155]">tamapiko.fanbox.cc</span>
+                                    <span class="text-[10.5px] text-ink-muted">tamapiko.fanbox.cc</span>
                                 </a>
-                                <a href="https://note.com/tamaben_team" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-canvas hover:bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2 transition-colors">
+                                <a href="https://note.com/tamaben-team" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-canvas hover:bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2 transition-colors">
                                     <span class="inline-flex items-center gap-2 font-bold text-ink">
-                                        <svg class="w-4 h-4 text-[#334155] shrink-0" viewBox="0 0 493 493" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m139.57,142.06c41.19,0,97.6-2.09,138.1-1.04,54.34,1.39,74.76,25.06,75.45,83.53.69,33.06,0,127.73,0,127.73h-58.79c0-82.83.35-96.5,0-122.6-.69-22.97-7.25-33.92-24.9-36.01-18.69-2.09-71.07-.35-71.07-.35v158.96h-58.79v-210.22Z"/></svg>
+                                        <svg class="w-4 h-4 text-ink shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                                         <span>note</span>
                                     </span>
-                                    <span class="text-[10.5px] text-[#334155]">note.com/tamaben_team</span>
+                                    <span class="text-[10.5px] text-ink-muted">note.com/tamaben-team</span>
                                 </a>
                             </div>
                         </section>
@@ -898,18 +842,18 @@
                         <div id="request-cocreate-box" class="lg:col-span-6 bg-white border border-neutral-200 rounded-2xl p-4 shadow-2xs flex flex-col justify-between gap-2.5 text-xs">
                             <div>
                                 <h3 class="font-black text-ink mb-1">プリントリクエスト</h3>
-                                <p class="text-[11px] text-[#334155]">欲しい学年・単元を送れます。</p>
+                                <p class="text-[11px] text-ink-muted">欲しい学年・単元を送れます。</p>
                             </div>
                             <div class="space-y-2">
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                    <select id="req-grade" class="bg-canvas border border-neutral-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-ink" aria-label="リクエスト対象学年">
+                                    <select id="req-grade" class="bg-canvas border border-neutral-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-ink">
                                         <option value="小学生">小学生</option>
                                         <option value="中学1年生" selected>中学1年生</option>
                                         <option value="中学2年生">中学2年生</option>
                                         <option value="中学3年生">中学3年生</option>
                                         <option value="高校生">高校生</option>
                                     </select>
-                                    <select id="req-subject" class="bg-canvas border border-neutral-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-ink" aria-label="リクエスト教科">
+                                    <select id="req-subject" class="bg-canvas border border-neutral-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-ink">
                                         <option value="算数・数学">算数・数学</option>
                                         <option value="英語">英語</option>
                                         <option value="国語">国語</option>
@@ -917,10 +861,10 @@
                                         <option value="社会">社会</option>
                                         <option value="情報Ⅰ">高校 情報Ⅰ</option>
                                     </select>
-                                    <input type="text" id="req-unit" placeholder="単元名" class="col-span-2 sm:col-span-1 bg-canvas border border-neutral-300 rounded-xl px-3 py-1.5 text-xs font-bold text-ink outline-none focus:border-ink placeholder:font-normal" aria-label="希望する単元名">
+                                    <input type="text" id="req-unit" placeholder="単元名" class="col-span-2 sm:col-span-1 bg-canvas border border-neutral-300 rounded-xl px-3 py-1.5 text-xs font-bold text-ink outline-none focus:border-ink placeholder:font-normal">
                                 </div>
                                 <div class="flex gap-2">
-                                    <input type="text" id="req-memo" placeholder="要望（任意）" class="flex-grow bg-canvas border border-neutral-300 rounded-xl px-3 py-1.5 text-xs text-ink outline-none focus:border-ink" aria-label="要望・メモ">
+                                    <input type="text" id="req-memo" placeholder="要望（任意）" class="flex-grow bg-canvas border border-neutral-300 rounded-xl px-3 py-1.5 text-xs text-ink outline-none focus:border-ink">
                                     <button type="button" onclick="submitMaterialRequest()" class="px-4 py-1.5 bg-ink hover:bg-neutral-800 text-white rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all active:scale-95">
                                         <i data-lucide="send" class="w-3.5 h-3.5"></i>
                                         <span>送信</span>
@@ -941,14 +885,14 @@
         <div id="view-search" class="view-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-10">
             <div class="border-b border-ink-border pb-6 mb-8">
                 <h2 class="text-xl sm:text-2xl font-black text-ink mb-1">プリントを探す</h2>
-                <p class="text-xs text-[#334155]">学年・教科・単元・難易度を組み合わせて、目的のプリントを瞬時に絞り込めます。</p>
+                <p class="text-xs text-ink-muted">学年・教科・単元・難易度を組み合わせて、目的のプリントを瞬時に絞り込めます。</p>
             </div>
 
             <div class="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 shadow-sm mb-8">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div>
                         <label class="text-xs font-bold text-ink-light block mb-2">1. 学年を選択</label>
-                        <select id="search-grade" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink" onchange="syncSearchUnits()" aria-label="検索対象の学年">
+                        <select id="search-grade" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink" onchange="syncSearchUnits()">
                             <option value="">すべての学年</option>
                             <option value="小学1年生">小学1年生</option>
                             <option value="小学2年生">小学2年生</option>
@@ -967,7 +911,7 @@
 
                     <div>
                         <label class="text-xs font-bold text-ink-light block mb-2">2. 教科を選択</label>
-                        <select id="search-subject" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink" onchange="syncSearchUnits()" aria-label="検索対象の教科">
+                        <select id="search-subject" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink" onchange="syncSearchUnits()">
                             <option value="">すべての教科</option>
                             <option value="算数・数学">算数 / 数学</option>
                             <option value="国語">国語</option>
@@ -983,14 +927,14 @@
                             <label class="text-xs font-bold text-ink-light block">3. 単元を選択</label>
                             <span id="unit-sync-status" class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">自動調節中</span>
                         </div>
-                        <select id="search-unit" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink" aria-label="検索対象の単元">
+                        <select id="search-unit" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink">
                             <option value="">すべての単元</option>
                         </select>
                     </div>
 
                     <div>
                         <label class="text-xs font-bold text-ink-light block mb-2">4. 難易度・状態</label>
-                        <select id="search-difficulty" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink" aria-label="検索対象の難易度・状態">
+                        <select id="search-difficulty" class="w-full bg-canvas border border-neutral-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink">
                             <option value="all">すべて（基本〜応用）</option>
                             <option value="printable">今すぐ印刷可能のみ</option>
                             <option value="basic">基本・スモールステップ</option>
@@ -1000,8 +944,8 @@
                 </div>
 
                 <div class="flex items-center rounded-xl px-4 py-3 bg-canvas border border-neutral-300 mb-6 focus-within:border-ink transition-colors">
-                    <i data-lucide="search" class="w-4 h-4 text-[#334155] mr-3"></i>
-                    <input type="text" id="search-keyword" onkeydown="if(event.key==='Enter'){executeSearch();}" placeholder="自由キーワード（例：正の数、受動態、現在完了など／Enterで即検索）" class="w-full bg-transparent outline-none font-bold text-xs text-ink placeholder:text-[#334155]" aria-label="検索キーワード">
+                    <i data-lucide="search" class="w-4 h-4 text-ink-subtle mr-3"></i>
+                    <input type="text" id="search-keyword" onkeydown="if(event.key==='Enter'){executeSearch();}" placeholder="自由キーワード（例：正の数、受動態、現在完了など／Enterで即検索）" class="w-full bg-transparent outline-none font-bold text-xs text-ink placeholder:text-neutral-400">
                 </div>
 
                 <button onclick="executeSearch()" class="w-full py-3 bg-ink hover:bg-neutral-800 text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 active:scale-[0.99]">
@@ -1024,7 +968,7 @@
                         最近閲覧したプリント
                     </h3>
                     <div class="space-y-2" id="recent-search-history">
-                        <p class="text-xs text-[#334155]">まだ閲覧履歴がありません。</p>
+                        <p class="text-xs text-ink-muted">まだ閲覧履歴がありません。</p>
                     </div>
                 </div>
             </div>
@@ -1037,7 +981,7 @@
         <div id="view-search-results" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-ink-border pb-6 mb-8 gap-4">
                 <div>
-                    <span class="text-xs font-bold text-[#334155] uppercase tracking-wider" id="search-result-tag">Search Results</span>
+                    <span class="text-xs font-bold text-ink-muted uppercase tracking-wider" id="search-result-tag">Search Results</span>
                     <h2 class="text-xl sm:text-2xl font-black text-ink mt-0.5" id="search-results-title">検索結果一覧</h2>
                 </div>
                 <button onclick="navigate('#search')" class="px-4 py-2 border border-neutral-300 bg-white rounded-lg text-xs font-bold hover:bg-neutral-50 transition-colors">
@@ -1053,7 +997,7 @@
 
         <!-- 04 教材詳細ページ -->
         <div id="view-detail" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <button onclick="navigateBackFromDetail()" class="inline-flex items-center gap-2 text-[#334155] hover:text-ink font-bold text-xs mb-6 transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
+            <button onclick="navigateBackFromDetail()" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs mb-6 transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 一覧に戻る
             </button>
             
@@ -1067,10 +1011,10 @@
         <div id="view-nyushi" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
             <!-- パンくず・戻る -->
             <div class="flex items-center justify-between mb-6">
-                <button onclick="navigate('#home')" class="inline-flex items-center gap-2 text-[#334155] hover:text-ink font-bold text-xs transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
+                <button onclick="navigate('#home')" class="inline-flex items-center gap-2 text-ink-muted hover:text-ink font-bold text-xs transition-colors bg-white px-3.5 py-1.5 rounded-lg border border-neutral-200 shadow-2xs">
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 教材トップへ戻る
                 </button>
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#334155] bg-white border border-neutral-200 px-3 py-1 rounded-full shadow-2xs">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted bg-white border border-neutral-200 px-3 py-1 rounded-full shadow-2xs">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     高校入試 特設コーナー
                 </span>
@@ -1108,21 +1052,21 @@
                 <div class="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs">
                     <div class="w-7 h-7 rounded-lg bg-neutral-100 text-ink font-black text-xs flex items-center justify-center border border-neutral-200 mb-3">1</div>
                     <h3 class="font-bold text-sm text-ink mb-1">入試頻出の重要単語・構文を定着</h3>
-                    <p class="text-xs text-[#334155] leading-relaxed">
+                    <p class="text-xs text-ink-muted leading-relaxed">
                         長文読解の土台となる教科書レベルの重要文法や頻出熟語を確実に身につけ、文構造をすばやく見抜く力を養います。
                     </p>
                 </div>
                 <div class="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs">
                     <div class="w-7 h-7 rounded-lg bg-neutral-100 text-ink font-black text-xs flex items-center justify-center border border-neutral-200 mb-3">2</div>
                     <h3 class="font-bold text-sm text-ink mb-1">英語長文は設問先読み＆速読</h3>
-                    <p class="text-xs text-[#334155] leading-relaxed">
+                    <p class="text-xs text-ink-muted leading-relaxed">
                         本文を読む前に設問と選択肢をチェック。段落ごとのキーワードをマークして時間内に解き切る力を養います。
                     </p>
                 </div>
                 <div class="bg-white border border-neutral-200 rounded-2xl p-5 shadow-2xs">
                     <div class="w-7 h-7 rounded-lg bg-neutral-100 text-ink font-black text-xs flex items-center justify-center border border-neutral-200 mb-3">3</div>
                     <h3 class="font-bold text-sm text-ink mb-1">解答・解説PDFで間違えた箇所を即復習</h3>
-                    <p class="text-xs text-[#334155] leading-relaxed">
+                    <p class="text-xs text-ink-muted leading-relaxed">
                         解き終わった後は解説プリントで根拠を確認し、間違えた問題に印をつけて繰り返し解くことで得点力を着実に伸ばせます。
                     </p>
                 </div>
@@ -1132,12 +1076,12 @@
             <div class="bg-white border border-neutral-200 rounded-2xl p-4 sm:p-5 mb-6 shadow-2xs">
                 <div class="flex items-center justify-between gap-3 flex-wrap">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="filter" class="w-4 h-4 text-[#334155]"></i>
+                        <i data-lucide="filter" class="w-4 h-4 text-ink-muted"></i>
                         <span class="text-xs font-bold text-ink">教科で絞り込み:</span>
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap" id="nyushi-subject-filters">
                         <button type="button" onclick="filterNyushiMaterials('all')" class="nyushi-filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-neutral-900 text-white transition-all shadow-xs" data-subject="all">すべて</button>
-                        <button type="button" onclick="filterNyushiMaterials('英語')" class="nyushi-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-neutral-100 text-[#334155] hover:bg-neutral-200 hover:text-ink transition-all" data-subject="英語">英語</button>
+                        <button type="button" onclick="filterNyushiMaterials('英語')" class="nyushi-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-neutral-100 text-ink-muted hover:bg-neutral-200 hover:text-ink transition-all" data-subject="英語">英語</button>
                     </div>
                 </div>
             </div>
@@ -1155,7 +1099,7 @@
                         <span>高校入試 プリント活用ガイド</span>
                     </div>
                     <h3 class="text-base sm:text-lg font-black text-ink">まずは基本の読み方と解答チェックから</h3>
-                    <p class="text-xs text-[#334155] max-w-xl">
+                    <p class="text-xs text-ink-muted max-w-xl">
                         時間を計って問題を解き、解答・解説で根拠を確認したら、他の単元プリントや検索機能から次の課題へ進みましょう。
                     </p>
                 </div>
@@ -1173,7 +1117,7 @@
         <div id="view-subjects" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="border-b border-ink-border pb-6 mb-8 text-center sm:text-left">
                 <h2 class="text-xl sm:text-2xl font-black text-ink mb-1">すべての教科・科目</h2>
-                <p class="text-xs text-[#334155]">小学校から中学校、高校（普通科・専門学科）まで対応</p>
+                <p class="text-xs text-ink-muted">小学校から中学校、高校（普通科・専門学科）まで対応</p>
             </div>
 
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-8">
@@ -1241,15 +1185,15 @@
             <div class="border-b border-ink-border pb-5 mb-6 flex items-end justify-between gap-3">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-black text-ink mb-1">タマベンAI</h2>
-                    <p class="text-xs text-[#334155]">勉強でわからないところの解説や、単元の確認問題の作成をタマベンAIに頼めます。</p>
+                    <p class="text-xs text-ink-muted">勉強でわからないところの解説や、単元の確認問題の作成をタマベンAIに頼めます。</p>
                 </div>
-                <span id="ai-active-badge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-neutral-100 text-[#334155] border border-neutral-200 shrink-0">自動切替AI対応</span>
+                <span id="ai-active-badge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-neutral-100 text-ink-muted border border-neutral-200 shrink-0">自動切替AI対応</span>
             </div>
 
             <div class="bg-white border border-neutral-200 rounded-2xl p-4 sm:p-6 shadow-2xs">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span id="ai-page-examples-context" class="text-[10.5px] font-bold text-[#334155]">あなたと今の時期におすすめの質問例</span>
-                    <button type="button" onclick="refreshDynamicAiExamples()" class="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#334155] hover:text-ink px-2 py-0.5 rounded-md hover:bg-neutral-100 transition-colors active:scale-95" title="別の質問例に入れ替える">
+                    <span id="ai-page-examples-context" class="text-[10.5px] font-bold text-ink-muted">あなたと今の時期におすすめの質問例</span>
+                    <button type="button" onclick="refreshDynamicAiExamples()" class="inline-flex items-center gap-1 text-[10.5px] font-bold text-ink-muted hover:text-ink px-2 py-0.5 rounded-md hover:bg-neutral-100 transition-colors active:scale-95" title="別の質問例に入れ替える">
                         <i data-lucide="shuffle" class="w-3 h-3"></i>
                         <span>別の例を表示</span>
                     </button>
@@ -1265,13 +1209,13 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <input type="text" id="ai-question-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('page');}" placeholder="質問や問題作成を入力（例：正負の数の計算問題を3問作って）" class="flex-grow bg-canvas border border-neutral-300 focus:border-ink rounded-xl px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition-colors" aria-label="タマベンAIへの質問や問題作成リクエスト">
+                    <input type="text" id="ai-question-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('page');}" placeholder="質問や問題作成を入力（例：正負の数の計算問題を3問作って）" class="flex-grow bg-canvas border border-neutral-300 focus:border-ink rounded-xl px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition-colors">
                     <button type="button" id="ai-send-btn" onclick="sendAiQuestion('page')" class="px-4 py-2.5 bg-ink hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl text-xs font-bold shrink-0 transition-all active:scale-95">
                         送信する
                     </button>
                 </div>
 
-                <div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center justify-between gap-2 text-[10.5px] text-[#334155]">
+                <div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center justify-between gap-2 text-[10.5px] text-ink-muted">
                     <span id="ai-status-note">※混雑時は代理AIへ自動で切り替わります。回答は学習の目安としてご活用ください。</span>
                     <button type="button" onclick="clearAiChat()" class="hover:text-ink underline underline-offset-2 font-semibold shrink-0">会話をリセット</button>
                 </div>
@@ -1285,12 +1229,12 @@
         <div id="view-mypage" class="view-section hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="border-b border-ink-border pb-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <span class="text-[10px] font-bold text-[#334155] uppercase tracking-wider">My Page</span>
+                    <span class="text-[10px] font-bold text-ink-muted uppercase tracking-wider">My Page</span>
                     <h2 class="text-2xl font-black text-ink mt-0.5">マイページ</h2>
                     <p class="text-xs text-ink-muted mt-1">学年や生年月日に合わせたおすすめ教材の確認・学習記録</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-[#334155]">現在の設定:</span>
+                    <span class="text-xs font-bold text-ink-muted">現在の設定:</span>
                     <span id="mypage-current-grade-label" class="px-3 py-1 bg-ink text-white text-xs font-bold rounded-full">小学1年生</span>
                 </div>
             </div>
@@ -1310,16 +1254,16 @@
                             <span>生年月日（任意）</span>
                             <span class="text-[10px] font-normal text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">学年を自動判定</span>
                         </label>
-                        <input type="date" id="mypage-birthdate" onchange="handleBirthdateChange()" class="w-full bg-canvas border border-neutral-300 rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink focus:bg-white transition-all" aria-label="生年月日">
+                        <input type="date" id="mypage-birthdate" onchange="handleBirthdateChange()" class="w-full bg-canvas border border-neutral-300 rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink focus:bg-white transition-all">
                         <p id="mypage-calc-note" class="hidden text-[10px] font-bold text-emerald-700 mt-1.5"></p>
-                        <p class="text-[10px] text-[#334155] mt-1">※生年月日を入力すると現在の学年が自動計算されます。</p>
+                        <p class="text-[10px] text-ink-muted mt-1">※生年月日を入力すると現在の学年が自動計算されます。</p>
                     </div>
 
                     <div>
                         <label class="text-xs font-bold text-ink block mb-1.5">
                             <span>学年</span>
                         </label>
-                        <select id="mypage-grade" onchange="handleGradeSelectChange()" class="w-full bg-canvas border border-neutral-300 rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink focus:bg-white transition-all cursor-pointer" aria-label="現在の学年">
+                        <select id="mypage-grade" onchange="handleGradeSelectChange()" class="w-full bg-canvas border border-neutral-300 rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-ink focus:bg-white transition-all cursor-pointer">
                             <optgroup label="小学校">
                                 <option value="小学1年生">小学1年生</option>
                                 <option value="小学2年生">小学2年生</option>
@@ -1339,7 +1283,7 @@
                                 <option value="高校3年生">高校3年生</option>
                             </optgroup>
                         </select>
-                        <p class="text-[10px] text-[#334155] mt-1">直接学年を選んで設定することも可能です。</p>
+                        <p class="text-[10px] text-ink-muted mt-1">直接学年を選んで設定することも可能です。</p>
                     </div>
                 </div>
 
@@ -1358,7 +1302,7 @@
                         <h3 class="text-base sm:text-lg font-black text-ink">あなたにおすすめの教材</h3>
                         <span id="mypage-rec-grade-label" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-neutral-100 text-ink">小学1年生向け</span>
                     </div>
-                    <button onclick="navigate('#home')" class="text-xs font-bold text-[#334155] hover:text-ink text-left transition-colors">
+                    <button onclick="navigate('#home')" class="text-xs font-bold text-ink-muted hover:text-ink text-left transition-colors">
                         すべてのプリントを見る &rarr;
                     </button>
                 </div>
@@ -1393,7 +1337,7 @@
         <!-- 08 学習者・保護者の方へ -->
         <div id="view-users-info" class="view-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-10">
             <div class="border-b border-ink-border pb-6 mb-8">
-                <span class="text-[10px] font-bold text-[#334155] uppercase tracking-wider">For Learners & Parents</span>
+                <span class="text-[10px] font-bold text-ink-muted uppercase tracking-wider">For Learners & Parents</span>
                 <h2 class="text-2xl font-black text-ink mt-0.5">学習者・保護者の方へ</h2>
                 <p class="text-xs text-ink-muted mt-1">タマベンをご利用いただいている学習者・保護者のみなさまへ</p>
             </div>
@@ -1405,7 +1349,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-black text-ink leading-snug">タマベンチームの教材をご利用いただきありがとうございます。</h3>
-                        <p class="text-xs font-bold text-[#334155] mt-1">楽しく学んでほしいという願いを込めて</p>
+                        <p class="text-xs font-bold text-ink-muted mt-1">楽しく学んでほしいという願いを込めて</p>
                     </div>
                 </div>
 
@@ -1415,10 +1359,10 @@
                     </p>
                     <div class="bg-canvas p-4 rounded-xl border border-neutral-200 text-ink">
                         <p class="font-bold text-xs text-ink mb-1 flex items-center gap-1.5">
-                            <i data-lucide="info" class="w-3.5 h-3.5 text-[#334155]"></i>
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-ink-muted"></i>
                             教材についてのお願い
                         </p>
-                        <p class="text-xs text-[#334155] leading-relaxed">
+                        <p class="text-xs text-ink-muted leading-relaxed">
                             個人で作成しているため教材数は少ないですがご了承ください。日々のおうち学習や復習に少しでもお役立ていただけるよう、順次新しい単元のプリントを追加・改善してまいります。
                         </p>
                     </div>
@@ -1433,13 +1377,13 @@
                         </span>
                         <div>
                             <h3 class="font-black text-base sm:text-lg text-ink">タマベンからのお知らせ</h3>
-                            <p class="text-[11px] font-bold text-[#334155]">メンテナンスや教材に関する最新情報（note.json連動）</p>
+                            <p class="text-[11px] font-bold text-ink-muted">メンテナンスや教材に関する最新情報（note.json連動）</p>
                         </div>
                     </div>
                 </div>
                 <div id="users-announcements-list" class="divide-y divide-neutral-100">
-                    <div class="py-6 text-center text-[#334155] text-xs font-bold flex items-center justify-center gap-2">
-                        <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-[#334155]"></i>
+                    <div class="py-6 text-center text-ink-muted text-xs font-bold flex items-center justify-center gap-2">
+                        <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-ink-subtle"></i>
                         お知らせを読み込み中...
                     </div>
                 </div>
@@ -1453,7 +1397,7 @@
                         </span>
                         <div>
                             <h3 class="font-black text-base sm:text-lg text-ink">教材のご褒美シール枠について</h3>
-                            <p class="text-[11px] font-bold text-[#334155]">がんばった証を残して、毎日の学習をもっと楽しく</p>
+                            <p class="text-[11px] font-bold text-ink-muted">がんばった証を残して、毎日の学習をもっと楽しく</p>
                         </div>
                     </div>
                     <span class="px-2.5 py-1 bg-amber-100 text-amber-900 rounded-full text-[10px] font-bold flex items-center gap-1">
@@ -1469,7 +1413,7 @@
                             <div id="sticker-fallback-card" class="hidden w-full h-full p-6 flex-col justify-between bg-canvas text-ink border border-neutral-200">
                                 <div class="flex justify-between items-center pb-2 border-b border-neutral-200">
                                     <span class="text-xs font-bold text-ink">タマベン学習プリント</span>
-                                    <span class="text-[10px] text-[#334155]">名前欄</span>
+                                    <span class="text-[10px] text-ink-muted">名前欄</span>
                                 </div>
                                 <div class="my-auto flex items-center justify-center gap-4 py-4">
                                     <div class="px-4 py-2 border border-neutral-300 rounded bg-white text-xs font-bold text-ink-light">
@@ -1480,10 +1424,10 @@
                                         <span class="text-[8px] font-bold">2cm×2cm</span>
                                     </div>
                                 </div>
-                                <span class="text-[10px] text-[#334155] text-center">名前の右側の枠にご褒美シールを貼っていただけます</span>
+                                <span class="text-[10px] text-ink-muted text-center">名前の右側の枠にご褒美シールを貼っていただけます</span>
                             </div>
                         </div>
-                        <span class="text-[10px] text-[#334155] text-center block mt-2 font-medium">※一部教材には付いていない場合がございます。</span>
+                        <span class="text-[10px] text-ink-muted text-center block mt-2 font-medium">※一部教材には付いていない場合がございます。</span>
                     </div>
 
                     <div class="md:col-span-6 space-y-3.5 text-xs sm:text-sm text-ink leading-relaxed">
@@ -1499,7 +1443,7 @@
                                 サイズは <span class="font-extrabold text-ink underline decoration-amber-400 decoration-2">2cm * 2cm の正方形</span> のシールが可能です。
                             </p>
                         </div>
-                        <p class="text-xs text-[#334155] leading-relaxed font-medium">
+                        <p class="text-xs text-ink-muted leading-relaxed font-medium">
                             市販の「がんばったねシール」や「よくできましたシール」がちょうど収まるサイズです。毎日の学習のモチベーションアップにぜひご活用ください。
                         </p>
                     </div>
@@ -1513,12 +1457,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-4 mb-8">
                     <div class="bg-canvas border border-neutral-200 rounded-xl p-5 text-center">
-                        <span class="text-xs font-bold text-[#334155] block mb-1">今月の学習日数</span>
-                        <p class="text-3xl font-black text-ink"><span id="p-stat-days">1</span><span class="text-sm font-bold text-[#334155] ml-1">日</span></p>
+                        <span class="text-xs font-bold text-ink-muted block mb-1">今月の学習日数</span>
+                        <p class="text-3xl font-black text-ink"><span id="p-stat-days">1</span><span class="text-sm font-bold text-ink-muted ml-1">日</span></p>
                     </div>
                     <div class="bg-canvas border border-neutral-200 rounded-xl p-5 text-center">
-                        <span class="text-xs font-bold text-[#334155] block mb-1">累計学習時間</span>
-                        <p class="text-3xl font-black text-ink"><span id="p-stat-time">0</span><span class="text-sm font-bold text-[#334155] ml-1">分</span></p>
+                        <span class="text-xs font-bold text-ink-muted block mb-1">累計学習時間</span>
+                        <p class="text-3xl font-black text-ink"><span id="p-stat-time">0</span><span class="text-sm font-bold text-ink-muted ml-1">分</span></p>
                     </div>
                 </div>
                 <div>
@@ -1534,11 +1478,11 @@
     </main>
 
     <!-- フッター（スマホ2列・PC3列で視認性とタップしやすさを向上） -->
-    <footer class="bg-white border-t border-ink-border py-10 text-xs text-[#334155]">
+    <footer class="bg-white border-t border-ink-border py-10 text-xs text-ink-muted">
         <div class="max-w-4xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col items-center text-center mb-8">
                 <img src="logo.svg" alt="タマベン" class="h-6 w-auto opacity-80 mb-2.5" onerror="this.outerHTML='<span class=\'font-black text-ink text-base\'>タマベン</span>'">
-                <p class="text-[#334155] max-w-md leading-relaxed" style="text-wrap: pretty;">
+                <p class="text-ink-subtle max-w-md leading-relaxed" style="text-wrap: pretty;">
                     タマベンチームの教材は、楽しく学んでほしいという願いを込めて作成しています。
                 </p>
             </div>
@@ -1550,19 +1494,19 @@
                     <h4 class="text-[10.5px] font-black text-ink uppercase tracking-wider mb-2.5 px-1">規約・サポート</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 text-[11px]">
                         <button type="button" onclick="openCookiePrivacyModal('about')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
-                            <i data-lucide="file-check" class="w-3.5 h-3.5 shrink-0 text-[#334155]"></i>
+                            <i data-lucide="file-check" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">運営者・利用規約</span>
                         </button>
                         <button type="button" onclick="openCookiePrivacyModal('policy')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-[#334155]"></i>
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">プライバシーポリシー</span>
                         </button>
                         <button type="button" onclick="openCookiePrivacyModal('cookie')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
-                            <i data-lucide="cookie" class="w-3.5 h-3.5 shrink-0 text-[#334155]"></i>
+                            <i data-lucide="cookie" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">クッキー設定</span>
                         </button>
                         <button type="button" onclick="openCookiePrivacyModal('contact')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
-                            <i data-lucide="mail" class="w-3.5 h-3.5 shrink-0 text-[#334155]"></i>
+                            <i data-lucide="mail" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">お問い合わせ</span>
                         </button>
                     </div>
@@ -1573,19 +1517,19 @@
                     <h4 class="text-[10.5px] font-black text-ink uppercase tracking-wider mb-2.5 px-1">公式SNS・発信</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 text-[11px]">
                         <a href="https://www.youtube.com/@tamaben-tama" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors">
-                            <svg class="w-3.5 h-3.5 text-[#334155] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10.2 9.3L14.8 12L10.2 14.7V9.3Z"/></svg>
+                            <svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                             <span class="truncate">タマベンCh</span>
                         </a>
                         <a href="https://www.youtube.com/@tamapiko" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors">
-                            <svg class="w-3.5 h-3.5 text-[#334155] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10.2 9.3L14.8 12L10.2 14.7V9.3Z"/></svg>
+                            <svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                             <span class="truncate">タマピコCh</span>
                         </a>
                         <a href="https://tamapiko.fanbox.cc/" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors">
-                            <svg class="w-3.5 h-3.5 text-[#334155] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M9.5 16.5V7.5h5.5"/><path d="M9.5 12h4.2"/></svg>
+                            <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span class="truncate">FANBOX</span>
                         </a>
-                        <a href="https://note.com/tamaben_team" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors">
-                            <svg class="w-3.5 h-3.5 text-[#334155] shrink-0" viewBox="0 0 493 493" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m139.57,142.06c41.19,0,97.6-2.09,138.1-1.04,54.34,1.39,74.76,25.06,75.45,83.53.69,33.06,0,127.73,0,127.73h-58.79c0-82.83.35-96.5,0-122.6-.69-22.97-7.25-33.92-24.9-36.01-18.69-2.09-71.07-.35-71.07-.35v158.96h-58.79v-210.22Z"/></svg>
+                        <a href="https://note.com/tamaben-team" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors">
+                            <svg class="w-3.5 h-3.5 text-ink shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                             <span class="truncate">note</span>
                         </a>
                     </div>
@@ -1596,18 +1540,18 @@
                     <h4 class="text-[10.5px] font-black text-ink uppercase tracking-wider mb-2.5 px-1">サイト案内・データ</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 text-[11px]">
                         <a href="./sitemap.xml" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors">
-                            <i data-lucide="map" class="w-3.5 h-3.5 shrink-0 text-[#334155]"></i>
+                            <i data-lucide="map" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">サイトマップ</span>
                         </a>
                         <a href="./ai.json" target="_blank" rel="noopener" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink inline-flex items-center gap-2 transition-colors" title="AI・検索エンジン向け構造化教材データ">
-                            <i data-lucide="database" class="w-3.5 h-3.5 shrink-0 text-[#334155]"></i>
+                            <i data-lucide="database" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">AI教材データ(JSON)</span>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <p class="text-center text-[11px] text-[#334155]">&copy; 2026 Tamaben. All printable materials are free for learners and educators.</p>
+            <p class="text-center text-[11px] text-ink-subtle">&copy; 2026 Tamaben. All printable materials are free for learners and educators.</p>
         </div>
     </footer>
 
@@ -1629,12 +1573,12 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h3 class="text-xs sm:text-sm font-black text-ink truncate">タマベンAI</h3>
-                        <span id="ai-drawer-badge" class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-neutral-100 text-[#334155] border border-neutral-200">自動切替</span>
+                        <span id="ai-drawer-badge" class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-neutral-100 text-ink-muted border border-neutral-200">自動切替</span>
                     </div>
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="closeAiSlideDrawer(); navigate('#ai');" title="ページ全体で開く" class="px-2 py-1 rounded-lg text-[10.5px] font-bold text-[#334155] hover:text-ink hover:bg-neutral-100 transition-colors">
+                <button type="button" onclick="closeAiSlideDrawer(); navigate('#ai');" title="ページ全体で開く" class="px-2 py-1 rounded-lg text-[10.5px] font-bold text-ink-muted hover:text-ink hover:bg-neutral-100 transition-colors">
                     大きく開く
                 </button>
                 <button type="button" onclick="closeAiSlideDrawer()" aria-label="タマベンAIを閉じる" class="w-7 h-7 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-ink flex items-center justify-center transition-colors">
@@ -1644,7 +1588,7 @@
         </div>
 
         <div class="px-3.5 pt-2 pb-2 border-b border-neutral-100 bg-neutral-50/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <button type="button" onclick="refreshDynamicAiExamples()" title="別の質問例に入れ替える" class="p-1.5 rounded-full bg-white border border-neutral-200 hover:border-ink text-[#334155] hover:text-ink transition-colors shrink-0 active:scale-95">
+            <button type="button" onclick="refreshDynamicAiExamples()" title="別の質問例に入れ替える" class="p-1.5 rounded-full bg-white border border-neutral-200 hover:border-ink text-ink-muted hover:text-ink transition-colors shrink-0 active:scale-95">
                 <i data-lucide="shuffle" class="w-3 h-3"></i>
             </button>
             <div id="ai-drawer-examples-list" class="flex items-center gap-1.5"></div>
@@ -1660,12 +1604,12 @@
 
         <div class="p-3 border-t border-neutral-200 bg-white shrink-0">
             <div class="flex items-center gap-1.5">
-                <input type="text" id="ai-drawer-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('drawer');}" placeholder="質問や問題作成（例：計算問題を3問作って）" class="flex-grow bg-canvas border border-neutral-300 focus:border-ink rounded-xl px-3 py-2 text-xs font-medium text-ink outline-none transition-colors" aria-label="タマベンAIスライドパネルへの質問入力">
+                <input type="text" id="ai-drawer-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('drawer');}" placeholder="質問や問題作成（例：計算問題を3問作って）" class="flex-grow bg-canvas border border-neutral-300 focus:border-ink rounded-xl px-3 py-2 text-xs font-medium text-ink outline-none transition-colors">
                 <button type="button" id="ai-drawer-send-btn" onclick="sendAiQuestion('drawer')" class="px-3.5 py-2 bg-ink hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl text-xs font-bold shrink-0 transition-all active:scale-95">
                     送信
                 </button>
             </div>
-            <div class="mt-1.5 flex items-center justify-between text-[10px] text-[#334155]">
+            <div class="mt-1.5 flex items-center justify-between text-[10px] text-ink-muted">
                 <span id="ai-drawer-status-note" class="truncate">※混雑時は代理AIへ自動で切り替わります</span>
                 <button type="button" onclick="clearAiChat()" class="hover:text-ink underline underline-offset-2 font-semibold shrink-0 ml-2">リセット</button>
             </div>
@@ -1678,7 +1622,7 @@
             <div class="px-5 sm:px-7 py-4 border-b border-neutral-200 bg-white sticky top-0 z-10 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span id="modal-news-badge" class="text-xs font-bold px-2.5 py-0.5 rounded border border-neutral-300 bg-neutral-100 text-neutral-800">お知らせ</span>
-                    <span id="modal-news-date" class="text-xs font-mono font-bold text-[#334155]">2026.10.24</span>
+                    <span id="modal-news-date" class="text-xs font-mono font-bold text-ink-muted">2026.10.24</span>
                     <span id="modal-news-important" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-neutral-900 text-white border border-neutral-900">重要</span>
                 </div>
                 <button onclick="closeAnnouncementModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-ink flex items-center justify-center transition-colors active:scale-95" aria-label="閉じる">
@@ -1692,7 +1636,7 @@
             </div>
 
             <div class="px-5 sm:px-7 py-3.5 border-t border-neutral-100 bg-neutral-50 flex items-center justify-between shrink-0">
-                <span class="text-[11px] text-[#334155] font-bold flex items-center gap-1.5">
+                <span class="text-[11px] text-ink-muted font-bold flex items-center gap-1.5">
                     <i data-lucide="info" class="w-3.5 h-3.5"></i>
                     タマベン公式お知らせ
                 </span>
@@ -1720,7 +1664,7 @@
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <button type="button" onclick="acceptAllCookies()" class="py-2 px-3.5 bg-ink text-white hover:bg-neutral-800 rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95">すべて同意する</button>
                         <button type="button" onclick="acceptEssentialCookiesOnly()" class="py-2 px-3 bg-white border border-neutral-300 hover:bg-neutral-50 text-ink rounded-xl font-bold text-xs transition-all active:scale-95">必須のみ</button>
-                        <button type="button" onclick="openCookiePrivacyModal('cookie')" class="py-2 px-2.5 text-[11px] text-[#334155] hover:text-ink font-semibold underline underline-offset-2 transition-colors ml-auto">設定・詳細</button>
+                        <button type="button" onclick="openCookiePrivacyModal('cookie')" class="py-2 px-2.5 text-[11px] text-ink-muted hover:text-ink font-semibold underline underline-offset-2 transition-colors ml-auto">設定・詳細</button>
                     </div>
                 </div>
             </div>
@@ -1737,7 +1681,7 @@
                     </div>
                     <div>
                         <h2 class="text-sm sm:text-base font-black text-ink">サイト規約・プライバシー・Cookie設定</h2>
-                        <p class="text-[10px] text-[#334155]">運営者情報・プリント利用規約・データ保護と広告配信について</p>
+                        <p class="text-[10px] text-ink-muted">運営者情報・プリント利用規約・データ保護と広告配信について</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeCookiePrivacyModal()" class="w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-ink flex items-center justify-center transition-colors">
@@ -1747,8 +1691,8 @@
 
             <div class="px-5 sm:px-6 pt-3 pb-0 border-b border-neutral-100 flex gap-1 sm:gap-2 overflow-x-auto no-scrollbar shrink-0 bg-neutral-50/50">
                 <button type="button" id="cookie-tab-btn-settings" onclick="switchCookieTab('cookie')" class="pb-2.5 px-3 text-xs font-bold border-b-2 border-ink text-ink whitespace-nowrap transition-all">Cookie設定</button>
-                <button type="button" id="cookie-tab-btn-policy" onclick="switchCookieTab('policy')" class="pb-2.5 px-3 text-xs font-semibold text-[#334155] hover:text-ink border-b-2 border-transparent whitespace-nowrap transition-all">プライバシーポリシー</button>
-                <button type="button" id="cookie-tab-btn-about" onclick="switchCookieTab('about')" class="pb-2.5 px-3 text-xs font-semibold text-[#334155] hover:text-ink border-b-2 border-transparent whitespace-nowrap transition-all">運営者情報・利用規約</button>
+                <button type="button" id="cookie-tab-btn-policy" onclick="switchCookieTab('policy')" class="pb-2.5 px-3 text-xs font-semibold text-neutral-500 hover:text-ink border-b-2 border-transparent whitespace-nowrap transition-all">プライバシーポリシー</button>
+                <button type="button" id="cookie-tab-btn-about" onclick="switchCookieTab('about')" class="pb-2.5 px-3 text-xs font-semibold text-neutral-500 hover:text-ink border-b-2 border-transparent whitespace-nowrap transition-all">運営者情報・利用規約</button>
             </div>
 
             <div class="p-5 sm:px-7 sm:py-6 overflow-y-auto flex-grow text-xs leading-relaxed space-y-5">
@@ -1763,7 +1707,7 @@
                                 <span class="font-black text-ink text-xs">必須の機能・学習記録</span>
                                 <span class="text-[10px] font-bold px-2 py-0.5 bg-neutral-900 text-white rounded">常時有効</span>
                             </div>
-                            <span class="text-[11px] text-[#334155] font-bold">必須</span>
+                            <span class="text-[11px] text-neutral-500 font-bold">必須</span>
                         </div>
                         <p class="text-[11px] text-neutral-600">
                             教材のお気に入り登録（マイページ機能）、プリント閲覧履歴、学年・検索フィルターの保持、およびCookie同意状態の記録など、サイトの学習機能を正常に動作させるために必須のデータです。
@@ -1776,7 +1720,7 @@
                                 <span class="font-black text-ink text-xs">利便性の向上・利用傾向の集計</span>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="cookie-opt-analytics" class="sr-only peer" checked aria-label="利便性の向上・利用傾向の集計の許可">
+                                <input type="checkbox" id="cookie-opt-analytics" class="sr-only peer" checked>
                                 <div class="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-neutral-900"></div>
                             </label>
                         </div>
@@ -1791,7 +1735,7 @@
                                 <span class="font-black text-ink text-xs">広告配信・パーソナライズド広告（Google AdSense）</span>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="cookie-opt-ads" class="sr-only peer" checked aria-label="広告配信・パーソナライズド広告の許可">
+                                <input type="checkbox" id="cookie-opt-ads" class="sr-only peer" checked>
                                 <div class="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-neutral-900"></div>
                             </label>
                         </div>
@@ -1869,7 +1813,7 @@
                             <li>YouTube（チーム全体）：<a href="https://www.youtube.com/@tamaben-tama" target="_blank" rel="noopener noreferrer" class="text-ink font-bold underline underline-offset-2 hover:opacity-75">タマベンチャンネル（@tamaben-tama）</a></li>
                             <li>YouTube（参加者個別）：<a href="https://www.youtube.com/@tamapiko" target="_blank" rel="noopener noreferrer" class="text-ink font-bold underline underline-offset-2 hover:opacity-75">タマピコチャンネル（@tamapiko）</a></li>
                             <li>FANBOX：<a href="https://tamapiko.fanbox.cc/" target="_blank" rel="noopener noreferrer" class="text-ink font-bold underline underline-offset-2 hover:opacity-75">タマベンチーム FANBOX</a></li>
-                            <li>note：<a href="https://note.com/tamaben_team" target="_blank" rel="noopener noreferrer" class="text-ink font-bold underline underline-offset-2 hover:opacity-75">タマベンチーム note</a></li>
+                            <li>note：<a href="https://note.com/tamaben-team" target="_blank" rel="noopener noreferrer" class="text-ink font-bold underline underline-offset-2 hover:opacity-75">タマベンチーム note</a></li>
                             <li>連絡先メールアドレス：<a href="mailto:tamapiko.1234@gmail.com" class="text-ink font-bold underline underline-offset-2 hover:opacity-75">tamapiko.1234@gmail.com</a></li>
                             <li>お問い合わせ対応：教材の誤植報告、改善要望、ご質問は上記メールアドレスまでお気軽にお寄せください。</li>
                             <li>活動内容：小・中・高校生向け学習プリントおよび解説教材の企画・制作・無償公開</li>
@@ -1910,81 +1854,92 @@
         </div>
     </div>
 
-    <!-- 全画面「デジタルで解く」モード（Apple純正PDFマークアップ風・Apple Pencil＆ピンチ拡大縮小対応） -->
-    <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-[#1c1c1e] flex flex-col select-none overflow-hidden" style="touch-action: none;">
-        <!-- 上部ネイティブ風ツールバー（Apple純正PDFマークアップ調） -->
-        <div class="bg-[#2c2c2e]/95 backdrop-blur-md text-white border-b border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- 全画面「デジタルで解く」モード（Apple Pencil・ピンチ拡大縮小対応） -->
+    <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-neutral-900 flex flex-col select-none overflow-hidden" style="touch-action: none;">
+        <!-- 上部フローティングツールバー -->
+        <div class="bg-neutral-900/95 text-white border-b border-neutral-800 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
-                <button type="button" onclick="closeDigitalSolveMode()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1 transition-all active:scale-95 shrink-0">
-                    <span>完了</span>
+                <button type="button" onclick="closeDigitalSolveMode()" class="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    <span>閉じる</span>
                 </button>
-                <span id="ds-title" class="hidden md:block text-xs font-semibold text-neutral-300 truncate max-w-[220px]">プリント演習</span>
+                <div class="hidden sm:block truncate">
+                    <span id="ds-title" class="text-xs font-bold text-neutral-200 truncate block">プリント演習</span>
+                </div>
             </div>
 
-            <!-- 中央：Apple純正マークアップ風のペン・マーカー・消しゴム・Undo -->
-            <div class="flex items-center gap-1 sm:gap-1.5 bg-black/35 px-2 py-1 rounded-full border border-white/10 overflow-x-auto no-scrollbar">
-                <button type="button" onclick="setDsTool('black')" id="ds-tool-black" title="ペン（黒）" class="ds-tool-btn px-2.5 py-1 rounded-full bg-white text-neutral-900 text-[11px] font-bold inline-flex items-center gap-1.5 transition-all shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-neutral-900 ring-1 ring-neutral-400"></span>
-                    <span>ペン</span>
+            <!-- ペンツール群 -->
+            <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <button type="button" onclick="setDsTool('black')" id="ds-tool-black" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-neutral-900 text-[11px] font-black inline-flex items-center gap-1 shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-neutral-900 border border-neutral-400"></span>黒
                 </button>
-                <button type="button" onclick="setDsTool('red')" id="ds-tool-red" title="赤ペン（丸つけ・訂正）" class="ds-tool-btn px-2.5 py-1 rounded-full text-rose-300 hover:bg-white/10 text-[11px] font-bold inline-flex items-center gap-1.5 transition-all shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                    <span>赤</span>
+                <button type="button" onclick="setDsTool('red')" id="ds-tool-red" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-red-400 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>赤
                 </button>
-                <button type="button" onclick="setDsTool('marker')" id="ds-tool-marker" title="蛍光マーカー" class="ds-tool-btn px-2.5 py-1 rounded-full text-amber-300 hover:bg-white/10 text-[11px] font-bold inline-flex items-center gap-1 transition-all shrink-0">
-                    <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">蛍光</span>
+                <button type="button" onclick="setDsTool('blue')" id="ds-tool-blue" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-sky-400 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>青
                 </button>
-                <button type="button" onclick="setDsTool('eraser')" id="ds-tool-eraser" title="消しゴム" class="ds-tool-btn px-2.5 py-1 rounded-full text-neutral-200 hover:bg-white/10 text-[11px] font-bold inline-flex items-center gap-1 transition-all shrink-0">
-                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">消しゴム</span>
+                <button type="button" onclick="setDsTool('marker')" id="ds-tool-marker" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>蛍光
                 </button>
-                <div class="w-px h-4 bg-white/15 mx-0.5 shrink-0"></div>
-                <button type="button" onclick="undoDsStroke()" title="元に戻す" class="p-1.5 rounded-full hover:bg-white/10 text-neutral-200 transition-all active:scale-90 shrink-0">
-                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                <button type="button" onclick="setDsTool('eraser')" id="ds-tool-eraser" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-neutral-300 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i>消しゴム
                 </button>
-                <button type="button" onclick="clearDsCanvas()" title="このページを全消去" class="px-2 py-1 rounded-full hover:bg-rose-500/20 text-rose-300 text-[10.5px] font-bold transition-all shrink-0">
-                    消去
+                <div class="w-px h-5 bg-neutral-700 mx-0.5 shrink-0"></div>
+                <button type="button" onclick="undoDsStroke()" title="1つ戻す" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 shrink-0">
+                    <i data-lucide="undo-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="clearDsCanvas()" title="このページの書き込みを全消去" class="px-2 py-1.5 rounded-lg bg-neutral-800 hover:bg-red-900/60 text-red-300 text-[10.5px] font-bold shrink-0">
+                    全消去
                 </button>
             </div>
 
-            <!-- 右側：ズーム表示＆リセット -->
-            <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="adjustDsZoom(-0.25)" title="縮小" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white active:scale-90">
-                    <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+            <!-- ズーム操作 -->
+            <div class="hidden md:flex items-center gap-1 shrink-0">
+                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white" title="縮小">
+                    <i data-lucide="zoom-out" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="resetDsTransform()" title="倍率を100%に戻す" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-mono font-bold text-neutral-200 min-w-[46px] text-center">
-                    <span id="ds-zoom-label">100%</span>
+                <span id="ds-zoom-label" class="text-[11px] font-mono font-bold text-neutral-300 w-11 text-center">100%</span>
+                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white" title="拡大">
+                    <i data-lucide="zoom-in" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="adjustDsZoom(0.25)" title="拡大" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white active:scale-90">
-                    <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[10.5px] font-bold text-neutral-300 ml-1">
+                    画面に合わせる
                 </button>
             </div>
         </div>
 
-        <!-- プリント用紙ビューポート（画面いっぱい表示・2本指ピンチ拡大縮小＆Apple Pencil手書き） -->
-        <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-[#1c1c1e] p-2 sm:p-3">
-            <div id="ds-stage" class="relative bg-white rounded-[2px] shadow-[0_12px_48px_rgba(0,0,0,0.55)] origin-center transition-transform duration-75 ease-out" style="width: min(96dvw, calc((100dvh - 108px) * 0.70707)); height: min(calc(100dvh - 108px), calc(96dvw * 1.4142)); max-width: 100%; max-height: 100%;">
+        <!-- プリント用紙ビューポート（画面いっぱい表示・拡大縮小＆ペン描画エリア） -->
+        <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-neutral-900">
+            <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: min(92vw, calc((100vh - 110px) * 0.707)); aspect-ratio: 1 / 1.414;">
+                <i data-lucide="loader-2" id="ds-loader" class="w-8 h-8 animate-spin text-neutral-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"></i>
                 <canvas id="ds-bg-canvas" class="w-full h-full block pointer-events-none"></canvas>
                 <canvas id="ds-draw-canvas" class="absolute inset-0 w-full h-full z-20 cursor-crosshair" style="touch-action: none;"></canvas>
+            </div>
+
+            <!-- スマホ・タブレット用 右下コンパクトズーム操作 -->
+            <div class="md:hidden absolute bottom-14 right-3 z-30 flex items-center gap-1 bg-neutral-900/90 border border-neutral-700 rounded-xl p-1 shadow-lg">
+                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 text-white active:scale-90"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+                <span id="ds-zoom-label-mobile" class="text-[10.5px] font-mono font-bold text-white px-1">100%</span>
+                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 text-white active:scale-90"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 text-[10px] font-bold text-neutral-300 border-l border-neutral-700">リセット</button>
             </div>
         </div>
 
         <!-- 下部ページ切り替えバー -->
-        <div class="bg-[#2c2c2e]/95 backdrop-blur-md text-white border-t border-white/10 px-4 py-2 flex items-center justify-between gap-2 z-30 shrink-0 text-xs">
-            <button type="button" id="ds-prev-btn" onclick="changeDsPage(-1)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 font-bold inline-flex items-center gap-1 transition-all">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                <span>前へ</span>
+        <div class="bg-neutral-900/95 text-white border-t border-neutral-800 px-4 py-2 flex items-center justify-between gap-2 z-30 shrink-0 text-xs">
+            <button type="button" id="ds-prev-btn" onclick="changeDsPage(-1)" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-35 font-bold inline-flex items-center gap-1">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> 前のページ
             </button>
 
             <div class="flex items-center gap-2">
-                <span id="ds-page-badge" class="px-2.5 py-0.5 rounded-full bg-white text-[#1c1c1e] text-[10.5px] font-black">基本問題</span>
-                <span id="ds-page-counter" class="font-mono text-xs font-bold text-neutral-200">1 / 1</span>
+                <span id="ds-page-badge" class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[10.5px] font-bold">基本問題</span>
+                <span id="ds-page-counter" class="font-mono text-xs text-neutral-300">1 / 1</span>
+                <span class="hidden sm:inline text-[10px] text-neutral-400 ml-2">※2本指で拡大縮小・移動／Apple Pencil対応</span>
             </div>
 
-            <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 font-bold inline-flex items-center gap-1 transition-all">
-                <span>次へ</span>
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-35 font-bold inline-flex items-center gap-1">
+                次のページ <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
         </div>
     </div>
@@ -2258,9 +2213,9 @@
                 if (recommended.length === 0) {
                     recGrid.innerHTML = `
                         <div class="col-span-full py-12 px-6 bg-canvas border border-dashed border-neutral-300 rounded-2xl text-center">
-                            <i data-lucide="book-open" class="w-8 h-8 text-[#334155] mx-auto mb-2 stroke-1"></i>
+                            <i data-lucide="book-open" class="w-8 h-8 text-ink-muted mx-auto mb-2 stroke-1"></i>
                             <p class="text-xs font-bold text-ink mb-1">現在${targetGrade ? `${targetGrade}向けの` : ''}教材プリントを準備中です</p>
-                            <p class="text-[11px] text-[#334155] mb-4">順次新しい単元のプリントを追加してまいります。「教材トップ」から公開中の教材をご覧ください。</p>
+                            <p class="text-[11px] text-ink-muted mb-4">順次新しい単元のプリントを追加してまいります。「教材トップ」から公開中の教材をご覧ください。</p>
                             <button onclick="navigate('#home')" class="px-4 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-bold hover:bg-neutral-50 shadow-sm">すべての教材を見る</button>
                         </div>
                     `;
@@ -2276,10 +2231,10 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     </div>
                                     <div class="my-auto py-2">
-                                        <span class="text-[9px] font-bold text-[#334155] block mb-0.5">${item.grade} ${item.unit ? '• ' + item.unit : ''}</span>
+                                        <span class="text-[9px] font-bold text-ink-muted block mb-0.5">${item.grade} ${item.unit ? '• ' + item.unit : ''}</span>
                                         <h4 class="text-xs font-bold text-ink line-clamp-2">${item.title}</h4>
                                     </div>
-                                    <div class="flex items-center justify-between text-[9px] text-[#334155] pt-2 border-t border-neutral-200">
+                                    <div class="flex items-center justify-between text-[9px] text-ink-muted pt-2 border-t border-neutral-200">
                                         <span>A4プリント</span>
                                         <span class="font-bold text-ink group-hover:translate-x-0.5 transition-transform">詳細 &rarr;</span>
                                     </div>
@@ -2287,7 +2242,7 @@
                             </div>
                             <div class="p-3 bg-white border-t border-neutral-100 flex items-center justify-between">
                                 <span class="text-[10px] font-bold text-ink truncate">${item.title}</span>
-                                <button onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="p-1 rounded hover:bg-neutral-100 text-[#334155] hover:text-ink" title="プリントを開く">
+                                <button onclick="event.stopPropagation(); window.open('${item.pdfBasic}');" class="p-1 rounded hover:bg-neutral-100 text-ink-muted hover:text-ink" title="プリントを開く">
                                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
@@ -2303,7 +2258,7 @@
                 favContainer.innerHTML = "";
                 const favItems = (userStats.favMaterials || []).map(id => MATERIAL_DATA.find(m => String(m.id) === String(id))).filter(Boolean);
                 if (favItems.length === 0) {
-                    favContainer.innerHTML = `<p class="text-xs text-[#334155] py-4 text-center">まだブックマークしたプリントはありません。<br>教材詳細画面のブックマークボタンから保存できます。</p>`;
+                    favContainer.innerHTML = `<p class="text-xs text-ink-muted py-4 text-center">まだブックマークしたプリントはありません。<br>教材詳細画面のブックマークボタンから保存できます。</p>`;
                 } else {
                     favItems.forEach(item => {
                         const row = document.createElement('div');
@@ -2314,7 +2269,7 @@
                                 <span class="px-2 py-0.5 bg-white border border-neutral-200 rounded text-[10px] font-bold text-ink shrink-0">${item.subject}</span>
                                 <span class="text-xs font-bold text-ink truncate">${item.title}</span>
                             </div>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-[#334155] shrink-0"></i>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted shrink-0"></i>
                         `;
                         favContainer.appendChild(row);
                     });
@@ -2326,21 +2281,21 @@
                 recentContainer.innerHTML = "";
                 const views = (userStats.views || []).slice(-6).reverse();
                 if (views.length === 0) {
-                    recentContainer.innerHTML = `<p class="text-xs text-[#334155] py-4 text-center">最近閲覧したプリントはありません。</p>`;
+                    recentContainer.innerHTML = `<p class="text-xs text-ink-muted py-4 text-center">最近閲覧したプリントはありません。</p>`;
                 } else {
                     views.forEach(v => {
                         const row = document.createElement('div');
                         row.className = "flex items-center justify-between p-2.5 bg-canvas rounded-lg border border-neutral-200 text-xs";
                         row.innerHTML = `
                             <span class="font-bold text-ink truncate mr-2">${v.title}</span>
-                            <span class="text-[10px] text-[#334155] shrink-0">${v.time}</span>
+                            <span class="text-[10px] text-ink-muted shrink-0">${v.time}</span>
                         `;
                         recentContainer.appendChild(row);
                     });
                 }
             }
 
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function updateParentsDashboard() {
@@ -2352,7 +2307,7 @@
             const histList = document.getElementById('parents-view-history-list');
             if (!histList) return;
             if (!userStats.views || userStats.views.length === 0) {
-                histList.innerHTML = `<p class="text-xs text-[#334155]">直近の閲覧履歴はありません。</p>`;
+                histList.innerHTML = `<p class="text-xs text-ink-muted">直近の閲覧履歴はありません。</p>`;
             } else {
                 histList.innerHTML = "";
                 userStats.views.slice(-5).reverse().forEach(v => {
@@ -2360,7 +2315,7 @@
                     row.className = "flex justify-between items-center p-3 bg-canvas rounded-lg border border-neutral-200";
                     row.innerHTML = `
                         <span class="font-bold text-xs text-ink">${v.title}</span>
-                        <span class="text-[10px] text-[#334155]">${v.time}</span>
+                        <span class="text-[10px] text-ink-muted">${v.time}</span>
                     `;
                     histList.appendChild(row);
                 });
@@ -2502,12 +2457,7 @@
                 renderPopularUnits();
                 handleHashChange(false, false);
                 if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
-                    const scheduleBgScan = () => TamabenAI.startBackgroundPrintScan(false);
-                    if (typeof window.requestIdleCallback === 'function') {
-                        window.requestIdleCallback(scheduleBgScan, { timeout: 2500 });
-                    } else {
-                        setTimeout(scheduleBgScan, 1200);
-                    }
+                    setTimeout(() => TamabenAI.startBackgroundPrintScan(true), 300);
                 }
             } else if (dataChanged) {
                 syncAiCatalogFromMaterials();
@@ -2515,12 +2465,7 @@
                 syncSearchUnits();
                 renderPopularUnits();
                 if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
-                    const scheduleBgScan = () => TamabenAI.startBackgroundPrintScan(false);
-                    if (typeof window.requestIdleCallback === 'function') {
-                        window.requestIdleCallback(scheduleBgScan, { timeout: 2500 });
-                    } else {
-                        setTimeout(scheduleBgScan, 1200);
-                    }
+                    setTimeout(() => TamabenAI.startBackgroundPrintScan(true), 300);
                 }
                 const hash = window.location.hash || '#home';
                 if (hash === '#home' || hash === '') {
@@ -2627,8 +2572,8 @@
             const buildHTML = (prefix) => {
                 if (!ANNOUNCEMENTS_DATA || ANNOUNCEMENTS_DATA.length === 0) {
                     return `
-                        <div class="py-8 text-center text-[#334155] text-xs font-bold flex flex-col items-center">
-                            <i data-lucide="inbox" class="w-6 h-6 mb-1.5 stroke-1 text-[#334155]"></i>
+                        <div class="py-8 text-center text-ink-muted text-xs font-bold flex flex-col items-center">
+                            <i data-lucide="inbox" class="w-6 h-6 mb-1.5 stroke-1 text-ink-subtle"></i>
                             現在メンテナンスや教材に関するお知らせはありません。
                         </div>`;
                 }
@@ -2649,7 +2594,7 @@
                         <div class="py-3 sm:py-3.5 transition-colors group cursor-pointer hover:bg-neutral-50/70 rounded-xl px-2.5 -mx-2.5" onclick="openAnnouncementModal('${item.id}')">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 select-none">
                                 <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0">
-                                    <span class="text-[11px] font-mono font-bold text-[#334155] tracking-tight shrink-0">${item.date || ''}</span>
+                                    <span class="text-[11px] font-mono font-bold text-ink-muted tracking-tight shrink-0">${item.date || ''}</span>
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${badgeClass}">
                                         ${item.category || 'お知らせ'}
                                     </span>
@@ -2660,14 +2605,14 @@
                                     ` : ''}
                                     <h3 class="text-xs sm:text-sm font-bold text-ink group-hover:text-neutral-600 transition-colors break-words flex items-center gap-1.5">
                                         ${item.pinned ? `
-                                            <svg class="w-3.5 h-3.5 text-[#334155] shrink-0 inline-block" viewBox="0 0 16 16" fill="currentColor" aria-label="固定" title="固定">
+                                            <svg class="w-3.5 h-3.5 text-neutral-500 shrink-0 inline-block" viewBox="0 0 16 16" fill="currentColor" aria-label="固定" title="固定">
                                                 <path d="M9.828.722a.5.5 0 0 1 .354.146l4.95 4.95a.5.5 0 0 1 0 .707c-.48.48-1.072.588-1.503.588-.177 0-.335-.018-.46-.039l-3.134 3.134a6 6 0 0 1 .16 1.013c.046.702-.032 1.687-.72 2.375a.5.5 0 0 1-.707 0l-2.829-2.828-3.182 3.182c-.195.195-1.219.902-1.414.707s.512-1.22.707-1.414l3.182-3.182-2.828-2.829a.5.5 0 0 1 0-.707c.688-.688 1.673-.767 2.375-.72a6 6 0 0 1 1.013.16l3.134-3.133a3 3 0 0 1-.04-.461c0-.43.108-1.022.589-1.503a.5.5 0 0 1 .353-.146"/>
                                             </svg>
                                         ` : ''}
                                         <span>${item.title || ''}</span>
                                     </h3>
                                 </div>
-                                <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#334155] group-hover:text-ink shrink-0 self-end sm:self-auto">
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold text-ink-subtle group-hover:text-ink shrink-0 self-end sm:self-auto">
                                     <span class="text-[10.5px]">全画面で読む</span>
                                     <i data-lucide="maximize-2" class="w-3.5 h-3.5 group-hover:scale-110 transition-transform"></i>
                                 </div>
@@ -2680,7 +2625,7 @@
             if (listContainer) listContainer.innerHTML = buildHTML('home');
             if (usersListContainer) usersListContainer.innerHTML = buildHTML('users');
 
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function formatAnnouncementContent(content) {
@@ -2732,7 +2677,7 @@
 
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function closeAnnouncementModal() {
@@ -2755,11 +2700,9 @@
         });
 
         setInterval(() => {
-            if (document.visibilityState === 'visible') {
-                loadMaterials(true);
-                loadAnnouncements(true);
-            }
-        }, 60000);
+            loadMaterials(true);
+            loadAnnouncements(true);
+        }, 15000);
 
         function getUnitsFor(subject, grade) {
             let units = [];
@@ -2878,7 +2821,7 @@
 
             if (units.length > 0 && pillsBar) {
                 pillsBar.classList.remove('hidden');
-                pillsBar.innerHTML = `<span class="text-[10px] font-bold text-[#334155] shrink-0 mr-1">単元:</span>`;
+                pillsBar.innerHTML = `<span class="text-[10px] font-bold text-ink-muted shrink-0 mr-1">単元:</span>`;
                 
                 const allPill = document.createElement('button');
                 allPill.className = `px-2.5 py-1 text-[11px] font-bold rounded-md shrink-0 transition-colors ${!activeUnitFilter ? 'bg-ink text-white' : 'bg-neutral-100 text-ink-light hover:bg-neutral-200'}`;
@@ -2929,7 +2872,7 @@
                 if (selectedUnits.length === 0) {
                     if (heroBar) heroBar.classList.add('hidden');
                     if (searchContainer) {
-                        searchContainer.innerHTML = `<p class="text-xs text-[#334155] col-span-full py-2">現在、${targetGrade}のプリントは準備中です。</p>`;
+                        searchContainer.innerHTML = `<p class="text-xs text-ink-muted col-span-full py-2">現在、${targetGrade}のプリントは準備中です。</p>`;
                     }
                     return;
                 }
@@ -3087,84 +3030,32 @@
             renderMaterials();
         }
 
-        const _pdfThumbObserver = (typeof IntersectionObserver !== 'undefined') ? new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                const target = entry.target;
-                obs.unobserve(target);
-                const url = target.dataset.pdfUrl;
-                if (url && typeof target._startPdfRender === 'function') {
-                    target._startPdfRender(url);
-                }
-            });
-        }, { rootMargin: '120px' }) : null;
-
         async function renderPDFThumbnail(url, canvasId) {
-            const canvas = document.getElementById(canvasId);
-            if (!canvas || !url || url === '#') return;
-
-            if (canvas.parentElement && !canvas.parentElement.querySelector('.pdf-loading')) {
-                const loader = document.createElement('div');
-                loader.className = 'pdf-loading absolute inset-0 bg-neutral-50/80 flex items-center justify-center text-[10px] font-bold text-[#334155] pointer-events-none';
-                loader.textContent = 'A4プレビュー準備中...';
-                canvas.parentElement.appendChild(loader);
-            }
-
-            const runRender = async (targetUrl) => {
-                const curCanvas = document.getElementById(canvasId);
-                if (!curCanvas || curCanvas.dataset.pdfRendered === '1') return;
-                curCanvas.dataset.pdfRendered = '1';
-                try {
-                    if (window.ensurePdfJs) {
-                        await new Promise(resolve => window.ensurePdfJs(resolve));
-                    }
-                    if (!window.pdfjsLib) return;
-                    const pdf = await pdfjsLib.getDocument(targetUrl).promise;
-                    const page = await pdf.getPage(1);
-                    const viewport = page.getViewport({ scale: 0.75 });
-                    const targetEl = document.getElementById(canvasId);
-                    if (!targetEl) return;
-                    const context = targetEl.getContext('2d');
-                    targetEl.height = viewport.height;
-                    targetEl.width = viewport.width;
-                    await page.render({ canvasContext: context, viewport: viewport }).promise;
-                    const loader = targetEl.parentElement ? targetEl.parentElement.querySelector('.pdf-loading') : null;
-                    if (loader) loader.remove();
-                } catch (error) {
-                    const cFallback = document.getElementById(canvasId);
-                    if (cFallback && cFallback.parentElement) {
-                        cFallback.parentElement.innerHTML = `
-                            <div class="w-full h-full bg-neutral-50 flex flex-col items-center justify-center gap-1 text-[#334155] p-4">
-                                <span class="text-[10px] font-bold">A4 Print</span>
-                            </div>`;
-                    }
+            try {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) return;
+                const pdf = await pdfjsLib.getDocument(url).promise;
+                const page = await pdf.getPage(1);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                await page.render({ canvasContext: context, viewport: viewport }).promise;
+                const loader = canvas.parentElement.querySelector('.pdf-loading');
+                if(loader) loader.remove();
+            } catch (error) {
+                const canvas = document.getElementById(canvasId);
+                if(canvas) {
+                    canvas.parentElement.innerHTML = `
+                        <div class="w-full h-full bg-neutral-50 flex flex-col items-center justify-center gap-1 text-ink-subtle p-4">
+                            <i data-lucide="file-text" class="w-6 h-6 stroke-1"></i>
+                            <span class="text-[10px] font-bold">A4 Print</span>
+                        </div>`;
+                    lucide.createIcons();
                 }
-            };
-
-            canvas.dataset.pdfUrl = url;
-            canvas._startPdfRender = runRender;
-
-            // 初期表示（見出し・ボタン・カード枠・テキスト）を先に完了させたあと、最後に順次PDFプレビューを描画
-            const scheduleLatePreview = () => {
-                const el = document.getElementById(canvasId);
-                if (!el || !el.dataset.pdfUrl || el.dataset.pdfRendered === '1') return;
-                if (_pdfThumbObserver) {
-                    _pdfThumbObserver.observe(el);
-                }
-                const rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight + 300 && rect.bottom > -300) {
-                    runRender(el.dataset.pdfUrl);
-                }
-            };
-
-            if (typeof window.requestIdleCallback === 'function') {
-                setTimeout(() => {
-                    window.requestIdleCallback(scheduleLatePreview, { timeout: 1200 });
-                }, 350);
-            } else {
-                setTimeout(scheduleLatePreview, 450);
             }
         }
+
         function getRecommendedMaterialsForCatalog(tabItems = []) {
             const printable = tabItems.filter(m => hasAnyPrintable(m) && !m.downloadRestricted);
             if (printable.length === 0) return { items: [], reasonLabel: '' };
@@ -3234,15 +3125,15 @@
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black">
                                         ★ おすすめ
                                     </span>
-                                    <span class="text-[10.5px] font-bold text-[#334155]">${item.grade} • ${item.subject}</span>
+                                    <span class="text-[10.5px] font-bold text-ink-muted">${item.grade} • ${item.subject}</span>
                                 </div>
                                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-ink-light border border-neutral-200">${info.level}</span>
                             </div>
                             <h3 class="text-xs sm:text-sm font-black text-ink group-hover:text-neutral-700 transition-colors mb-1">${item.title}</h3>
-                            <p class="text-[11px] text-[#334155] leading-relaxed line-clamp-2">${info.summary}</p>
+                            <p class="text-[11px] text-ink-muted leading-relaxed line-clamp-2">${info.summary}</p>
                         </div>
                         <div class="pt-2 border-t border-neutral-100 flex items-center justify-between text-[10.5px]">
-                            <span class="text-[#334155] font-medium">学習範囲：${item.unit || item.title}（解答・解説付き）</span>
+                            <span class="text-ink-subtle font-medium">学習範囲：${item.unit || item.title}（解答・解説付き）</span>
                             <span class="font-bold text-ink group-hover:translate-x-0.5 transition-transform">プリントを開く &rarr;</span>
                         </div>
                     </div>
@@ -3255,9 +3146,9 @@
                         <div class="flex items-center gap-2">
                             <span class="w-5 h-5 rounded-md bg-ink text-white flex items-center justify-center text-[11px] font-black">★</span>
                             <h2 class="text-xs sm:text-sm font-black text-ink">おすすめピックアップ教材</h2>
-                            <span class="text-[10.5px] font-bold text-[#334155] bg-white px-2 py-0.5 rounded-full border border-neutral-200">${reasonLabel}</span>
+                            <span class="text-[10.5px] font-bold text-ink-muted bg-white px-2 py-0.5 rounded-full border border-neutral-200">${reasonLabel}</span>
                         </div>
-                        <button type="button" onclick="navigate('#mypage')" class="text-[10.5px] font-bold text-[#334155] hover:text-ink underline underline-offset-2">学年設定に合わせる</button>
+                        <button type="button" onclick="navigate('#mypage')" class="text-[10.5px] font-bold text-ink-muted hover:text-ink underline underline-offset-2">学年設定に合わせる</button>
                     </div>
                     <div class="grid grid-cols-1 ${recItems.length > 1 ? 'md:grid-cols-2' : ''} gap-3">
                         ${cardsHtml}
@@ -3292,17 +3183,17 @@
                 let emptyMsg = '該当する教材プリントがありません。';
                 if (filterValue === 'available') {
                     if (currentTab === 'high') {
-                        emptyMsg = '高校生向けの今すぐ印刷可能なプリントは現在準備中です。<br><span class="text-[11px] font-normal text-[#334155] mt-1">「表示: すべて (準備中含む)」に切り替えると、公開予定の教材一覧をご覧いただけます。</span>';
+                        emptyMsg = '高校生向けの今すぐ印刷可能なプリントは現在準備中です。<br><span class="text-[11px] font-normal text-neutral-400 mt-1">「表示: すべて (準備中含む)」に切り替えると、公開予定の教材一覧をご覧いただけます。</span>';
                     } else if (currentTab === 'elementary') {
-                        emptyMsg = '小学生向けの今すぐ印刷可能なプリントは現在準備中です。<br><span class="text-[11px] font-normal text-[#334155] mt-1">「表示: すべて (準備中含む)」に切り替えると、公開予定の教材一覧をご覧いただけます。</span>';
+                        emptyMsg = '小学生向けの今すぐ印刷可能なプリントは現在準備中です。<br><span class="text-[11px] font-normal text-neutral-400 mt-1">「表示: すべて (準備中含む)」に切り替えると、公開予定の教材一覧をご覧いただけます。</span>';
                     }
                 }
                 container.innerHTML = `
-                    <div class="col-span-full py-16 text-center text-[#334155] font-bold text-xs flex flex-col items-center">
+                    <div class="col-span-full py-16 text-center text-ink-muted font-bold text-xs flex flex-col items-center">
                         <i data-lucide="inbox" class="w-8 h-8 mb-2 stroke-1"></i>
                         ${emptyMsg}
                     </div>`;
-                if (window.ensureLucide) window.ensureLucide();
+                lucide.createIcons();
                 return;
             }
 
@@ -3318,7 +3209,8 @@
                 
                 card.innerHTML = `
                     <div class="a4-viewport relative overflow-hidden flex items-center justify-center ${!hasAnyMaterial ? 'bg-neutral-100/70' : ''}">
-<canvas id="${canvasId}" class="w-full h-full object-cover"></canvas>
+                        <i data-lucide="loader-2" class="w-5 h-5 pdf-loading animate-spin text-ink-subtle absolute"></i>
+                        <canvas id="${canvasId}" class="w-full h-full object-cover"></canvas>
                         ${isRecommended && hasAnyMaterial ? `
                             <span class="absolute top-2 left-2 bg-emerald-700 text-white text-[9px] font-bold px-2 py-0.5 rounded shadow-sm z-10 flex items-center gap-1">
                                 ★ おすすめ
@@ -3354,24 +3246,24 @@
 
                     <div class="p-3.5 flex flex-col flex-grow justify-between ${hasAnyMaterial ? 'bg-white' : 'bg-neutral-50/50'}">
                         <div>
-                            <div class="flex items-center gap-1.5 mb-1.5 text-[10px] font-bold text-[#334155] flex-wrap">
+                            <div class="flex items-center gap-1.5 mb-1.5 text-[10px] font-bold text-ink-muted flex-wrap">
                                 <span class="text-ink font-bold">${item.subject}</span>
                                 <span>•</span>
                                 <span>${item.grade}</span>
                                 ${item.unit ? `<span class="bg-neutral-100 px-1.5 py-0.5 rounded text-[9px] text-ink-light">${item.unit}</span>` : ''}
                             </div>
-                            <h3 class="text-xs font-bold ${hasAnyMaterial ? 'text-ink group-hover:text-neutral-700' : 'text-[#334155]'} leading-snug line-clamp-2 transition-colors">
+                            <h3 class="text-xs font-bold ${hasAnyMaterial ? 'text-ink group-hover:text-neutral-700' : 'text-neutral-500'} leading-snug line-clamp-2 transition-colors">
                                 ${item.title}
                             </h3>
                         </div>
                         <div class="mt-3 pt-2.5 border-t border-neutral-100 flex items-center justify-between text-[10px]">
-                            <span class="${hasAnyMaterial ? (isRestricted ? 'text-amber-700 font-bold' : 'text-[#334155] font-medium') : 'text-[#334155] font-bold'}">
+                            <span class="${hasAnyMaterial ? (isRestricted ? 'text-amber-700 font-bold' : 'text-ink-subtle font-medium') : 'text-neutral-400 font-bold'}">
                                 ${hasAnyMaterial ? (isRestricted ? 'プレビュー閲覧可（一時制限中）' : '解答・解説付き') : '準備中（選択不可）'}
                             </span>
                             ${hasAnyMaterial ? `
                                 <span class="font-bold text-ink group-hover:translate-x-0.5 transition-transform">詳細 &rarr;</span>
                             ` : `
-                                <span class="text-[#334155] font-bold flex items-center gap-0.5">未公開</span>
+                                <span class="text-neutral-400 font-bold flex items-center gap-0.5">未公開</span>
                             `}
                         </div>
                     </div>
@@ -3388,14 +3280,14 @@
                     const canvasEl = document.getElementById(canvasId);
                     if (canvasEl && canvasEl.parentElement) {
                         canvasEl.parentElement.innerHTML = `
-                            <div class="w-full h-full bg-neutral-50 flex flex-col items-center justify-center gap-1 text-[#334155] p-4">
+                            <div class="w-full h-full bg-neutral-50 flex flex-col items-center justify-center gap-1 text-neutral-400 p-4">
                                 <i data-lucide="clock" class="w-5 h-5 stroke-1"></i>
                                 <span class="text-[10px] font-bold">作成準備中</span>
                             </div>`;
                     }
                 }
             });
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         let pdfCarouselSlides = [];
@@ -3406,13 +3298,10 @@
             const tabsContainer = document.getElementById('pdf-carousel-tabs');
             if(!track) return;
 
-            track.innerHTML = `<div class="min-w-full flex justify-center items-center py-24 text-xs font-bold text-[#334155]">読み込み中...</div>`;
+            track.innerHTML = `<div class="min-w-full flex justify-center items-center py-24 text-ink"><i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i></div>`;
             if (tabsContainer) tabsContainer.innerHTML = '';
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
 
-            if (window.ensurePdfJs) {
-                await new Promise(resolve => window.ensurePdfJs(resolve));
-            }
             if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
             }
@@ -3506,7 +3395,7 @@
                         const btn = document.createElement('button');
                         btn.id = `tab-sec-${slide.key}`;
                         btn.className = `px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 active:scale-95 border ${
-                            slide.isReady ? 'bg-white hover:bg-neutral-100 text-ink border-neutral-200' : 'bg-neutral-100 text-[#334155] border-neutral-200'
+                            slide.isReady ? 'bg-white hover:bg-neutral-100 text-ink border-neutral-200' : 'bg-neutral-100 text-neutral-400 border-neutral-200'
                         }`;
                         btn.innerHTML = `
                             <span>${slide.label}</span>
@@ -3528,22 +3417,22 @@
                 if (slide.type === 'pdf') {
                     const canvasId = `unified-pdf-canvas-${index}`;
                     paper.innerHTML = `
-<canvas id="${canvasId}" class="w-full h-full object-contain block"></canvas>
+                        <i data-lucide="loader-2" class="w-8 h-8 pdf-loading animate-spin absolute text-neutral-400 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"></i>
+                        <canvas id="${canvasId}" class="w-full h-full object-contain block"></canvas>
                     `;
                     slideEl.appendChild(paper);
                     track.appendChild(slideEl);
 
                     (async () => {
                         try {
-                            if (!slide.pdfDoc) return;
                             const page = await slide.pdfDoc.getPage(slide.pageNum);
-                            const viewport = page.getViewport({ scale: 1.5 });
+                            const viewport = page.getViewport({ scale: 2.0 });
                             const canvas = document.getElementById(canvasId);
                             if (canvas) {
                                 canvas.height = viewport.height;
                                 canvas.width = viewport.width;
                                 await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
-                                const loader = canvas.parentElement ? canvas.parentElement.querySelector('.pdf-loading') : null;
+                                const loader = canvas.parentElement.querySelector('.pdf-loading');
                                 if (loader) loader.remove();
                             }
                         } catch (e) {
@@ -3554,20 +3443,20 @@
                     paper.innerHTML = `
                         <div class="p-6 flex flex-col justify-between h-full bg-white relative">
                             <div class="flex items-center justify-between sheet-divider pb-3">
-                                <span class="text-[10px] font-bold text-[#334155]">A4 プリント用紙</span>
-                                <span class="text-[10px] font-bold text-[#334155] border border-neutral-200 px-2 py-0.5 rounded bg-canvas">${item.grade}</span>
+                                <span class="text-[10px] font-bold text-ink-muted">A4 プリント用紙</span>
+                                <span class="text-[10px] font-bold text-ink-muted border border-neutral-200 px-2 py-0.5 rounded bg-canvas">${item.grade}</span>
                             </div>
                             <div class="my-auto text-center py-6">
                                 <div class="inline-flex p-3 bg-canvas rounded-2xl border border-neutral-200 mb-3 text-ink">
                                     <i data-lucide="${slide.icon}" class="w-6 h-6 stroke-1"></i>
                                 </div>
-                                <span class="block text-xs font-bold text-[#334155] mb-1">${item.subject}${item.unit ? ` • ${item.unit}` : ''}</span>
+                                <span class="block text-xs font-bold text-ink-muted mb-1">${item.subject}${item.unit ? ` • ${item.unit}` : ''}</span>
                                 <h4 class="text-sm font-black text-ink mb-3 leading-snug px-2">${item.title}</h4>
                                 <span class="inline-block px-3 py-1 bg-neutral-100 text-ink text-xs font-bold rounded-lg border border-neutral-200">${slide.label}</span>
                             </div>
-                            <div class="border-t border-neutral-100 pt-3 flex justify-between items-center text-[10px] text-[#334155]">
+                            <div class="border-t border-neutral-100 pt-3 flex justify-between items-center text-[10px] text-ink-subtle">
                                 <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> タマベン公式教材</span>
-                                <span class="font-bold text-[#334155]">P.${slide.pageNum}</span>
+                                <span class="font-bold text-neutral-400">P.${slide.pageNum}</span>
                             </div>
                         </div>
                     `;
@@ -3577,7 +3466,7 @@
             });
 
             updateCarouselPosition(null);
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function jumpToSlide(idx) {
@@ -3693,7 +3582,7 @@
             if (secBadge && currentSlide) {
                 secBadge.innerHTML = `
                     <span class="px-2.5 py-0.5 rounded text-[10px] font-bold ${currentSlide.badgeBg}">${currentSlide.label}</span>
-                    <span class="font-bold text-ink text-xs">${currentSlide.pageNum} <span class="text-[#334155] font-normal">/ ${currentSlide.pageTotal} P</span></span>
+                    <span class="font-bold text-ink text-xs">${currentSlide.pageNum} <span class="text-neutral-400 font-normal">/ ${currentSlide.pageTotal} P</span></span>
                 `;
             }
             if (countBadge && currentSlide) {
@@ -3751,7 +3640,10 @@
                         <!-- タブレット直接書き込みモード＆用紙カラー切替バー -->
                         <div class="w-full max-w-sm mb-2.5 bg-white border border-neutral-200 rounded-xl p-2 shadow-2xs space-y-2">
                             <div class="flex items-center justify-between gap-2">
-
+                                <button type="button" id="btn-toggle-pen-mode" onclick="toggleTabletPenMode()" class="px-3 py-1.5 rounded-lg border border-neutral-300 bg-canvas hover:border-ink text-ink text-[11px] font-bold inline-flex items-center gap-1.5 transition-all active:scale-95">
+                                    <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                    <span id="pen-mode-btn-label">タブレット手書きモード OFF</span>
+                                </button>
                                 <div class="flex items-center gap-1 text-[10px]">
                                     <button type="button" onclick="setDetailPaperTint('white')" title="標準ホワイト" class="px-2 py-1 rounded border border-neutral-300 bg-white font-bold text-ink">白紙</button>
                                     <button type="button" onclick="setDetailPaperTint('warm')" title="目に優しいウォーム紙" class="px-2 py-1 rounded border border-amber-200 bg-[#fdfaf3] font-bold text-amber-900">目に優しい</button>
@@ -3763,7 +3655,7 @@
                                     <button type="button" onclick="selectPenTool('black')" id="ptool-black" class="px-2.5 py-1 rounded-md bg-ink text-white text-[10px] font-bold">黒ペン</button>
                                     <button type="button" onclick="selectPenTool('red')" id="ptool-red" class="px-2.5 py-1 rounded-md bg-white border border-neutral-200 text-red-600 text-[10px] font-bold">赤丸つけ</button>
                                     <button type="button" onclick="selectPenTool('marker')" id="ptool-marker" class="px-2.5 py-1 rounded-md bg-white border border-neutral-200 text-amber-700 text-[10px] font-bold">蛍光</button>
-                                    <button type="button" onclick="selectPenTool('eraser')" id="ptool-eraser" class="px-2.5 py-1 rounded-md bg-white border border-neutral-200 text-[#334155] text-[10px] font-bold">消しゴム</button>
+                                    <button type="button" onclick="selectPenTool('eraser')" id="ptool-eraser" class="px-2.5 py-1 rounded-md bg-white border border-neutral-200 text-ink-muted text-[10px] font-bold">消しゴム</button>
                                 </div>
                                 <button type="button" onclick="clearTabletPenCanvas()" class="px-2 py-1 rounded-md text-[10px] font-bold text-red-600 hover:bg-red-50">全消去</button>
                             </div>
@@ -3771,7 +3663,7 @@
 
                         <div class="w-full max-w-sm flex items-center justify-between px-1 mb-2 text-xs">
                             <div id="pdf-page-section-badge" class="flex items-center gap-2"></div>
-                            <div id="pdf-page-count-badge" class="text-[11px] font-bold text-[#334155]"></div>
+                            <div id="pdf-page-count-badge" class="text-[11px] font-bold text-ink-muted"></div>
                         </div>
 
                         <div id="detail-preview-frame" class="relative w-full max-w-sm overflow-hidden rounded-xl bg-canvas p-1 sm:p-1.5 border border-neutral-200 shadow-sm transition-colors" style="perspective: 1200px;">
@@ -3785,8 +3677,8 @@
                                 <span>前のページ</span>
                             </button>
 
-                            <span class="text-[10px] text-[#334155] select-none flex items-center gap-1 font-medium">
-                                <i data-lucide="hand" class="w-3.5 h-3.5 text-[#334155]"></i>
+                            <span class="text-[10px] text-ink-muted select-none flex items-center gap-1 font-medium">
+                                <i data-lucide="hand" class="w-3.5 h-3.5 text-neutral-400"></i>
                                 <span id="swipe-hint-label">スワイプで紙めくり</span>
                             </span>
 
@@ -3810,7 +3702,7 @@
                                     </span>
                                 ` : ''}
                             </div>
-                            <button onclick="toggleBookmark('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${isFav ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-neutral-200 text-[#334155] hover:text-ink'}">
+                            <button onclick="toggleBookmark('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${isFav ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-neutral-200 text-ink-muted hover:text-ink'}">
                                 <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFav ? 'fill-amber-500 text-amber-500' : ''}"></i>
                                 <span>${isFav ? '保存済み' : 'ブックマーク'}</span>
                             </button>
@@ -3836,12 +3728,12 @@
 
                         <div class="space-y-4 max-w-md w-full">
                             <div class="p-4 bg-neutral-50/70 border border-neutral-200 rounded-2xl space-y-2.5">
-                                <div class="text-[11px] font-black text-[#334155] uppercase tracking-wider px-1 flex items-center gap-1.5">
+                                <div class="text-[11px] font-black text-neutral-500 uppercase tracking-wider px-1 flex items-center gap-1.5">
                                     <i data-lucide="book-open" class="w-3.5 h-3.5 text-neutral-600"></i>
                                     <span>基本問題</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadBasic ? `onclick="window.open('${item.pdfBasic}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadBasic ? 'bg-ink text-white hover:bg-neutral-800 shadow-sm active:scale-[0.99]' : 'bg-neutral-100 text-[#334155] cursor-not-allowed border border-neutral-200'}">
+                                    <button ${canDownloadBasic ? `onclick="window.open('${item.pdfBasic}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadBasic ? 'bg-ink text-white hover:bg-neutral-800 shadow-sm active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed border border-neutral-200'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'printer'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : ''}"></i> 
                                             ${isRestricted ? '基本問題（制限中）' : '基本問題を印刷・開く'}
@@ -3858,12 +3750,12 @@
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadBasicAns ? `onclick="window.open('${basicAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadBasicAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-[#334155] cursor-not-allowed'}">
+                                    <button ${canDownloadBasicAns ? `onclick="window.open('${basicAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadBasicAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'check-circle-2'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-neutral-700'}"></i> 
                                             ${isRestricted ? '基本の答え（制限中）' : '基本問題の答え・解説'}
                                         </span>
-                                        <span class="text-[10px] ${isRestricted ? 'text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-bold' : 'text-[#334155]'}">
+                                        <span class="text-[10px] ${isRestricted ? 'text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-bold' : 'text-ink-muted'}">
                                             ${hasBasicAns ? (isRestricted ? '制限中' : 'PDF') : '準備中'}
                                         </span>
                                     </button>
@@ -3876,12 +3768,12 @@
                             </div>
 
                             <div class="p-4 bg-neutral-50/70 border border-neutral-200 rounded-2xl space-y-2.5">
-                                <div class="text-[11px] font-black text-[#334155] uppercase tracking-wider px-1 flex items-center gap-1.5">
+                                <div class="text-[11px] font-black text-neutral-500 uppercase tracking-wider px-1 flex items-center gap-1.5">
                                     <i data-lucide="zap" class="w-3.5 h-3.5 text-neutral-600"></i>
                                     <span>練習問題（ステップアップ）</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadAdv ? `onclick="window.open('${item.pdfAdv}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadAdv ? 'bg-white border-2 border-ink text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-[#334155] cursor-not-allowed'}">
+                                    <button ${canDownloadAdv ? `onclick="window.open('${item.pdfAdv}')"` : 'disabled'} class="flex-grow py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between transition-all ${canDownloadAdv ? 'bg-white border-2 border-ink text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5"><i data-lucide="${isRestricted ? 'lock' : 'zap'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-amber-600'}"></i> ${isRestricted ? '練習問題（制限中）' : '練習問題に挑戦'}</span>
                                         <span class="text-[10px] opacity-75">${hasAdv ? (isRestricted ? '制限中' : 'PDF') : '準備中'}</span>
                                     </button>
@@ -3893,12 +3785,12 @@
                                 </div>
 
                                 <div class="flex items-center gap-2">
-                                    <button ${canDownloadAdvAns ? `onclick="window.open('${advAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadAdvAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-[#334155] cursor-not-allowed'}">
+                                    <button ${canDownloadAdvAns ? `onclick="window.open('${advAnsUrl}')"` : 'disabled'} class="flex-grow py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-between transition-all ${canDownloadAdvAns ? 'bg-white border border-neutral-300 text-ink hover:bg-neutral-50 active:scale-[0.99]' : 'bg-neutral-100 text-neutral-400 cursor-not-allowed'}">
                                         <span class="flex items-center gap-2.5">
                                             <i data-lucide="${isRestricted ? 'lock' : 'check-circle-2'}" class="w-4 h-4 ${isRestricted ? 'text-amber-600' : 'text-neutral-700'}"></i> 
                                             ${isRestricted ? '練習の答え（制限中）' : '練習問題の答え・解説'}
                                         </span>
-                                        <span class="text-[10px] ${isRestricted ? 'text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-bold' : 'text-[#334155]'}">
+                                        <span class="text-[10px] ${isRestricted ? 'text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-bold' : 'text-ink-muted'}">
                                             ${hasAdvAns ? (isRestricted ? '制限中' : 'PDF') : '準備中'}
                                         </span>
                                     </button>
@@ -3915,12 +3807,12 @@
                                 <div id="detail-qr-box" class="w-16 h-16 rounded-lg border border-neutral-200 bg-white p-1 flex items-center justify-center shrink-0"></div>
                                 <div class="text-[11px] leading-relaxed">
                                     <p class="font-black text-ink mb-0.5">スマホで答え・解説へ直行（QR連携）</p>
-                                    <p class="text-[#334155]">紙に印刷した後も、スマホカメラで読み取るだけでこの単元の答え合わせ画面をすぐ開けます。</p>
+                                    <p class="text-ink-muted">紙に印刷した後も、スマホカメラで読み取るだけでこの単元の答え合わせ画面をすぐ開けます。</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="mt-6 pt-5 border-t border-neutral-100 text-[11px] text-[#334155] leading-relaxed">
+                        <div class="mt-6 pt-5 border-t border-neutral-100 text-[11px] text-ink-muted leading-relaxed">
                             <span class="font-bold text-ink">💡 使い方のコツ:</span> iPadやChromebookでは左上の「タブレット手書きモード」をONにすると、そのままペンで書き込んで丸つけまで完結できます。
                         </div>
                     </div>
@@ -3929,7 +3821,7 @@
             resetTabletPenState();
             loadFullPDFCarousel(item);
             renderDetailQrCode(item);
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function recordViewHistory(title) {
@@ -4071,7 +3963,7 @@
 
             resultsGrid.innerHTML = "";
             if (filtered.length === 0) {
-                resultsGrid.innerHTML = `<div class="col-span-full py-16 text-center text-[#334155] font-bold text-xs">条件に一致する教材プリントが見つかりませんでした。<br>キーワードや条件を変更して再度お試しください。</div>`;
+                resultsGrid.innerHTML = `<div class="col-span-full py-16 text-center text-ink-muted font-bold text-xs">条件に一致する教材プリントが見つかりませんでした。<br>キーワードや条件を変更して再度お試しください。</div>`;
             } else {
                 filtered.forEach((item, index) => {
                     const hasAnyMaterial = hasAnyPrintable(item);
@@ -4094,14 +3986,14 @@
                         </div>
                         <div class="p-3.5 flex flex-col flex-grow justify-between ${hasAnyMaterial ? 'bg-white' : 'bg-neutral-50/50'}">
                             <div>
-                                <div class="flex items-center gap-1 text-[10px] font-bold text-[#334155] mb-0.5">
+                                <div class="flex items-center gap-1 text-[10px] font-bold text-ink-muted mb-0.5">
                                     <span>${item.subject} • ${item.grade}</span>
                                 </div>
-                                <h3 class="text-xs font-bold ${hasAnyMaterial ? 'text-ink' : 'text-[#334155]'} line-clamp-2">${item.title}</h3>
-                                ${item.unit ? `<span class="inline-block mt-2 px-1.5 py-0.5 bg-neutral-100 rounded text-[9px] font-medium text-[#334155]">${item.unit}</span>` : ''}
+                                <h3 class="text-xs font-bold ${hasAnyMaterial ? 'text-ink' : 'text-neutral-500'} line-clamp-2">${item.title}</h3>
+                                ${item.unit ? `<span class="inline-block mt-2 px-1.5 py-0.5 bg-neutral-100 rounded text-[9px] font-medium text-ink-muted">${item.unit}</span>` : ''}
                             </div>
                             <div class="mt-3 pt-2 border-t border-neutral-100 flex items-center justify-between text-[10px]">
-                                <span class="${hasAnyMaterial ? 'text-[#334155]' : 'text-[#334155] font-bold'}">
+                                <span class="${hasAnyMaterial ? 'text-ink-subtle' : 'text-neutral-400 font-bold'}">
                                     ${hasAnyMaterial ? '詳細 &rarr;' : '準備中（選択不可）'}
                                 </span>
                             </div>
@@ -4116,7 +4008,7 @@
                 });
             }
             navigate('#results');
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function getMaterialRoute(item) {
@@ -4226,7 +4118,7 @@
                 btn.classList.toggle('bg-neutral-900', isMatch);
                 btn.classList.toggle('text-white', isMatch);
                 btn.classList.toggle('bg-neutral-100', !isMatch);
-                btn.classList.toggle('text-[#334155]', !isMatch);
+                btn.classList.toggle('text-ink-muted', !isMatch);
             });
             renderNyushiPage(subject);
         }
@@ -4244,12 +4136,12 @@
 
             if (nyushiItems.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full py-16 text-center text-[#334155] font-bold text-xs flex flex-col items-center">
+                    <div class="col-span-full py-16 text-center text-ink-muted font-bold text-xs flex flex-col items-center">
                         <i data-lucide="inbox" class="w-8 h-8 mb-2 stroke-1"></i>
                         該当する教科の高校入試教材は現在準備中です。
                     </div>
                 `;
-                if (window.ensureLucide) window.ensureLucide();
+                lucide.createIcons();
                 return;
             }
 
@@ -4265,19 +4157,19 @@
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="px-2 py-0.5 rounded-md bg-neutral-100 border border-neutral-200 text-ink font-bold text-[10px] tracking-tight">高校入試 • ${item.subject}</span>
-                            <span class="text-[10px] font-mono font-bold text-[#334155] bg-neutral-100 px-1.5 py-0.5 rounded">#${item.slug}</span>
+                            <span class="text-[10px] font-mono font-bold text-ink-muted bg-neutral-100 px-1.5 py-0.5 rounded">#${item.slug}</span>
                         </div>
                         <h3 class="text-xs sm:text-sm font-bold text-ink group-hover:text-neutral-700 transition-colors leading-snug line-clamp-2 mb-1.5">${item.title}</h3>
-                        <p class="text-[11px] text-[#334155] font-medium mb-3 line-clamp-2">${item.unit || item.title}</p>
+                        <p class="text-[11px] text-ink-muted font-medium mb-3 line-clamp-2">${item.unit || item.title}</p>
                         
-                        <div class="flex items-center gap-1.5 text-[10px] text-[#334155] font-medium bg-canvas border border-neutral-200 rounded-lg px-2.5 py-1.5 mb-3">
+                        <div class="flex items-center gap-1.5 text-[10px] text-ink-muted font-medium bg-canvas border border-neutral-200 rounded-lg px-2.5 py-1.5 mb-3">
                             <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
                             <span>入試頻出単元 / 解答解説付き</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-medium text-[#334155] flex items-center gap-1">
+                        <span class="text-[11px] font-medium text-ink-subtle flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full ${hasAny ? 'bg-emerald-500' : 'bg-neutral-300'}"></span>
                             ${hasAny ? 'A4印刷対応' : '準備中'}
                         </span>
@@ -4293,7 +4185,7 @@
                 grid.appendChild(card);
             });
 
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function openNyushiAiPrompt(promptText) {
@@ -4326,7 +4218,7 @@
 
             document.querySelectorAll('.mnav-item-btn').forEach(b => {
                 b.classList.remove('bg-neutral-900', 'text-white', 'font-bold');
-                b.classList.add('text-[#334155]');
+                b.classList.add('text-ink-muted');
             });
             let mActiveId = 'mnav-btn-home';
             if (hash === '#nyushi' || hash === '#koukou-nyushi') mActiveId = 'mnav-btn-nyushi';
@@ -4337,7 +4229,7 @@
 
             const activeMNav = document.getElementById(mActiveId);
             if (activeMNav) {
-                activeMNav.classList.remove('text-[#334155]');
+                activeMNav.classList.remove('text-ink-muted');
                 activeMNav.classList.add('bg-neutral-900', 'text-white', 'font-bold');
             }
         }
@@ -4479,7 +4371,7 @@
                 setTimeout(() => {
                     banner.classList.remove('hidden', 'translate-y-4', 'opacity-0', 'pointer-events-none');
                     banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
-                    if (window.ensureLucide) window.ensureLucide();
+                    lucide.createIcons();
                 }, 800);
             } else {
                 applyGoogleConsent(consent);
@@ -4559,7 +4451,7 @@
 
             modal.classList.remove('hidden');
             switchCookieTab(tab);
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function closeCookiePrivacyModal() {
@@ -4583,15 +4475,15 @@
                 if (!t.btn || !t.panel) return;
                 if (t.key === activeKey) {
                     t.btn.classList.add('border-ink', 'text-ink', 'font-bold');
-                    t.btn.classList.remove('border-transparent', 'text-[#334155]', 'font-semibold');
+                    t.btn.classList.remove('border-transparent', 'text-neutral-500', 'font-semibold');
                     t.panel.classList.remove('hidden');
                 } else {
                     t.btn.classList.remove('border-ink', 'text-ink', 'font-bold');
-                    t.btn.classList.add('border-transparent', 'text-[#334155]', 'font-semibold');
+                    t.btn.classList.add('border-transparent', 'text-neutral-500', 'font-semibold');
                     t.panel.classList.add('hidden');
                 }
             });
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function showCookieToast(msg) {
@@ -4599,7 +4491,7 @@
             toast.className = 'fixed top-5 left-1/2 transform -translate-x-1/2 z-[120] bg-neutral-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 backdrop-blur-xs transition-all pointer-events-none opacity-0';
             toast.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span>${msg}</span>`;
             document.body.appendChild(toast);
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
             requestAnimationFrame(() => {
                 toast.classList.remove('opacity-0');
                 toast.classList.add('opacity-100');
@@ -5070,7 +4962,7 @@
                     return;
                 } catch (_) {}
             }
-            container.innerHTML = `<span class="text-[9px] font-mono text-[#334155] text-center leading-tight">Web<br>QR</span>`;
+            container.innerHTML = `<span class="text-[9px] font-mono text-ink-muted text-center leading-tight">Web<br>QR</span>`;
         }
 
         function renderDetailQrCode(item) {
@@ -5371,7 +5263,8 @@
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
                     activeContext,
-                    publishedList ? `現在タマベンで公開中の無料プリント（data.json＆紙面情報）：\n${publishedList}` : ''
+                    publishedList ? `現在タマベンで公開中の無料プリント（data.json＆紙面情報）：\n${publishedList}` : '',
+                    this.buildScannedMemorySummary() ? `今回サイト入場時にバックグラウンド分析した全教材の問題・解答・内容データ：\n${this.buildScannedMemorySummary()}` : ''
                 ].filter(Boolean).join('\n');
             },
 
@@ -5754,6 +5647,9 @@
                     return lines.join('\n');
                 }
 
+                const memAns = this.getMemorizedMaterialAnswer(q);
+                if (memAns) return memAns;
+
                 const mathAns = this.tryEvaluateSimpleMath(q);
                 if (mathAns) return mathAns;
 
@@ -5846,6 +5742,70 @@
             },
 
             /* 全プリントの中身・問題・答えをバックグラウンドで確認し、Cookieに保存 */
+
+            memorizedMaterialsKnowledge: {
+                'chu1-su1': {
+                    label: '中学1年 数学「正の数・負の数」',
+                    points: [
+                        '0より大きい数に +（正の符号）、0より小さい数に -（負の符号）をつけて表します。',
+                        '自然数は「正の整数」のこと（0や負の整数・分数は含みません）。',
+                        '加法・減法：同符号のたし算は絶対値の和に共通の符号、異符号のたし算は絶対値の大きい方の符号と差。ひき算は符号を変えてたし算に直します。',
+                        '乗法・除法：負の数が偶数個なら +、奇数個なら -。累乗は (-3)² = +9 と -3² = -9 の違いに注意します。'
+                    ],
+                    sampleQa: '例題：(-4) - (-9) + (-3) × 2 → (-4) + (+9) + (-6) = (+5) + (-6) = -1'
+                },
+                'j3-e-01': {
+                    label: '中学3年 英語「Unit 1 受動態」',
+                    points: [
+                        '基本の形は「主語 ＋ be動詞（am / is / are / was / were）＋ 過去分詞（p.p.）」で「〜される」を表します。',
+                        '動作主（〜によって）を表すときは by 〜 を後ろに置きます（一般的な人や当たり前な場合は省略することもあります）。',
+                        '否定文は be動詞の後ろに not、疑問文は be動詞を文頭に出します。'
+                    ],
+                    sampleQa: '例題：This song is sung by many people. / Was this letter written by Ken? (Yes, it was.)'
+                },
+                'j3-e-02': {
+                    label: '中学3年 英語「Unit 2 現在完了形」',
+                    points: [
+                        '基本の形は「have / has ＋ 過去分詞」です。主語が3人称単数のときは has を使います。',
+                        '3つの主な用法：継続（for 〜, since 〜）、経験（ever, never, before, 〜 times）、完了・結果（just, already, yet）。',
+                        '「昨日（yesterday）」や「〜前（〜 ago）」など過去の一点を表す語句とは一緒に使えません。'
+                    ],
+                    sampleQa: '例題：I have lived here for five years. / Have you ever been to Kyoto?'
+                },
+                'j3-e-03': {
+                    label: '高校入試 英語「高校入試・英語長文対策(1)」',
+                    points: [
+                        'まずは設問と選択肢を先に確認し、筆者の主張や各段落の要旨をつかみながら読み進めます。',
+                        '指示語（it, this, they など）は直前の文・名詞を指すことが多く、接続詞（however, therefore, so など）の前後の論理関係に注目します。',
+                        '内容一致問題では、本文に書かれていない推測や誇張が含まれる選択肢を除外するのがポイントです。'
+                    ],
+                    sampleQa: '解き方の手順：設問確認 → 段落ごとの要点メモ → 根拠箇所を本文で確認 → 解答・解説で復習'
+                }
+            },
+
+            getMemorizedMaterialAnswer(query) {
+                const q = String(query || '').toLowerCase();
+                const keys = Object.keys(this.memorizedMaterialsKnowledge || {});
+                for (const k of keys) {
+                    const entry = this.memorizedMaterialsKnowledge[k];
+                    if (
+                        q.includes(k) ||
+                        (k === 'chu1-su1' && (q.includes('正の数') || q.includes('負の数') || q.includes('正負') || q.includes('su1'))) ||
+                        (k === 'j3-e-01' && (q.includes('受動態') || q.includes('受け身') || q.includes('j3-e-01') || q.includes('unit 1'))) ||
+                        (k === 'j3-e-02' && (q.includes('現在完了') || q.includes('j3-e-02') || q.includes('unit 2'))) ||
+                        (k === 'j3-e-03' && (q.includes('長文') || q.includes('高校入試') || q.includes('j3-e-03')))
+                    ) {
+                        return [
+                            `**【タマベン教材記憶・即答解説】${entry.label}**`,
+                            ...entry.points.map(pt => `・${pt}`),
+                            `**${entry.sampleQa}**`,
+                            '具体的な問題番号や問題文を送っていただければ、その問題に合わせた解答・解説をすぐに出します！'
+                        ].join('\n');
+                    }
+                }
+                return null;
+            },
+
             scannedPrintsStore: {},
             _isScanningAllPrints: false,
             _cookieChunkSize: 2800,
@@ -6018,31 +5978,55 @@
                 return record;
             },
 
-            async startBackgroundPrintScan(forceRescan = false) {
+            clearPreviousPrintScanData() {
+                this.scannedPrintsStore = {};
+                this.pdfDigestCache = {};
+                try {
+                    const metaRaw = getCookie('tamaben_ai_prints_meta');
+                    let prevChunks = this._cookieMaxChunks;
+                    if (metaRaw) {
+                        try {
+                            const prevMeta = JSON.parse(metaRaw);
+                            prevChunks = Math.max(prevChunks, Number(prevMeta.chunks || 0));
+                        } catch (_) {}
+                    }
+                    setCookie('tamaben_ai_prints_meta', '', -1);
+                    for (let i = 0; i <= prevChunks; i++) {
+                        setCookie(`tamaben_ai_prints_c${i}`, '', -1);
+                    }
+                } catch (_) {}
+            },
+
+            buildScannedMemorySummary() {
+                const store = this.scannedPrintsStore || {};
+                const ids = Object.keys(store);
+                if (ids.length === 0) return '';
+                return ids.map((id) => {
+                    const r = store[id];
+                    if (!r) return '';
+                    const prob = r.problemsText ? `問題抜粋:${r.problemsText.slice(0, 220)}` : '';
+                    const ans = r.answersText ? `解答抜粋:${r.answersText.slice(0, 220)}` : '';
+                    const body = r.contentSummary ? `内容:${r.contentSummary.slice(0, 240)}` : '';
+                    return `・[${r.grade} ${r.subject}「${r.title}」(ID:${r.id})] ${[body, prob, ans].filter(Boolean).join(' / ')}`;
+                }).filter(Boolean).join('\n');
+            },
+
+            async startBackgroundPrintScan(forceRescan = true) {
                 if (this._isScanningAllPrints) return;
                 const allMaterials = Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : [];
                 if (allMaterials.length === 0) return;
 
                 this._isScanningAllPrints = true;
                 try {
-                    if (!forceRescan) {
-                        this.loadScannedPrintsFromCookies();
-                    }
+                    // サイトに入った時に毎回前の解析データを消去してから全教材を分析
+                    this.clearPreviousPrintScanData();
 
-                    let updatedAny = false;
                     for (const item of allMaterials) {
                         if (!item || !item.id) continue;
-                        const idKey = String(item.id);
-                        if (!forceRescan && this.scannedPrintsStore[idKey] && this.scannedPrintsStore[idKey].scannedAt) {
-                            continue;
-                        }
                         await this.scanSinglePrintItem(item);
-                        updatedAny = true;
                     }
 
-                    if (updatedAny || forceRescan) {
-                        this.saveScannedPrintsToCookies();
-                    }
+                    this.saveScannedPrintsToCookies();
                 } catch (e) {
                     console.warn('[TamabenAI] Background print scan warning:', e);
                 } finally {
@@ -6355,7 +6339,7 @@
                 }).join('');
             }
 
-            if (window.lucide) window.lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function buildInitialAiGreetingHtml() {
@@ -6458,7 +6442,7 @@
                     row.className = 'flex justify-start';
                     const safeId = relatedItem ? escapeAiHtml(String(relatedItem.id).replace(/'/g, '')) : '';
                     const fontHeader = fontMeta ? `
-                        <div class="mb-1.5 pb-1 border-b border-neutral-200/70 flex items-center justify-between text-[10px] text-[#334155] font-sans">
+                        <div class="mb-1.5 pb-1 border-b border-neutral-200/70 flex items-center justify-between text-[10px] text-ink-muted font-sans">
                             <span class="font-bold text-ink-light">テキスト演習・解説</span>
                             <span class="px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-[9.5px] font-semibold">${escapeAiHtml(fontMeta.badge)}</span>
                         </div>` : '';
@@ -6519,7 +6503,7 @@
                 if (!log) return;
                 const loadingRow = document.createElement('div');
                 loadingRow.className = 'flex justify-start';
-                loadingRow.innerHTML = `<div class="bg-canvas border border-neutral-200 text-[#334155] rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs">タマベンAIが回答を作成しています...</div>`;
+                loadingRow.innerHTML = `<div class="bg-canvas border border-neutral-200 text-ink-muted rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs">タマベンAIが回答を作成しています...</div>`;
                 log.appendChild(loadingRow);
                 log.scrollTop = log.scrollHeight;
                 loadingEls.push(loadingRow);
@@ -6557,12 +6541,6 @@
         window.addEventListener('hashchange', () => handleHashChange(true, true));
         window.addEventListener('popstate', () => handleHashChange(true, true));
 
-        window.addEventListener('resize', () => {
-            if (typeof dsState !== 'undefined' && dsState.isOpen && dsState.scale === 1) {
-                resetDsTransform();
-            }
-        });
-
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 sessionStorage.removeItem('tamaben_route_pathname');
@@ -6574,7 +6552,7 @@
             if (window.pdfjsLib) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
             }
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
             initCookieConsent();
             loadStatsFromStorage();
             loadSettingsFromStorage();
@@ -6588,7 +6566,7 @@
             ]);
             refreshInitialAiGreetingIfUntouched();
             refreshDynamicAiExamples();
-            setTimeout(() => renderVisibleAdSlots(), 600);
+            renderVisibleAdSlots();
         });
 
         /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -6631,8 +6609,7 @@
             resetDsTransform();
             bindDsGestures();
             renderDsCurrentSlide();
-            requestAnimationFrame(() => applyDsTransform());
-            if (window.ensureLucide) window.ensureLucide();
+            lucide.createIcons();
         }
 
         function closeDigitalSolveMode() {
@@ -6719,7 +6696,9 @@
             stage.style.transform = `translate(${dsState.translateX}px, ${dsState.translateY}px) scale(${dsState.scale})`;
             const pct = `${Math.round(dsState.scale * 100)}%`;
             const lbl1 = document.getElementById('ds-zoom-label');
+            const lbl2 = document.getElementById('ds-zoom-label-mobile');
             if (lbl1) lbl1.textContent = pct;
+            if (lbl2) lbl2.textContent = pct;
         }
 
         function adjustDsZoom(delta) {
@@ -6740,18 +6719,14 @@
 
         function setDsTool(tool) {
             dsState.tool = tool;
-            const styleMap = {
-                black: ['bg-white', 'text-neutral-900', 'font-black'],
-                red: ['bg-rose-500', 'text-white', 'font-black'],
-                marker: ['bg-amber-300', 'text-neutral-900', 'font-black'],
-                eraser: ['bg-white', 'text-neutral-900', 'font-black']
-            };
             document.querySelectorAll('.ds-tool-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'bg-rose-500', 'bg-amber-300', 'text-neutral-900', 'text-white', 'font-black');
+                btn.classList.remove('bg-white', 'text-neutral-900', 'font-black');
+                btn.classList.add('bg-neutral-800');
             });
             const active = document.getElementById(`ds-tool-${tool}`);
-            if (active && styleMap[tool]) {
-                active.classList.add(...styleMap[tool]);
+            if (active) {
+                active.classList.remove('bg-neutral-800');
+                active.classList.add('bg-white', 'text-neutral-900', 'font-black');
             }
         }
 
@@ -6809,9 +6784,7 @@
                 e.preventDefault();
                 dsState.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
 
-                const hasPenActive = Array.from(dsState.activePointers.values()).some(p => p.type === 'pen');
-
-                if (dsState.activePointers.size >= 2 && !hasPenActive) {
+                if (dsState.activePointers.size === 2) {
                     dsState.isDrawing = false;
                     const pts = Array.from(dsState.activePointers.values());
                     dsState.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -6821,12 +6794,7 @@
                     return;
                 }
 
-                // Apple Pencil（pen）またはマウス・単一タッチで描画
-                if (e.pointerType === 'pen' || dsState.activePointers.size === 1) {
-                    if (e.pointerType === 'pen') {
-                        // 他の指（手のひら）による誤描画をキャンセル
-                        dsState.isDrawing = false;
-                    }
+                if (dsState.activePointers.size === 1) {
                     pushDsUndoSnapshot();
                     dsState.isDrawing = true;
                     dsState.lastPt = getCanvasPt(e);
@@ -6912,33 +6880,6 @@
                 adjustDsZoom(e.deltaY < 0 ? 0.15 : -0.15);
             }, { passive: false });
         }
-    
-        document.addEventListener('DOMContentLoaded', () => {
-            try {
-                sessionStorage.removeItem('tamaben_route_pathname');
-                if (window.location.pathname !== '/' && !window.location.pathname.endsWith('index.html')) {
-                    history.replaceState(null, '', '/' + (window.location.hash || ''));
-                }
-            } catch(e) {}
-
-            initCookieConsent();
-            loadStatsFromStorage();
-            loadSettingsFromStorage();
-
-            // 初回描画（FCP / LCP / TBT）を最優先し、データ同期と広告枠は後続で非同期実行
-            setTimeout(async () => {
-                if (window.TamabenAI && typeof TamabenAI.loadScannedPrintsFromCookies === 'function') {
-                    TamabenAI.loadScannedPrintsFromCookies();
-                }
-                await loadMaterials(true);
-                await loadAnnouncements(true);
-                setTimeout(() => renderVisibleAdSlots(), 1200);
-            }, 0);
-        });
-
-        window.addEventListener('hashchange', () => {
-            handleHashChange(false, true);
-        });
     </script>
 </body>
 </html>
