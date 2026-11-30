@@ -630,6 +630,11 @@
       #digital-solve-modal .ds-tool-btn:active { transform: scale(.98); }
       #ds-draw-canvas { touch-action: none; }
       #digital-solve-modal button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+      #ds-stage.ds-slide-next { animation: dsSlideNext 220ms ease-out; }
+      #ds-stage.ds-slide-prev { animation: dsSlidePrev 220ms ease-out; }
+      @keyframes dsSlideNext { from { opacity: .55; transform: translateX(34px) scale(var(--ds-scale, 1)); } to { opacity: 1; } }
+      @keyframes dsSlidePrev { from { opacity: .55; transform: translateX(-34px) scale(var(--ds-scale, 1)); } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #ds-stage.ds-slide-next, #ds-stage.ds-slide-prev { animation: none; } }
     </style>
 
 </head>
@@ -1987,22 +1992,14 @@
             </div>
         </div>
 
-        <!-- 下部ページ切り替えバー -->
-        <div class="bg-[#ffffff]/95 text-[#0f172a] border-t border-[#e2e8f0] px-4 py-2 flex items-center justify-between gap-2 z-30 shrink-0 text-xs">
-            <button type="button" id="ds-prev-btn" onclick="changeDsPage(-1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-[#0f172a] border border-[#e2e8f0] disabled:opacity-35 font-bold inline-flex items-center gap-1">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i> 前のページ
-            </button>
-
-            <div class="flex items-center gap-2">
+        <!-- 下部ページ情報（ページ移動は用紙上のスワイプ操作） -->
+        <div class="bg-[#ffffff]/95 text-[#0f172a] border-t border-[#e2e8f0] px-3 py-2 flex items-center justify-center gap-2 z-30 shrink-0 text-xs">
+            <div class="flex items-center justify-center flex-wrap gap-2">
                 <span id="ds-page-badge" class="px-2.5 py-0.5 rounded bg-[#0f172a] text-white text-[10.5px] font-bold">基本問題</span>
-                <span id="ds-problem-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold">問題 0 / 0</span>
-                <span id="ds-answer-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold">答え 0 / 0</span>
-                <span class="hidden sm:inline text-[10px] text-neutral-400 ml-1">2本指スワイプでページ移動</span>
+                <span id="ds-problem-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold" aria-live="polite">問題 0 / 0</span>
+                <span id="ds-answer-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold" aria-live="polite">答え 0 / 0</span>
+                <span class="text-[10px] text-neutral-500 ml-1">2本指で左右にスライドしてページ移動</span>
             </div>
-
-            <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-[#0f172a] border border-[#e2e8f0] disabled:opacity-35 font-bold inline-flex items-center gap-1">
-                次のページ <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
         </div>
     </div>
 
@@ -5161,6 +5158,38 @@
             updateDsControls();
         }
 
+        // Trackpad two-finger horizontal swipe support (desktop browsers).
+        let dsTrackpadSwipeDelta = 0;
+        let dsTrackpadSwipeLastAt = 0;
+        let dsTrackpadSwipeLockUntil = 0;
+        let dsTrackpadSwipeResetTimer = null;
+
+        function handleDsTrackpadWheel(e) {
+            const modal = document.getElementById('digital-solve-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            // Ctrl+wheel is commonly a trackpad pinch gesture. Leave it for browser zoom.
+            if (e.ctrlKey || e.metaKey) return;
+            const dx = Number(e.deltaX || 0);
+            const dy = Number(e.deltaY || 0);
+            // Only treat clearly horizontal gestures as page navigation.
+            if (Math.abs(dx) < 1 || Math.abs(dx) <= Math.abs(dy) * 1.15) return;
+            e.preventDefault();
+            const now = performance.now();
+            if (now < dsTrackpadSwipeLockUntil) return;
+            if (now - dsTrackpadSwipeLastAt > 180) dsTrackpadSwipeDelta = 0;
+            dsTrackpadSwipeLastAt = now;
+            dsTrackpadSwipeDelta += dx;
+            if (dsTrackpadSwipeResetTimer) clearTimeout(dsTrackpadSwipeResetTimer);
+            dsTrackpadSwipeResetTimer = setTimeout(() => { dsTrackpadSwipeDelta = 0; }, 240);
+            if (Math.abs(dsTrackpadSwipeDelta) >= 65) {
+                const direction = dsTrackpadSwipeDelta > 0 ? 1 : -1;
+                // Natural trackpad direction: swipe left (negative deltaX) advances.
+                changeDsPage(direction < 0 ? 1 : -1);
+                dsTrackpadSwipeDelta = 0;
+                dsTrackpadSwipeLockUntil = now + 420;
+            }
+        }
+
         function bindDsCanvas() {
             const canvas = document.getElementById('ds-draw-canvas');
             if (!canvas || canvas.dataset.bound === '1') return;
@@ -5170,6 +5199,8 @@
             canvas.addEventListener('pointerup', dsPointerUp);
             canvas.addEventListener('pointercancel', dsPointerUp);
             canvas.addEventListener('lostpointercapture', dsPointerUp);
+            // Trackpad gestures may be delivered as wheel events by Chrome/Safari.
+            canvas.addEventListener('wheel', handleDsTrackpadWheel, { passive: false });
             dsCanvasReady = true;
         }
 
@@ -5262,7 +5293,7 @@
             dsPointers.delete(e.pointerId);
             if (dsPointers.size < 2) {
                 if (dsGesture && dsGesture.maxPointers >= 2) {
-                    // 2本指の水平スワイプはページ送り。ピンチ・パンは描画に変換しない。
+                    // 2本指の水平スライドはページ送り。ピンチ・パンは描画に変換しない。
                     const dx = (dsGesture.lastCenterX || dsGesture.centerX) - dsGesture.centerX;
                     const dy = (dsGesture.lastCenterY || dsGesture.centerY) - dsGesture.centerY;
                     const elapsed = performance.now() - dsGesture.startedAt;
@@ -5325,6 +5356,14 @@
         function changeDsPage(delta) {
             const next = dsCurrentIndex + delta;
             if (next < 0 || next >= pdfCarouselSlides.length) return;
+            const stage = document.getElementById('ds-stage');
+            if (stage) {
+                stage.classList.remove('ds-slide-next', 'ds-slide-prev');
+                // Reflow to restart the transition for every page change.
+                void stage.offsetWidth;
+                stage.classList.add(delta > 0 ? 'ds-slide-next' : 'ds-slide-prev');
+                window.setTimeout(() => stage.classList.remove('ds-slide-next', 'ds-slide-prev'), 260);
+            }
             dsCurrentIndex = next; dsPointers.clear(); dsGesture = null; dsActiveStroke = null;
             saveDsSession();
             dsZoom = 1; dsPanX = 0; dsPanY = 0; applyDsTransform(); renderDsPage();
@@ -5368,9 +5407,7 @@
                 answerCounter.classList.toggle('text-[#0f172a]', !isAnswer);
             }
             if (badge) badge.textContent = slide ? slide.label : 'プリント';
-            const prev = document.getElementById('ds-prev-btn'), next = document.getElementById('ds-next-btn');
-            if (prev) prev.disabled = dsCurrentIndex === 0;
-            if (next) next.disabled = dsCurrentIndex >= pdfCarouselSlides.length - 1;
+
         }
         window.addEventListener('keydown', (e) => {
             const modal = document.getElementById('digital-solve-modal');
