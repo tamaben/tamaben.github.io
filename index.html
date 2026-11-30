@@ -1925,8 +1925,7 @@
 
         <!-- プリント用紙ビューポート（画面いっぱい表示・拡大縮小＆ペン描画エリア） -->
         <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-[#f8fafc]">
-            <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: min(92vw, calc((100vh - 110px) * 0.707)); aspect-ratio: 1 / 1.414;">
-                <i data-lucide="loader-2" id="ds-loader" class="w-8 h-8 animate-spin text-neutral-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"></i>
+            <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: 1px; aspect-ratio: 1 / 1.414;">
                 <canvas id="ds-bg-canvas" class="w-full h-full block pointer-events-none"></canvas>
                 <canvas id="ds-draw-canvas" class="absolute inset-0 w-full h-full z-20 cursor-crosshair" style="touch-action: none;"></canvas>
             </div>
@@ -4945,6 +4944,7 @@
             if (title) title.textContent = slide ? slide.label : 'プリント演習';
             dsCanvasReady = false;
             requestAnimationFrame(() => {
+                fitDsStageToViewport();
                 resizeDsCanvas();
                 renderDsPage();
                 bindDsCanvas();
@@ -4958,6 +4958,19 @@
             if (modal) modal.classList.add('hidden');
             document.body.style.overflow = document.body.dataset.dsPreviousOverflow || '';
             dsPointers.clear(); dsPointer = null; dsGesture = null; dsActiveStroke = null;
+        }
+
+        // 用紙サイズは端末画面ではなく、教材表示タブ（ds-viewport）の実寸から算出する。
+        function fitDsStageToViewport() {
+            const viewport = document.getElementById('ds-viewport');
+            const stage = document.getElementById('ds-stage');
+            if (!viewport || !stage) return;
+            const availableWidth = Math.max(1, viewport.clientWidth - 24);
+            const availableHeight = Math.max(1, viewport.clientHeight - 24);
+            const pageRatio = 210 / 297; // A4縦。教材表示領域内に全体を収める。
+            const width = Math.floor(Math.min(availableWidth, availableHeight * pageRatio));
+            stage.style.width = `${Math.max(1, width)}px`;
+            stage.style.height = `${Math.floor(width / pageRatio)}px`;
         }
 
         function resizeDsCanvas() {
@@ -4978,10 +4991,9 @@
             const slide = pdfCarouselSlides[dsCurrentIndex];
             const bg = document.getElementById('ds-bg-canvas');
             const draw = document.getElementById('ds-draw-canvas');
-            const loader = document.getElementById('ds-loader');
             const stage = document.getElementById('ds-stage');
             if (!slide || !bg || !draw || !stage) return;
-            if (loader) loader.classList.remove('hidden');
+            fitDsStageToViewport();
             resizeDsCanvas();
             const ctx = bg.getContext('2d');
             ctx.clearRect(0, 0, bg.width, bg.height);
@@ -5007,7 +5019,6 @@
                 console.warn('[Tamaben] Digital solve page render failed:', err);
             }
             restoreDsStrokes();
-            if (loader) loader.classList.add('hidden');
             const title = document.getElementById('ds-title');
             if (title) title.textContent = slide.label || 'プリント演習';
             updateDsControls();
@@ -5136,7 +5147,13 @@
             if (a) a.textContent = `${Math.round(dsZoom*100)}%`; if (b) b.textContent = `${Math.round(dsZoom*100)}%`;
         }
         function adjustDsZoom(delta) { dsZoom = Math.max(0.65, Math.min(3, dsZoom + delta)); applyDsTransform(); }
-        function resetDsTransform() { dsZoom = 1; dsPanX = 0; dsPanY = 0; applyDsTransform(); }
+        function resetDsTransform() {
+            dsZoom = 1; dsPanX = 0; dsPanY = 0;
+            fitDsStageToViewport();
+            resizeDsCanvas();
+            applyDsTransform();
+            renderDsPage();
+        }
         function updateDsControls() {
             const slide = pdfCarouselSlides[dsCurrentIndex];
             const counter = document.getElementById('ds-page-counter');
@@ -5149,7 +5166,7 @@
         }
         window.addEventListener('resize', () => {
             const modal = document.getElementById('digital-solve-modal');
-            if (modal && !modal.classList.contains('hidden')) { resizeDsCanvas(); renderDsPage(); }
+            if (modal && !modal.classList.contains('hidden')) { fitDsStageToViewport(); resizeDsCanvas(); renderDsPage(); }
         });
 
         /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
