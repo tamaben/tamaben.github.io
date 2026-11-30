@@ -516,6 +516,21 @@
             display: none !important;
         }
 
+
+        /* デジタル演習画面：タマベンAIが右下から心地よく現れる */
+        @keyframes aiSproutIn {
+            0% { opacity: 0; transform: translate3d(34px, 42px, 0) scale(.72); clip-path: inset(45% 0 0 45% round 999px); }
+            62% { opacity: 1; transform: translate3d(-3px, -3px, 0) scale(1.035); clip-path: inset(0 0 0 0 round 999px); }
+            82% { transform: translate3d(1px, 1px, 0) scale(.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0 round 999px); }
+        }
+        .ai-sprout-button { transform-origin: bottom right; will-change: transform, opacity; }
+        .ai-sprout-button.is-sprouting { animation: aiSproutIn 720ms cubic-bezier(.2,.85,.25,1) both; }
+        .ai-sprout-button:not(.is-sprouting) { transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease, background-color 220ms ease; }
+        .ai-sprout-button:hover { transform: translateY(-2px) scale(1.025); box-shadow: 0 14px 28px rgba(15,23,42,.22); }
+        .ai-sprout-button:active { transform: scale(.96); }
+        @media (prefers-reduced-motion: reduce) { .ai-sprout-button.is-sprouting { animation: none; opacity: 1; transform: none; clip-path: none; } }
+
         /* タマベンAI：教科別専用テキストフォント（PDF形式ではなくチャット内正統テキスト表示） */
         .ai-subject-english {
             font-family: 'Libre Baskerville', 'Times New Roman', 'Noto Sans JP', serif;
@@ -1920,7 +1935,7 @@
     <!-- 全画面「デジタルで解く」モード（Apple Pencil・ピンチ拡大縮小対応） -->
     <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-[#f8fafc] flex flex-col select-none overflow-hidden" style="touch-action: none;">
         <!-- デジタルで解く画面専用：右下のタマベンAIボタン -->
-        <button type="button" onclick="openAiFromDigitalSolve()" aria-label="タマベンAIを開く" class="fixed right-4 bottom-16 sm:right-6 sm:bottom-6 z-[145] flex items-center gap-2 rounded-full bg-[#0f172a] hover:bg-[#334155] text-white px-4 py-3 shadow-xl border border-white/20 transition-all active:scale-95">
+        <button type="button" onclick="openAiFromDigitalSolve()" aria-label="タマベンAIを開く" class="ai-sprout-button fixed right-4 bottom-16 sm:right-6 sm:bottom-6 z-[145] flex items-center gap-2 rounded-full bg-[#0f172a] hover:bg-[#334155] text-white px-4 py-3 shadow-xl border border-white/20">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
             <span class="text-xs font-bold whitespace-nowrap">タマベンAI</span>
         </button>
@@ -5073,6 +5088,12 @@
             if (savedSession) dsCurrentIndex = Math.max(0, Math.min(savedSession.currentIndex || 0, pdfCarouselSlides.length - 1));
             dsZoom = 1; dsPanX = 0; dsPanY = 0;
             modal.classList.remove('hidden');
+            const aiFab = modal.querySelector('.ai-sprout-button');
+            if (aiFab) {
+                aiFab.classList.remove('is-sprouting');
+                void aiFab.offsetWidth;
+                aiFab.classList.add('is-sprouting');
+            }
             document.body.dataset.dsPreviousOverflow = document.body.style.overflow || '';
             document.body.style.overflow = 'hidden';
             const slide = pdfCarouselSlides[dsCurrentIndex];
