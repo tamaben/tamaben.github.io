@@ -4978,6 +4978,7 @@
         let dsPanY = 0;
         let dsPointer = null;
         let dsPointers = new Map();
+        let dsPendingTouchStroke = null;
         let dsGesture = null;
         let dsStrokeHistory = new Map();
         let dsRedoHistory = new Map();
@@ -5180,33 +5181,34 @@
             const modal = document.getElementById('digital-solve-modal');
             if (!modal || modal.classList.contains('hidden')) return;
 
-            // Ctrl/Meta + wheel is normally a trackpad pinch gesture or browser zoom.
+            // Ctrl/Meta + wheel is a trackpad pinch gesture. Never treat it as page navigation.
             if (e.ctrlKey || e.metaKey) {
                 resetDsTrackpadSwipe();
                 return;
             }
 
-            // Normalize wheel deltas across pixel/line/page modes.
-            const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? Math.max(1, document.getElementById('ds-viewport')?.clientWidth || 800) : 1);
+            const viewport = document.getElementById('ds-viewport');
+            const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? Math.max(1, viewport?.clientWidth || 800) : 1);
             const dx = e.deltaX * unit;
             const dy = e.deltaY * unit;
             const ax = Math.abs(dx), ay = Math.abs(dy);
+            const now = performance.now();
 
-            // Reject vertical scrolls and ambiguous diagonal gestures. Do not preventDefault,
-            // so normal document/paper scrolling remains available.
-            if (ax < 2 || ax < ay * 1.45) {
+            // Reject vertical and ambiguous diagonal scrolls. They remain normal scrolls.
+            // Horizontal intent needs a clear axis preference and a minimum movement.
+            const horizontalIntent = ax >= 3 && ax >= ay * 1.18;
+            if (!horizontalIntent) {
                 resetDsTrackpadSwipe();
                 return;
             }
 
-            // This is a clear horizontal gesture. Prevent browser back/forward navigation
-            // and accumulate the gesture until it crosses the navigation threshold.
+            // Capture horizontal trackpad motion so it cannot scroll the surrounding page
+            // or trigger browser back/forward. Only navigate after enough accumulated travel.
             e.preventDefault();
-            const now = performance.now();
             if (now < dsTrackpadSwipeLockUntil) return;
 
             const sign = Math.sign(dx);
-            if (now - dsTrackpadSwipeLastAt > 260 || (dsTrackpadSwipeLastSign && sign !== dsTrackpadSwipeLastSign)) {
+            if (now - dsTrackpadSwipeLastAt > 420 || (dsTrackpadSwipeLastSign && sign !== dsTrackpadSwipeLastSign)) {
                 dsTrackpadSwipeDelta = 0;
             }
             dsTrackpadSwipeLastAt = now;
@@ -5214,13 +5216,13 @@
             dsTrackpadSwipeDelta += dx;
 
             if (dsTrackpadSwipeResetTimer) clearTimeout(dsTrackpadSwipeResetTimer);
-            dsTrackpadSwipeResetTimer = setTimeout(resetDsTrackpadSwipe, 320);
+            dsTrackpadSwipeResetTimer = setTimeout(resetDsTrackpadSwipe, 220);
 
-            // A higher threshold filters small accidental horizontal wheel movements.
-            if (Math.abs(dsTrackpadSwipeDelta) >= 90) {
+            // A single deliberate horizontal gesture advances exactly one page.
+            if (Math.abs(dsTrackpadSwipeDelta) >= 65) {
                 const direction = dsTrackpadSwipeDelta < 0 ? 1 : -1;
                 resetDsTrackpadSwipe();
-                dsTrackpadSwipeLockUntil = now + 520;
+                dsTrackpadSwipeLockUntil = now + 650;
                 changeDsPage(direction);
             }
         }
@@ -5257,7 +5259,8 @@
             try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             if (dsGestureTap) dsGestureTap.maxPointers = Math.max(dsGestureTap.maxPointers, dsPointers.size);
             if (dsPointers.size >= 2) {
-                // マルチタッチ開始時は描画を必ず破棄。ピンチ操作の指跡を残さない。
+                // マルチタッチ開始時は描画・描画待ちを必ず破棄。
+                dsPendingTouchStroke = null;
                 dsActiveStroke = null;
                 restoreDsStrokes();
                 const pts = [...dsPointers.values()];
@@ -5271,8 +5274,15 @@
             dsGestureTap = { startedAt: now, maxPointers: 1, moved: false };
             const pt = dsPoint(e);
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            dsActiveStroke = { points: [pt], style: getDsStrokeStyle(dpr) };
-            // タップだけの点は指を離した時に確定。2本目が触れた場合は点も残さない。
+            // Finger input is held until a short movement confirms single-finger drawing.
+            // This prevents the first finger of a two-finger swipe from leaving ink.
+            if (e.pointerType === 'touch') {
+                dsPendingTouchStroke = { pointerId: e.pointerId, start: pt, last: pt, style: getDsStrokeStyle(dpr), startedAt: now };
+                dsActiveStroke = null;
+            } else {
+                dsActiveStroke = { points: [pt], style: getDsStrokeStyle(dpr) };
+            }
+            // A second touch cancels the pending stroke and becomes a gesture.
         }
 
         function getDsStrokeStyle(dpr) {
@@ -5301,6 +5311,16 @@
                 dsGesture.lastCenterY = cy;
                 applyDsTransform(); return;
             }
+            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
+                if (dsPointers.size > 1) { dsPendingTouchStroke = null; return; }
+                const pendingPoint = dsPoint(e);
+                if (Math.hypot(pendingPoint.x - dsPendingTouchStroke.start.x, pendingPoint.y - dsPendingTouchStroke.start.y) >= 5) {
+                    dsActiveStroke = { points: [dsPendingTouchStroke.start], style: dsPendingTouchStroke.style };
+                    dsPendingTouchStroke = null;
+                } else {
+                    return;
+                }
+            }
             if (!dsActiveStroke) return;
             const canvas = e.currentTarget, ctx = canvas.getContext('2d'), pt = dsPoint(e);
             const prev = dsActiveStroke.points[dsActiveStroke.points.length - 1];
@@ -5314,6 +5334,13 @@
         function dsPointerUp(e) {
             const released = dsPointers.get(e.pointerId);
             const multiGesture = dsPointers.size >= 2 || (dsGesture && dsGesture.maxPointers >= 2);
+            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
+                if (!multiGesture && dsPointers.size === 1) {
+                    const pending = dsPendingTouchStroke;
+                    dsActiveStroke = { points: [pending.start], style: pending.style };
+                }
+                dsPendingTouchStroke = null;
+            }
             if (!multiGesture && dsActiveStroke && dsActiveStroke.points.length) {
                 const list = dsStrokeHistory.get(dsCurrentIndex) || [];
                 const st = dsActiveStroke.style;
