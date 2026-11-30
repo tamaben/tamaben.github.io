@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -1854,91 +1854,81 @@
         </div>
     </div>
 
-    <!-- 全画面「デジタルで解く」モード（Apple Pencil・ピンチ拡大縮小対応） -->
-    <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-neutral-900 flex flex-col select-none overflow-hidden" style="touch-action: none;">
-        <!-- 上部フローティングツールバー -->
-        <div class="bg-neutral-900/95 text-white border-b border-neutral-800 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- 全画面「デジタルで解く」モード（Apple純正PDFマークアップ風・Apple Pencil＆ピンチ拡大縮小対応） -->
+    <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-[#1c1c1e] flex flex-col select-none overflow-hidden" style="touch-action: none;">
+        <!-- 上部ネイティブ風ツールバー（Apple純正PDFマークアップ調） -->
+        <div class="bg-[#2c2c2e]/95 backdrop-blur-md text-white border-b border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
-                <button type="button" onclick="closeDigitalSolveMode()" class="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                    <span>閉じる</span>
+                <button type="button" onclick="closeDigitalSolveMode()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-1 transition-all active:scale-95 shrink-0">
+                    <span>完了</span>
                 </button>
-                <div class="hidden sm:block truncate">
-                    <span id="ds-title" class="text-xs font-bold text-neutral-200 truncate block">プリント演習</span>
-                </div>
+                <span id="ds-title" class="hidden md:block text-xs font-semibold text-neutral-300 truncate max-w-[220px]">プリント演習</span>
             </div>
 
-            <!-- ペンツール群 -->
-            <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                <button type="button" onclick="setDsTool('black')" id="ds-tool-black" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-neutral-900 text-[11px] font-black inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-neutral-900 border border-neutral-400"></span>黒
+            <!-- 中央：Apple純正マークアップ風のペン・マーカー・消しゴム・Undo -->
+            <div class="flex items-center gap-1 sm:gap-1.5 bg-black/35 px-2 py-1 rounded-full border border-white/10 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="setDsTool('black')" id="ds-tool-black" title="ペン（黒）" class="ds-tool-btn px-2.5 py-1 rounded-full bg-white text-neutral-900 text-[11px] font-bold inline-flex items-center gap-1.5 transition-all shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-neutral-900 ring-1 ring-neutral-400"></span>
+                    <span>ペン</span>
                 </button>
-                <button type="button" onclick="setDsTool('red')" id="ds-tool-red" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-red-400 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>赤
+                <button type="button" onclick="setDsTool('red')" id="ds-tool-red" title="赤ペン（丸つけ・訂正）" class="ds-tool-btn px-2.5 py-1 rounded-full text-rose-300 hover:bg-white/10 text-[11px] font-bold inline-flex items-center gap-1.5 transition-all shrink-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span>赤</span>
                 </button>
-                <button type="button" onclick="setDsTool('blue')" id="ds-tool-blue" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-sky-400 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>青
+                <button type="button" onclick="setDsTool('marker')" id="ds-tool-marker" title="蛍光マーカー" class="ds-tool-btn px-2.5 py-1 rounded-full text-amber-300 hover:bg-white/10 text-[11px] font-bold inline-flex items-center gap-1 transition-all shrink-0">
+                    <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">蛍光</span>
                 </button>
-                <button type="button" onclick="setDsTool('marker')" id="ds-tool-marker" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>蛍光
+                <button type="button" onclick="setDsTool('eraser')" id="ds-tool-eraser" title="消しゴム" class="ds-tool-btn px-2.5 py-1 rounded-full text-neutral-200 hover:bg-white/10 text-[11px] font-bold inline-flex items-center gap-1 transition-all shrink-0">
+                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">消しゴム</span>
                 </button>
-                <button type="button" onclick="setDsTool('eraser')" id="ds-tool-eraser" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-neutral-800 text-neutral-300 text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i>消しゴム
+                <div class="w-px h-4 bg-white/15 mx-0.5 shrink-0"></div>
+                <button type="button" onclick="undoDsStroke()" title="元に戻す" class="p-1.5 rounded-full hover:bg-white/10 text-neutral-200 transition-all active:scale-90 shrink-0">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
                 </button>
-                <div class="w-px h-5 bg-neutral-700 mx-0.5 shrink-0"></div>
-                <button type="button" onclick="undoDsStroke()" title="1つ戻す" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 shrink-0">
-                    <i data-lucide="undo-2" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="clearDsCanvas()" title="このページの書き込みを全消去" class="px-2 py-1.5 rounded-lg bg-neutral-800 hover:bg-red-900/60 text-red-300 text-[10.5px] font-bold shrink-0">
-                    全消去
+                <button type="button" onclick="clearDsCanvas()" title="このページを全消去" class="px-2 py-1 rounded-full hover:bg-rose-500/20 text-rose-300 text-[10.5px] font-bold transition-all shrink-0">
+                    消去
                 </button>
             </div>
 
-            <!-- ズーム操作 -->
-            <div class="hidden md:flex items-center gap-1 shrink-0">
-                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white" title="縮小">
-                    <i data-lucide="zoom-out" class="w-4 h-4"></i>
+            <!-- 右側：ズーム表示＆リセット -->
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="adjustDsZoom(-0.25)" title="縮小" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white active:scale-90">
+                    <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
                 </button>
-                <span id="ds-zoom-label" class="text-[11px] font-mono font-bold text-neutral-300 w-11 text-center">100%</span>
-                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white" title="拡大">
-                    <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                <button type="button" onclick="resetDsTransform()" title="倍率を100%に戻す" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-mono font-bold text-neutral-200 min-w-[46px] text-center">
+                    <span id="ds-zoom-label">100%</span>
                 </button>
-                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[10.5px] font-bold text-neutral-300 ml-1">
-                    画面に合わせる
+                <button type="button" onclick="adjustDsZoom(0.25)" title="拡大" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white active:scale-90">
+                    <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
         </div>
 
-        <!-- プリント用紙ビューポート（画面いっぱい表示・拡大縮小＆ペン描画エリア） -->
-        <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-neutral-900">
-            <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: min(92vw, calc((100vh - 110px) * 0.707)); aspect-ratio: 1 / 1.414;">
-<canvas id="ds-bg-canvas" class="w-full h-full block pointer-events-none"></canvas>
+        <!-- プリント用紙ビューポート（画面いっぱい表示・2本指ピンチ拡大縮小＆Apple Pencil手書き） -->
+        <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-[#1c1c1e] p-2 sm:p-3">
+            <div id="ds-stage" class="relative bg-white rounded-[2px] shadow-[0_12px_48px_rgba(0,0,0,0.55)] origin-center transition-transform duration-75 ease-out" style="width: min(96dvw, calc((100dvh - 108px) * 0.70707)); height: min(calc(100dvh - 108px), calc(96dvw * 1.4142)); max-width: 100%; max-height: 100%;">
+                <canvas id="ds-bg-canvas" class="w-full h-full block pointer-events-none"></canvas>
                 <canvas id="ds-draw-canvas" class="absolute inset-0 w-full h-full z-20 cursor-crosshair" style="touch-action: none;"></canvas>
-            </div>
-
-            <!-- スマホ・タブレット用 右下コンパクトズーム操作 -->
-            <div class="md:hidden absolute bottom-14 right-3 z-30 flex items-center gap-1 bg-neutral-900/90 border border-neutral-700 rounded-xl p-1 shadow-lg">
-                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 text-white active:scale-90"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
-                <span id="ds-zoom-label-mobile" class="text-[10.5px] font-mono font-bold text-white px-1">100%</span>
-                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 text-white active:scale-90"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 text-[10px] font-bold text-neutral-300 border-l border-neutral-700">リセット</button>
             </div>
         </div>
 
         <!-- 下部ページ切り替えバー -->
-        <div class="bg-neutral-900/95 text-white border-t border-neutral-800 px-4 py-2 flex items-center justify-between gap-2 z-30 shrink-0 text-xs">
-            <button type="button" id="ds-prev-btn" onclick="changeDsPage(-1)" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-35 font-bold inline-flex items-center gap-1">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i> 前のページ
+        <div class="bg-[#2c2c2e]/95 backdrop-blur-md text-white border-t border-white/10 px-4 py-2 flex items-center justify-between gap-2 z-30 shrink-0 text-xs">
+            <button type="button" id="ds-prev-btn" onclick="changeDsPage(-1)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 font-bold inline-flex items-center gap-1 transition-all">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>前へ</span>
             </button>
 
             <div class="flex items-center gap-2">
-                <span id="ds-page-badge" class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[10.5px] font-bold">基本問題</span>
-                <span id="ds-page-counter" class="font-mono text-xs text-neutral-300">1 / 1</span>
-                <span class="hidden sm:inline text-[10px] text-neutral-400 ml-2">※2本指で拡大縮小・移動／Apple Pencil対応</span>
+                <span id="ds-page-badge" class="px-2.5 py-0.5 rounded-full bg-white text-[#1c1c1e] text-[10.5px] font-black">基本問題</span>
+                <span id="ds-page-counter" class="font-mono text-xs font-bold text-neutral-200">1 / 1</span>
             </div>
 
-            <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 disabled:opacity-35 font-bold inline-flex items-center gap-1">
-                次のページ <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 font-bold inline-flex items-center gap-1 transition-all">
+                <span>次へ</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
         </div>
     </div>
@@ -2456,7 +2446,12 @@
                 renderPopularUnits();
                 handleHashChange(false, false);
                 if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
-                    setTimeout(() => TamabenAI.startBackgroundPrintScan(false), 300);
+                    const scheduleBgScan = () => TamabenAI.startBackgroundPrintScan(false);
+                    if (typeof window.requestIdleCallback === 'function') {
+                        window.requestIdleCallback(scheduleBgScan, { timeout: 2500 });
+                    } else {
+                        setTimeout(scheduleBgScan, 1200);
+                    }
                 }
             } else if (dataChanged) {
                 syncAiCatalogFromMaterials();
@@ -2464,7 +2459,12 @@
                 syncSearchUnits();
                 renderPopularUnits();
                 if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
-                    setTimeout(() => TamabenAI.startBackgroundPrintScan(false), 300);
+                    const scheduleBgScan = () => TamabenAI.startBackgroundPrintScan(false);
+                    if (typeof window.requestIdleCallback === 'function') {
+                        window.requestIdleCallback(scheduleBgScan, { timeout: 2500 });
+                    } else {
+                        setTimeout(scheduleBgScan, 1200);
+                    }
                 }
                 const hash = window.location.hash || '#home';
                 if (hash === '#home' || hash === '') {
@@ -3637,10 +3637,7 @@
                         <!-- タブレット直接書き込みモード＆用紙カラー切替バー -->
                         <div class="w-full max-w-sm mb-2.5 bg-white border border-neutral-200 rounded-xl p-2 shadow-2xs space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <button type="button" id="btn-toggle-pen-mode" onclick="toggleTabletPenMode()" class="px-3 py-1.5 rounded-lg border border-neutral-300 bg-canvas hover:border-ink text-ink text-[11px] font-bold inline-flex items-center gap-1.5 transition-all active:scale-95">
-                                    <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span id="pen-mode-btn-label">タブレット手書きモード OFF</span>
-                                </button>
+
                                 <div class="flex items-center gap-1 text-[10px]">
                                     <button type="button" onclick="setDetailPaperTint('white')" title="標準ホワイト" class="px-2 py-1 rounded border border-neutral-300 bg-white font-bold text-ink">白紙</button>
                                     <button type="button" onclick="setDetailPaperTint('warm')" title="目に優しいウォーム紙" class="px-2 py-1 rounded border border-amber-200 bg-[#fdfaf3] font-bold text-amber-900">目に優しい</button>
@@ -6446,6 +6443,12 @@
         window.addEventListener('hashchange', () => handleHashChange(true, true));
         window.addEventListener('popstate', () => handleHashChange(true, true));
 
+        window.addEventListener('resize', () => {
+            if (typeof dsState !== 'undefined' && dsState.isOpen && dsState.scale === 1) {
+                resetDsTransform();
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 sessionStorage.removeItem('tamaben_route_pathname');
@@ -6471,7 +6474,7 @@
             ]);
             refreshInitialAiGreetingIfUntouched();
             refreshDynamicAiExamples();
-            renderVisibleAdSlots();
+            setTimeout(() => renderVisibleAdSlots(), 600);
         });
 
         /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -6514,6 +6517,7 @@
             resetDsTransform();
             bindDsGestures();
             renderDsCurrentSlide();
+            requestAnimationFrame(() => applyDsTransform());
             lucide.createIcons();
         }
 
@@ -6601,9 +6605,7 @@
             stage.style.transform = `translate(${dsState.translateX}px, ${dsState.translateY}px) scale(${dsState.scale})`;
             const pct = `${Math.round(dsState.scale * 100)}%`;
             const lbl1 = document.getElementById('ds-zoom-label');
-            const lbl2 = document.getElementById('ds-zoom-label-mobile');
             if (lbl1) lbl1.textContent = pct;
-            if (lbl2) lbl2.textContent = pct;
         }
 
         function adjustDsZoom(delta) {
@@ -6624,14 +6626,18 @@
 
         function setDsTool(tool) {
             dsState.tool = tool;
+            const styleMap = {
+                black: ['bg-white', 'text-neutral-900', 'font-black'],
+                red: ['bg-rose-500', 'text-white', 'font-black'],
+                marker: ['bg-amber-300', 'text-neutral-900', 'font-black'],
+                eraser: ['bg-white', 'text-neutral-900', 'font-black']
+            };
             document.querySelectorAll('.ds-tool-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-neutral-900', 'font-black');
-                btn.classList.add('bg-neutral-800');
+                btn.classList.remove('bg-white', 'bg-rose-500', 'bg-amber-300', 'text-neutral-900', 'text-white', 'font-black');
             });
             const active = document.getElementById(`ds-tool-${tool}`);
-            if (active) {
-                active.classList.remove('bg-neutral-800');
-                active.classList.add('bg-white', 'text-neutral-900', 'font-black');
+            if (active && styleMap[tool]) {
+                active.classList.add(...styleMap[tool]);
             }
         }
 
@@ -6689,7 +6695,9 @@
                 e.preventDefault();
                 dsState.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
 
-                if (dsState.activePointers.size === 2) {
+                const hasPenActive = Array.from(dsState.activePointers.values()).some(p => p.type === 'pen');
+
+                if (dsState.activePointers.size >= 2 && !hasPenActive) {
                     dsState.isDrawing = false;
                     const pts = Array.from(dsState.activePointers.values());
                     dsState.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -6699,7 +6707,12 @@
                     return;
                 }
 
-                if (dsState.activePointers.size === 1) {
+                // Apple Pencil（pen）またはマウス・単一タッチで描画
+                if (e.pointerType === 'pen' || dsState.activePointers.size === 1) {
+                    if (e.pointerType === 'pen') {
+                        // 他の指（手のひら）による誤描画をキャンセル
+                        dsState.isDrawing = false;
+                    }
                     pushDsUndoSnapshot();
                     dsState.isDrawing = true;
                     dsState.lastPt = getCanvasPt(e);
