@@ -673,7 +673,7 @@
                                         <span class="text-xs sm:text-sm font-bold text-ink group-hover:text-neutral-700 transition-colors">高校入試対策 特設ページ</span>
                                         <span class="text-[9px] bg-neutral-100 text-ink-light font-bold px-1.5 py-0.5 rounded border border-[#e2e8f0]">特設</span>
                                     </div>
-                                    <p class="text-[11px] text-ink-muted font-medium">英語長文読解など入試頻出プリント＆タマベンAI特訓</p>
+                                    <p class="text-[11px] text-ink-muted font-medium">英語長文読解など入試頻出プリント＆解答・解説付き</p>
                                 </div>
                             </div>
                             <span class="px-2.5 py-1 text-xs font-bold text-ink-light group-hover:text-ink group-hover:translate-x-0.5 transition-all flex items-center gap-0.5">&rarr;</span>
@@ -2364,7 +2364,10 @@
 
                 for (const url of candidateUrls) {
                     try {
-                        const response = await fetch(url, { cache: 'no-cache' });
+                        const ctrl = new AbortController();
+                        const tm = setTimeout(() => ctrl.abort(), 3000);
+                        const response = await fetch(url, { cache: 'no-cache', signal: ctrl.signal });
+                        clearTimeout(tm);
                         if (response.ok) {
                             let text = await response.text();
                             if (!text || text.trim() === '') continue;
@@ -3959,7 +3962,9 @@
         }
 
         async function executeSearch() {
-            await loadMaterials(true);
+            if (!Array.isArray(MATERIAL_DATA) || MATERIAL_DATA.length === 0) {
+                await loadMaterials(true);
+            }
 
             const grade = document.getElementById('search-grade').value;
             const subject = document.getElementById('search-subject').value;
@@ -4335,7 +4340,7 @@
             const pathname = window.location.pathname || '/';
             const hash = window.location.hash || '';
             const routeKey = hash || '#home';
-            const isRouteChanged = currentActiveHash !== routeKey;
+            const isRouteChanged = (currentActiveHash !== routeKey) || routeKey === '#results';
             currentActiveHash = routeKey;
 
             const views = ['view-home', 'view-search', 'view-search-results', 'view-detail', 'view-nyushi', 'view-register', 'view-mypage', 'view-subjects', 'view-ai', 'view-users-info', 'view-parents-report'];
@@ -6374,10 +6379,9 @@ let isTamabenVoiceGuideEnabled = true;
 
             async request(messages, { allowLocalFallback = true, rawUserQuery = '' } = {}) {
                 const providers = [
-                    { label: 'メインAI', run: () => this.callOpenAiCompatible('pollinations', 'https://text.pollinations.ai/openai', 'openai', messages, 45000, 10000) },
-                    { label: '代理AI①', run: () => this.callOpenAiCompatible('ovh_qwen38', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.8-27B', messages, 60000, 9000) },
-                    { label: '代理AI①', run: () => this.callOpenAiCompatible('ovh_qwen35', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.5-9B', messages, 60000, 8000) },
-                    { label: '代理AI②', run: () => this.callOpenAiCompatible('llm7_oss', 'https://api.llm7.io/v1/chat/completions', 'gpt-oss:20b', messages, 60000, 8000) },
+                    { label: 'メインAI', run: () => this.callOpenAiCompatible('pollinations', 'https://text.pollinations.ai/openai', 'openai', messages, 60000, 3500) },
+                    { label: '代理AI①', run: () => this.callOpenAiCompatible('ovh_qwen38', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.8-27B', messages, 90000, 3000) },
+                    { label: '代理AI②', run: () => this.callOpenAiCompatible('llm7_oss', 'https://api.llm7.io/v1/chat/completions', 'gpt-oss:20b', messages, 90000, 3000) },
                     { label: '代理AI③', run: () => this.callGradioGemma(messages) }
                 ];
 
@@ -7081,12 +7085,14 @@ let isTamabenVoiceGuideEnabled = true;
                 let replyText = '';
                 let speechText = '';
                 let related = curCtx.material || null;
+                let providerLabel = '';
 
                 if (isAskingCurrentPage) {
                     const pageInfo = await buildCurrentPageProblemExplanation(question);
                     setAiLoadingState(false);
                     replyText = pageInfo.text;
                     speechText = pageInfo.speech;
+                    providerLabel = 'ページ認識AI';
                 } else {
                     const result = await TamabenAI.ask(augmentedQuestion, aiChatHistory);
                     setAiLoadingState(false);
@@ -7103,7 +7109,7 @@ let isTamabenVoiceGuideEnabled = true;
                     if (guidedOps.length === 0) {
                         speechText = replyText;
                     }
-                    if (result && result.provider) updateAiProviderBadge(result.provider);
+                    if (result && result.provider) providerLabel = result.provider;
                 }
 
                 if (speechText) {
@@ -7112,7 +7118,7 @@ let isTamabenVoiceGuideEnabled = true;
                 appendAiMessageBubble('assistant', replyText, question, related);
                 aiChatHistory.push({ role: 'assistant', content: replyText });
                 if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
-                if (result && result.provider) updateAiProviderBadge(result.provider);
+                if (providerLabel) updateAiProviderBadge(providerLabel);
             } catch (err) {
                 setAiLoadingState(false);
                 const autoOps = executeTamabenAutoOperation(question);
