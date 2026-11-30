@@ -2456,11 +2456,17 @@
                 syncSearchUnits();
                 renderPopularUnits();
                 handleHashChange(false, false);
+                if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
+                    setTimeout(() => TamabenAI.startBackgroundPrintScan(false), 300);
+                }
             } else if (dataChanged) {
                 syncAiCatalogFromMaterials();
                 buildSubjectChips();
                 syncSearchUnits();
                 renderPopularUnits();
+                if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
+                    setTimeout(() => TamabenAI.startBackgroundPrintScan(false), 300);
+                }
                 const hash = window.location.hash || '#home';
                 if (hash === '#home' || hash === '') {
                     renderMaterials();
@@ -5227,8 +5233,11 @@
                 const publishedList = this.getPublishedMaterials()
                     .map(m => {
                         const info = this.getMaterialInfoSummary(m);
-                        const pdfSnippet = this.pdfDigestCache[m.id] ? ` / 紙面抜粋: ${this.pdfDigestCache[m.id]}` : '';
-                        return `・${m.grade} ${m.subject}「${m.title}」(ID:${m.id}) [レベル:${info.level} / 内容:${info.summary}${pdfSnippet}]`;
+                        const scanned = (this.scannedPrintsStore && this.scannedPrintsStore[String(m.id)]) || null;
+                        const contentPart = (scanned && scanned.contentSummary) ? scanned.contentSummary : info.summary;
+                        const probPart = (scanned && scanned.problemsText) ? ` / 問題: ${scanned.problemsText.slice(0, 180)}` : '';
+                        const ansPart = (scanned && scanned.answersText) ? ` / 答え: ${scanned.answersText.slice(0, 180)}` : '';
+                        return `・${m.grade} ${m.subject}「${m.title}」(ID:${m.id}) [レベル:${info.level} / 内容:${contentPart}${probPart}${ansPart}]`;
                     })
                     .join('\n');
                 const activeItem = this.getActiveDetailItem();
@@ -5728,7 +5737,212 @@
                 return await this.request(messages, { allowLocalFallback: true, rawUserQuery: question });
             },
 
-            /* 今後の問題作成機能から直接呼び出せる共通API */
+            /* 全プリントの中身・問題・答えをバックグラウンドで確認し、Cookieに保存 */
+            scannedPrintsStore: {},
+            _isScanningAllPrints: false,
+            _cookieChunkSize: 2800,
+            _cookieMaxChunks: 18,
+
+            getCookieScannedPrints() {
+                return this.scannedPrintsStore || {};
+            },
+
+            saveScannedPrintsToCookies() {
+                try {
+                    const metaRaw = getCookie('tamaben_ai_prints_meta');
+                    let prevChunks = 0;
+                    if (metaRaw) {
+                        try {
+                            const prevMeta = JSON.parse(metaRaw);
+                            prevChunks = Number(prevMeta.chunks || 0);
+                        } catch (_) {}
+                    }
+
+                    const compactMap = {};
+                    Object.keys(this.scannedPrintsStore || {}).forEach((id) => {
+                        const entry = this.scannedPrintsStore[id];
+                        if (!entry) return;
+                        compactMap[id] = {
+                            t: entry.title || '',
+                            g: entry.grade || '',
+                            s: entry.subject || '',
+                            u: entry.unit || '',
+                            c: (entry.contentSummary || '').slice(0, 420),
+                            p: (entry.problemsText || '').slice(0, 520),
+                            a: (entry.answersText || '').slice(0, 520),
+                            ts: entry.scannedAt || ''
+                        };
+                    });
+
+                    const serialized = JSON.stringify(compactMap);
+                    const totalChunks = Math.ceil(serialized.length / this._cookieChunkSize);
+                    const usableChunks = Math.min(totalChunks, this._cookieMaxChunks);
+
+                    for (let i = 0; i < usableChunks; i++) {
+                        const part = serialized.slice(i * this._cookieChunkSize, (i + 1) * this._cookieChunkSize);
+                        setCookie(`tamaben_ai_prints_c${i}`, part, 30);
+                    }
+
+                    const cleanupLimit = Math.max(prevChunks, this._cookieMaxChunks);
+                    for (let j = usableChunks; j < cleanupLimit; j++) {
+                        setCookie(`tamaben_ai_prints_c${j}`, '', -1);
+                    }
+
+                    setCookie('tamaben_ai_prints_meta', JSON.stringify({
+                        count: Object.keys(compactMap).length,
+                        chunks: usableChunks,
+                        truncated: totalChunks > this._cookieMaxChunks,
+                        updatedAt: new Date().toISOString()
+                    }), 30);
+                } catch (e) {
+                    console.warn('[TamabenAI] Cookie save warning:', e);
+                }
+            },
+
+            loadScannedPrintsFromCookies() {
+                try {
+                    const metaRaw = getCookie('tamaben_ai_prints_meta');
+                    if (!metaRaw) return false;
+                    const meta = JSON.parse(metaRaw);
+                    const chunks = Number(meta.chunks || 0);
+                    if (!chunks || chunks <= 0) return false;
+
+                    let combined = '';
+                    for (let i = 0; i < chunks; i++) {
+                        const part = getCookie(`tamaben_ai_prints_c${i}`);
+                        if (typeof part === 'string') combined += part;
+                    }
+                    if (!combined) return false;
+
+                    const parsed = JSON.parse(combined);
+                    if (!parsed || typeof parsed !== 'object') return false;
+
+                    const restored = {};
+                    Object.keys(parsed).forEach((id) => {
+                        const row = parsed[id];
+                        if (!row) return;
+                        restored[id] = {
+                            id,
+                            title: row.t || '',
+                            grade: row.g || '',
+                            subject: row.s || '',
+                            unit: row.u || '',
+                            contentSummary: row.c || '',
+                            problemsText: row.p || '',
+                            answersText: row.a || '',
+                            scannedAt: row.ts || ''
+                        };
+                        if (row.c) {
+                            this.pdfDigestCache[id] = row.c.slice(0, 220);
+                        }
+                    });
+
+                    this.scannedPrintsStore = restored;
+                    return Object.keys(restored).length > 0;
+                } catch (e) {
+                    console.warn('[TamabenAI] Cookie load warning:', e);
+                    return false;
+                }
+            },
+
+            async extractTextFromPdfUrl(url, maxPages = 3) {
+                if (!url || url === '#' || url.trim() === '' || !window.pdfjsLib) return '';
+                try {
+                    if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    }
+                    const loadingTask = pdfjsLib.getDocument(url);
+                    const pdf = await loadingTask.promise;
+                    const pageCount = Math.min(pdf.numPages || 1, maxPages);
+                    const parts = [];
+                    for (let p = 1; p <= pageCount; p++) {
+                        const page = await pdf.getPage(p);
+                        const tc = await page.getTextContent();
+                        const pageText = tc.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim();
+                        if (pageText) parts.push(pageText);
+                    }
+                    return parts.join(' / ').replace(/\s+/g, ' ').trim();
+                } catch (_) {
+                    return '';
+                }
+            },
+
+            async scanSinglePrintItem(item) {
+                if (!item || !item.id) return null;
+                const basicProblemUrl = item.pdfBasic && item.pdfBasic !== '#' ? item.pdfBasic : '';
+                const basicAnswerUrl = (item.pdfBasicAns && item.pdfBasicAns !== '#') ? item.pdfBasicAns : ((item.pdfAns && item.pdfAns !== '#') ? item.pdfAns : '');
+                const advProblemUrl = item.pdfAdv && item.pdfAdv !== '#' ? item.pdfAdv : '';
+                const advAnswerUrl = item.pdfAdvAns && item.pdfAdvAns !== '#' ? item.pdfAdvAns : '';
+
+                const [basicProbText, basicAnsText, advProbText, advAnsText] = await Promise.all([
+                    this.extractTextFromPdfUrl(basicProblemUrl, 3),
+                    this.extractTextFromPdfUrl(basicAnswerUrl, 3),
+                    this.extractTextFromPdfUrl(advProblemUrl, 2),
+                    this.extractTextFromPdfUrl(advAnswerUrl, 2)
+                ]);
+
+                const combinedProblems = [basicProbText, advProbText ? `[練習問題] ${advProbText}` : ''].filter(Boolean).join(' ').trim();
+                const combinedAnswers = [basicAnsText, advAnsText ? `[練習解答] ${advAnsText}` : ''].filter(Boolean).join(' ').trim();
+                const baseInfo = this.getMaterialInfoSummary(item);
+
+                const extractedContent = [
+                    baseInfo.summary,
+                    basicProbText ? `問題内容: ${basicProbText.slice(0, 240)}` : '',
+                    basicAnsText ? `解答内容: ${basicAnsText.slice(0, 180)}` : ''
+                ].filter(Boolean).join(' ').trim();
+
+                const record = {
+                    id: String(item.id),
+                    title: item.title || '',
+                    grade: item.grade || '',
+                    subject: item.subject || '',
+                    unit: item.unit || item.title || '',
+                    contentSummary: extractedContent.slice(0, 420),
+                    problemsText: combinedProblems.slice(0, 520),
+                    answersText: combinedAnswers.slice(0, 520),
+                    scannedAt: new Date().toISOString()
+                };
+
+                this.scannedPrintsStore[record.id] = record;
+                if (record.contentSummary) {
+                    this.pdfDigestCache[record.id] = record.contentSummary.slice(0, 220);
+                }
+                return record;
+            },
+
+            async startBackgroundPrintScan(forceRescan = false) {
+                if (this._isScanningAllPrints) return;
+                const allMaterials = Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : [];
+                if (allMaterials.length === 0) return;
+
+                this._isScanningAllPrints = true;
+                try {
+                    if (!forceRescan) {
+                        this.loadScannedPrintsFromCookies();
+                    }
+
+                    let updatedAny = false;
+                    for (const item of allMaterials) {
+                        if (!item || !item.id) continue;
+                        const idKey = String(item.id);
+                        if (!forceRescan && this.scannedPrintsStore[idKey] && this.scannedPrintsStore[idKey].scannedAt) {
+                            continue;
+                        }
+                        await this.scanSinglePrintItem(item);
+                        updatedAny = true;
+                    }
+
+                    if (updatedAny || forceRescan) {
+                        this.saveScannedPrintsToCookies();
+                    }
+                } catch (e) {
+                    console.warn('[TamabenAI] Background print scan warning:', e);
+                } finally {
+                    this._isScanningAllPrints = false;
+                }
+            },
+
+                        /* 今後の問題作成機能から直接呼び出せる共通API */
             async generateProblems({ grade = '中学生', subject = '数学', unit = '正の数・負の数', count = 5, level = '標準' } = {}) {
                 const safeCount = Math.max(1, Math.min(Number(count) || 5, 10));
                 const prompt = [
@@ -6250,6 +6464,9 @@
             initCookieConsent();
             loadStatsFromStorage();
             loadSettingsFromStorage();
+            if (window.TamabenAI && typeof TamabenAI.loadScannedPrintsFromCookies === 'function') {
+                TamabenAI.loadScannedPrintsFromCookies();
+            }
             await Promise.all([
                 loadAiCatalog(),
                 loadMaterials(),
