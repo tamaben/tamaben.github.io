@@ -57,15 +57,22 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* リアル・タマベンプリント用紙デザイン（A4モチーフ） */
-        .worksheet-paper {
+        /* 方眼背景パターン（サイト共通トーン） */
+        .paper-grid-pattern {
+            background-size: 24px 24px;
+            background-image: 
+                linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+        }
+
+        /* モダンなUIカード */
+        .modern-card {
             background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.5rem;
             box-shadow: 
-                0 1px 3px rgba(15, 23, 42, 0.05),
-                0 18px 40px -8px rgba(15, 23, 42, 0.11);
-            position: relative;
+                0 4px 20px -4px rgba(15, 23, 42, 0.06),
+                0 12px 32px -8px rgba(15, 23, 42, 0.08);
             animation: cardSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
@@ -80,76 +87,7 @@
             }
         }
 
-        /* 方眼背景パターン */
-        .paper-grid-pattern {
-            background-size: 24px 24px;
-            background-image: 
-                linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
-        }
-
-        /* タマベンプリント本物準拠の黒枠線スタイル */
-        .print-title-box {
-            border: 1.75px solid #0f172a;
-            border-radius: 7px;
-            overflow: hidden;
-            background: #ffffff;
-        }
-
-        .print-title-top {
-            border-bottom: 1.5px solid #0f172a;
-            display: flex;
-            align-items: stretch;
-        }
-
-        .print-subject-cell {
-            border-right: 1.5px solid #0f172a;
-            padding: 4px 10px;
-            font-weight: 700;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-        }
-
-        .print-unit-cell {
-            padding: 4px 10px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-        }
-
-        .print-score-box {
-            border: 1.75px solid #0f172a;
-            width: 58px;
-            height: 58px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #ffffff;
-        }
-
-        .print-guide-box {
-            border: 1.75px solid #0f172a;
-            border-radius: 10px;
-            background: #ffffff;
-        }
-
-        .answer-blank-line {
-            display: block;
-            width: 100%;
-            border-bottom: 1.5px solid #0f172a;
-            padding-bottom: 4px;
-            transition: all 0.2s ease;
-        }
-
-        a:hover .answer-blank-line,
-        .answer-item:hover .answer-blank-line {
-            border-bottom-width: 2px;
-            transform: translateY(-1px);
-        }
-
-        /* インクマーカー演出 */
+        /* インクマーカー演出（タマベン共通アクセント） */
         .ink-marker {
             display: inline-block;
             position: relative;
@@ -157,7 +95,7 @@
             color: #ffffff;
             padding: 0.04em 0.35em;
             margin: 0 0.08em;
-            border-radius: 3px;
+            border-radius: 4px;
             white-space: nowrap;
             clip-path: inset(0 100% 0 0);
             animation: drawMarker 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -170,9 +108,49 @@
             }
         }
 
+        /* 遊び心：ふわふわ浮遊する「0」とクリック弾み */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-7px) rotate(4deg); }
+        }
+
+        .zero-float {
+            display: inline-flex;
+            animation: gentleFloat 3.4s ease-in-out infinite;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .zero-float:hover {
+            animation-play-state: paused;
+            transform: scale(1.1) rotate(8deg);
+        }
+
+        .zero-pop {
+            animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(1) rotate(0deg); }
+            35% { transform: scale(1.25) rotate(-12deg); }
+            70% { transform: scale(0.92) rotate(6deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* 豆知識スライドイン */
+        @keyframes fadeUpMicro {
+            0% { opacity: 0; transform: translateY(4px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .trivia-fade {
+            animation: fadeUpMicro 0.28s ease-out both;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            .worksheet-paper,
-            .ink-marker {
+            .modern-card,
+            .ink-marker,
+            .zero-float {
                 animation: none !important;
                 transition: none !important;
             }
@@ -181,7 +159,7 @@
 </head>
 <body class="font-sans antialiased text-ink min-h-screen flex flex-col justify-between paper-grid-pattern">
 
-    <!-- ヘッダー（logo.svg 対応 & ナビゲーション統一） -->
+    <!-- ヘッダー（index.htmlと統一） -->
     <header class="bg-white/95 backdrop-blur-md border-b border-ink-border sticky top-0 z-50 transition-all">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <a href="/" class="active:scale-95 transition-all outline-none flex items-center">
@@ -195,179 +173,190 @@
                 <a href="/#search" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all flex items-center gap-1.5 active:scale-95">
                     <i data-lucide="search" class="w-3.5 h-3.5"></i> 教材を検索
                 </a>
-                <a href="/#users" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all active:scale-95">
-                    利用者の方へ
+                <a href="/#ai" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink-muted hover:text-ink hover:bg-neutral-100 transition-all items-center gap-1.5 active:scale-95">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> タマベンAI
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- メインコンテンツ: タマベン実物プリント（chu1-su1.pdf）準拠の404問題用紙 -->
-    <main class="flex-grow flex items-center justify-center px-3 sm:px-4 py-8 sm:py-12">
+    <!-- メインコンテンツ：タマベンのトーン＆マナーを保った遊び心のある404カード -->
+    <main class="flex-grow flex items-center justify-center px-4 py-10 sm:py-16">
         <div class="w-full max-w-2xl">
-            
-            <!-- A4タマベンプリント本体 -->
-            <article class="worksheet-paper px-5 py-6 sm:px-9 sm:py-9 text-left">
-
-                <!-- 1. プリント上部ヘッダー（左：単元枠 ／ 中央：名前欄 ／ 右：得点正方形枠） -->
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-                    <!-- 左：教科・単元・タイトル枠 -->
-                    <div class="print-title-box flex-grow max-w-sm">
-                        <div class="print-title-top text-[11px] sm:text-xs text-ink">
-                            <div class="print-subject-cell">案内 404</div>
-                            <div class="print-unit-cell">ページ・プリントの確認</div>
-                        </div>
-                        <div class="px-3 py-2 text-sm sm:text-base font-bold text-ink tracking-tight">
-                            お探しのプリント（404）
-                        </div>
-                    </div>
-
-                    <!-- 右：名前欄 ＆ 採点正方形ボックス -->
-                    <div class="flex items-end justify-between sm:justify-end gap-4">
-                        <div class="border-b-[1.5px] border-ink pb-0.5 min-w-[140px] sm:min-w-[165px] text-xs sm:text-sm font-medium text-ink flex items-baseline justify-between">
-                            <span>名前</span>
-                            <span class="text-[11px] text-ink-subtle font-normal pr-1">ゲスト さん</span>
-                        </div>
-                        <div class="print-score-box" aria-label="404ステータス枠">
-                            <span class="text-sm font-black text-red-600/85 -rotate-6 select-none font-mono">404</span>
-                        </div>
-                    </div>
+            <div class="modern-card p-6 sm:p-10 text-center relative overflow-hidden">
+                
+                <!-- 上部ステータスバッジ -->
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-[11px] font-bold text-ink-muted mb-6">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>HTTP 404 • PAGE NOT FOUND</span>
                 </div>
 
-                <!-- 2. プリント解説・例題ボックス（角丸黒実線枠） -->
-                <div class="print-guide-box p-4 sm:p-6 mb-7">
-                    <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <h1 class="text-sm sm:text-base font-bold text-ink">
-                            お探しの<span class="ink-marker">プリント</span>が見つかりませんでした
-                        </h1>
-                        <span class="text-xs font-mono font-bold text-ink-muted hidden sm:inline">Error: 404</span>
-                    </div>
+                <!-- 遊び心のある「404」ビジュアル（真ん中の0をクリックすると弾んでメッセージ変化） -->
+                <div class="flex items-center justify-center gap-2 sm:gap-3 mb-5 select-none">
+                    <span class="text-6xl sm:text-8xl font-black tracking-tighter text-ink">4</span>
+                    <button type="button" id="zero-easter-egg" onclick="triggerZeroEasterEgg()" title="クリックしてみてね！" aria-label="404の0をクリック" class="zero-float w-16 h-16 sm:w-22 sm:h-22 rounded-3xl bg-ink text-white flex flex-col items-center justify-center shadow-lg border-2 border-neutral-800 relative group focus:outline-none">
+                        <span id="zero-face" class="text-2xl sm:text-3xl font-black tracking-tight leading-none">0</span>
+                        <span id="zero-sub" class="text-[9px] font-bold text-emerald-400 mt-1 tracking-wider">TAP!</span>
+                    </button>
+                    <span class="text-6xl sm:text-8xl font-black tracking-tighter text-ink">4</span>
+                </div>
 
-                    <div class="pl-1 sm:pl-3 space-y-2 text-xs sm:text-[13px] leading-relaxed text-ink">
-                        <p>指定されたページや教材プリントは、移動または削除されたか、URLが正しくない可能性があります。</p>
-                        <p class="text-ink-light">タマベンチームの教材は、楽しく学んでほしいという願いを込めて作成しています。個人で作成しているため、教材数は少ないですがご了承ください。</p>
+                <!-- タイトル＆説明 -->
+                <h1 class="text-xl sm:text-3xl font-black text-ink tracking-tight leading-snug mb-3">
+                    お探しの<span class="ink-marker">ページ</span>が迷子になったようです
+                </h1>
+                <p class="text-xs sm:text-sm text-ink-muted max-w-md mx-auto leading-relaxed mb-7 font-medium" style="text-wrap: pretty;">
+                    URLが変更されたか、すでに移動・削除された可能性があります。<br class="hidden sm:inline"/>
+                    下のボタンから学びたい単元やプリントを探してみてください。
+                </p>
 
-                        <div class="pt-2">
-                            <p class="font-bold text-ink mb-1">【例題】お探しのプリントが見つからないときは、どうすればよいか確認しよう。</p>
-                            <div class="pl-2 space-y-0.5 text-ink">
-                                <p>(1) トップページに戻って学年・教科からプリントを探す</p>
-                                <p>(2) 検索ページで単元名やキーワードを入力して探す</p>
+                <!-- メイン導線ボタン（サイト共通デザイン） -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mb-8 text-left">
+                    <a href="/" class="p-3.5 rounded-2xl bg-ink hover:bg-neutral-800 text-white transition-all shadow-sm flex items-center justify-between group active:scale-[0.98]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="home" class="w-4 h-4 text-emerald-400"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black block">教材トップへ</span>
+                                <span class="text-[10px] text-neutral-300">一覧から探す</span>
                             </div>
                         </div>
+                        <span class="text-xs font-bold group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                    </a>
 
-                        <div class="pt-2.5 text-ink">
-                            <p class="font-bold">答え</p>
-                            <p class="pl-2 font-medium">(1) トップページ（ <a href="/" class="underline hover:text-ink-muted font-bold">/</a> ）へ進む　(2) 教材検索（ <a href="/#search" class="underline hover:text-ink-muted font-bold">/#search</a> ）を使う</p>
+                    <a href="/#search" class="p-3.5 rounded-2xl bg-canvas hover:bg-neutral-100 border border-neutral-200 hover:border-ink text-ink transition-all flex items-center justify-between group active:scale-[0.98]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-white border border-neutral-200 flex items-center justify-center shrink-0">
+                                <i data-lucide="search" class="w-4 h-4 text-ink"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black block">教材を検索</span>
+                                <span class="text-[10px] text-ink-muted">学年・単元で検索</span>
+                            </div>
                         </div>
-                    </div>
+                        <span class="text-xs font-bold text-ink-muted group-hover:text-ink group-hover:translate-x-0.5 transition-all">&rarr;</span>
+                    </a>
+
+                    <a href="/#nyushi" class="p-3.5 rounded-2xl bg-canvas hover:bg-neutral-100 border border-neutral-200 hover:border-ink text-ink transition-all flex items-center justify-between group active:scale-[0.98]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-white border border-neutral-200 flex items-center justify-center shrink-0">
+                                <i data-lucide="graduation-cap" class="w-4 h-4 text-ink"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-black block">高校入試対策</span>
+                                <span class="text-[10px] text-ink-muted">特設ページへ</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-ink-muted group-hover:text-ink group-hover:translate-x-0.5 transition-all">&rarr;</span>
+                    </a>
                 </div>
 
-                <!-- 3. 大問【1】：アクション選択（解答欄アンダーライン付きボタン） -->
-                <div class="mb-7">
-                    <h2 class="text-xs sm:text-sm font-bold text-ink mb-4">
-                        【1】次のうち、今から進むページを 1 つ選んでクリックしなさい。
-                    </h2>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 px-1 sm:px-2">
-                        <a href="/" class="answer-item group block focus:outline-none">
-                            <div class="text-xs sm:text-[13px] font-medium text-ink mb-3">
-                                (1) トップページに戻る
-                            </div>
-                            <div class="answer-blank-line flex items-center justify-between px-2 text-xs font-bold text-ink group-hover:text-emerald-700">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <i data-lucide="home" class="w-3.5 h-3.5"></i> 教材トップを開く
-                                </span>
-                                <span>&rarr;</span>
-                            </div>
-                        </a>
-
-                        <a href="/#search" class="answer-item group block focus:outline-none">
-                            <div class="text-xs sm:text-[13px] font-medium text-ink mb-3">
-                                (2) 教材を検索する
-                            </div>
-                            <div class="answer-blank-line flex items-center justify-between px-2 text-xs font-bold text-ink group-hover:text-emerald-700">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <i data-lucide="search" class="w-3.5 h-3.5"></i> 単元・キーワード検索
-                                </span>
-                                <span>&rarr;</span>
-                            </div>
-                        </a>
-
-                        <a href="/#nyushi" class="answer-item group block focus:outline-none">
-                            <div class="text-xs sm:text-[13px] font-medium text-ink mb-3">
-                                (3) 高校入試対策を見る
-                            </div>
-                            <div class="answer-blank-line flex items-center justify-between px-2 text-xs font-bold text-ink group-hover:text-emerald-700">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <i data-lucide="award" class="w-3.5 h-3.5"></i> 入試特設ページへ
-                                </span>
-                                <span>&rarr;</span>
-                            </div>
-                        </a>
+                <!-- ちょっとした遊び心：1問ミニ豆知識＆クイズボックス -->
+                <div class="max-w-xl mx-auto bg-canvas border border-neutral-200 rounded-2xl p-4 sm:p-5 text-left">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-[10px] font-black text-ink">ちょっとひと息</span>
+                            <span id="trivia-category" class="text-[11px] font-bold text-emerald-700">今日の豆知識</span>
+                        </div>
+                        <button type="button" onclick="nextTrivia()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-neutral-100 border border-neutral-200 text-[10.5px] font-bold text-ink transition-colors active:scale-95">
+                            <i data-lucide="shuffle" class="w-3 h-3"></i>
+                            <span>別の豆知識</span>
+                        </button>
                     </div>
-                </div>
-
-                <!-- 4. 大問【2】：教科・メニュー選択（chu1-su1.pdf の【2】形式） -->
-                <div class="mb-6">
-                    <h2 class="text-xs sm:text-sm font-bold text-ink mb-2.5">
-                        【2】次のメニューの中から、あてはまるものをすべて選びなさい。
-                    </h2>
-
-                    <!-- 選択肢リスト風リンク群 -->
-                    <div class="flex flex-wrap items-center gap-2 px-2 py-2 mb-4 text-xs sm:text-sm font-bold text-ink">
-                        <a href="/#home" class="px-3 py-1.5 bg-neutral-100 hover:bg-ink hover:text-white rounded-md transition-colors active:scale-95">算数・数学</a>
-                        <span class="text-ink-subtle">,</span>
-                        <a href="/#home" class="px-3 py-1.5 bg-neutral-100 hover:bg-ink hover:text-white rounded-md transition-colors active:scale-95">英語</a>
-                        <span class="text-ink-subtle">,</span>
-                        <a href="/#subjects" class="px-3 py-1.5 bg-neutral-100 hover:bg-ink hover:text-white rounded-md transition-colors active:scale-95">対応教科一覧</a>
-                        <span class="text-ink-subtle">,</span>
-                        <a href="/#ai" class="px-3 py-1.5 bg-neutral-100 hover:bg-ink hover:text-white rounded-md transition-colors active:scale-95">タマベンAI</a>
-                        <span class="text-ink-subtle">,</span>
-                        <a href="/#users" class="px-3 py-1.5 bg-neutral-100 hover:bg-ink hover:text-white rounded-md transition-colors active:scale-95">利用者の方へ</a>
-                    </div>
-
-                    <div class="space-y-4 px-1 sm:px-2 max-w-xs">
-                        <a href="/#home" class="answer-item group block">
-                            <div class="text-xs font-medium text-ink mb-2">(1) 基本・標準プリントで学ぶ</div>
-                            <div class="answer-blank-line text-xs font-bold text-ink-light group-hover:text-ink px-1">
-                                算数・数学 , 英語
-                            </div>
-                        </a>
-                        <a href="/#ai" class="answer-item group block">
-                            <div class="text-xs font-medium text-ink mb-2">(2) 分からない問題を質問する</div>
-                            <div class="answer-blank-line text-xs font-bold text-ink-light group-hover:text-ink px-1">
-                                タマベンAI
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 5. プリント右下クレジット表記（chu1-su1.pdf 完全準拠） -->
-                <div class="pt-4 mt-6 border-t border-dashed border-neutral-200 text-right">
-                    <p class="text-[10px] sm:text-[11px] text-ink-muted">
-                        ※こちらの教材は <a href="https://tamaben.github.io" class="underline hover:text-ink">https://tamaben.github.io</a> で無料ダウンロードできます。
+                    <p id="trivia-text" class="text-xs text-ink-light leading-relaxed font-medium trivia-fade">
+                        「404」はインターネット上でページが見つからないときに返される番号です。数字の「0」をくり返しタップするとちょっとした変化が起きますよ！
                     </p>
                 </div>
 
-            </article>
-
+            </div>
         </div>
     </main>
 
-    <!-- フッター -->
+    <!-- フッター（index.htmlと同じスッキリ構成） -->
     <footer class="bg-white border-t border-ink-border py-8 text-center text-xs text-ink-muted">
-        <div class="max-w-7xl mx-auto px-4">
+        <div class="max-w-4xl mx-auto px-4">
             <div class="flex justify-center items-center mb-2">
-                <img src="/logo.svg" alt="タマベン" class="h-5 w-auto opacity-70" onerror="this.outerHTML='<span class=\'font-bold text-ink\'>タマベン</span>'">
+                <img src="/logo.svg" alt="タマベン" class="h-5 w-auto opacity-75" onerror="this.outerHTML='<span class=\'font-bold text-ink\'>タマベン</span>'">
             </div>
-            <p class="mb-1 text-ink-subtle" style="text-wrap: pretty;">
-                <span class="inline-block">タマベンチームの教材は、</span><span class="inline-block">楽しく学んでほしいという願いを込めて作成しています。</span>
+            <p class="mb-2 text-ink-subtle" style="text-wrap: pretty;">
+                タマベンチームの教材は、楽しく学んでほしいという願いを込めて作成しています。
             </p>
-            <p class="text-[11px]">&copy; 2026 Tamaben. All printable materials are free for learners and educators.</p>
+            <div class="flex flex-wrap justify-center items-center gap-x-4 gap-y-1.5 mb-2 text-[11px]">
+                <a href="/" class="hover:text-ink hover:underline">教材トップ</a>
+                <span class="text-neutral-300">|</span>
+                <a href="/#subjects" class="hover:text-ink hover:underline">全教科一覧</a>
+                <span class="text-neutral-300">|</span>
+                <a href="/#ai" class="hover:text-ink hover:underline">タマベンAI</a>
+                <span class="text-neutral-300">|</span>
+                <a href="/#users" class="hover:text-ink hover:underline">学習者・保護者の方へ</a>
+            </div>
+            <p class="text-[11px] text-ink-subtle">&copy; 2026 Tamaben. All printable materials are free for learners and educators.</p>
         </div>
     </footer>
 
     <script>
+        const TRIVIA_LIST = [
+            {
+                cat: '豆知識・IT',
+                text: '「404」はインターネット上でページが見つからないときに返される番号です。真ん中の「0」を何回かタップすると表情が変わりますよ！'
+            },
+            {
+                cat: '豆知識・数学',
+                text: '「404」は、2つの平方数の和（20² + 2² = 400 + 4 = 404）で表せるちょっときれいな数字です。'
+            },
+            {
+                cat: '豆知識・英語',
+                text: '英語で「迷子になる」は "get lost" と言います。"I got lost on the web!"（ネットで迷子になっちゃった！）のように使えます。'
+            },
+            {
+                cat: '豆知識・学習のコツ',
+                text: '間違えた問題や見つからなかった単元こそ、記憶に残りやすいチャンスです。気になる単元はタマベンAIに質問してみるのもおすすめです！'
+            },
+            {
+                cat: '豆知識・理科',
+                text: '虹の外側は赤色、内側は紫色に並びます。雨上がりに空を見上げるときに思い出してみてくださいね。'
+            }
+        ];
+
+        let triviaIdx = 0;
+        let zeroTapCount = 0;
+        const ZERO_FACES = [
+            { face: '0', sub: 'TAP!' },
+            { face: '👀', sub: 'おっ？' },
+            { face: '✨', sub: '発見!' },
+            { face: '📚', sub: '勉強中' },
+            { face: '🎯', sub: 'ナイス!' }
+        ];
+
+        function triggerZeroEasterEgg() {
+            const btn = document.getElementById('zero-easter-egg');
+            const faceEl = document.getElementById('zero-face');
+            const subEl = document.getElementById('zero-sub');
+            if (!btn || !faceEl || !subEl) return;
+
+            zeroTapCount = (zeroTapCount + 1) % ZERO_FACES.length;
+            faceEl.textContent = ZERO_FACES[zeroTapCount].face;
+            subEl.textContent = ZERO_FACES[zeroTapCount].sub;
+
+            btn.classList.remove('zero-pop');
+            void btn.offsetWidth;
+            btn.classList.add('zero-pop');
+        }
+
+        function nextTrivia() {
+            triviaIdx = (triviaIdx + 1) % TRIVIA_LIST.length;
+            const catEl = document.getElementById('trivia-category');
+            const textEl = document.getElementById('trivia-text');
+            if (!catEl || !textEl) return;
+
+            catEl.textContent = TRIVIA_LIST[triviaIdx].cat;
+            textEl.classList.remove('trivia-fade');
+            void textEl.offsetWidth;
+            textEl.textContent = TRIVIA_LIST[triviaIdx].text;
+            textEl.classList.add('trivia-fade');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
         });
