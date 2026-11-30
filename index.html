@@ -178,12 +178,12 @@
             }
             window.ensureLucide = function(cb) {
                 if (window.lucide) {
-                    try { window.if (window.ensureLucide) window.ensureLucide(); } catch (_) {}
+                    try { if (window.lucide) window.lucide.createIcons(); } catch (_) {}
                     if (cb) cb();
                     return;
                 }
                 loadScriptOnce('tamaben-lucide-js', 'https://unpkg.com/lucide@latest', function() {
-                    try { if (window.lucide) window.if (window.ensureLucide) window.ensureLucide(); } catch (_) {}
+                    try { if (window.lucide) window.lucide.createIcons(); } catch (_) {}
                     if (cb) cb();
                 });
             };
@@ -3100,15 +3100,21 @@
                     const loader = canvas.parentElement.querySelector('.pdf-loading');
                     if(loader) loader.remove();
                 } catch (error) {
-                const canvas = document.getElementById(canvasId);
-                if(canvas) {
-                    canvas.parentElement.innerHTML = `
-                        <div class="w-full h-full bg-neutral-50 flex flex-col items-center justify-center gap-1 text-ink-muted p-4">
-                            <i data-lucide="file-text" class="w-6 h-6 stroke-1"></i>
-                            <span class="text-[10px] font-bold">A4 Print</span>
-                        </div>`;
-                    if (window.ensureLucide) window.ensureLucide();
+                    const cFallback = document.getElementById(canvasId);
+                    if (cFallback && cFallback.parentElement) {
+                        cFallback.parentElement.innerHTML = `
+                            <div class="w-full h-full bg-neutral-50 flex flex-col items-center justify-center gap-1 text-ink-muted p-4">
+                                <i data-lucide="file-text" class="w-6 h-6 stroke-1"></i>
+                                <span class="text-[10px] font-bold">A4 Print</span>
+                            </div>`;
+                        if (window.ensureLucide) window.ensureLucide();
+                    }
                 }
+            };
+            if (_pdfThumbObserver) {
+                _pdfThumbObserver.observe(canvas);
+            } else {
+                setTimeout(() => runRender(url), 400);
             }
         }
 
@@ -6298,7 +6304,7 @@
                 }).join('');
             }
 
-            if (window.lucide) if (window.ensureLucide) window.ensureLucide();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function buildInitialAiGreetingHtml() {
