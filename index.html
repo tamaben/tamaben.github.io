@@ -592,7 +592,7 @@
     </style>
 
     <style>
-      /* Digital solve: all drawing tools share one visual system */
+      /* Digital solve: consistent buttons and a clear selected state */
       #digital-solve-modal button { min-height: 36px; }
       #digital-solve-modal .ds-tool-btn {
         box-sizing: border-box;
@@ -604,15 +604,23 @@
         color: #0f172a !important;
         font-weight: 700 !important;
         box-shadow: none !important;
+        outline: none;
+        transition: background-color .12s ease, color .12s ease, border-color .12s ease;
       }
-      /* Selected state is shown by an outer ring, not a different fill color. */
+      /* Selected: black background and white foreground, without an outer ring. */
       #digital-solve-modal .ds-tool-btn[aria-pressed="true"] {
-        outline: 3px solid #0f172a !important;
-        outline-offset: 1px;
-        background: #ffffff !important;
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border: 2px solid #64748b !important;
+        box-shadow: none !important;
       }
-      #digital-solve-modal .ds-tool-btn:hover { background: #f8fafc !important; }
-      #digital-solve-modal .ds-tool-btn:active { background: #f1f5f9 !important; }
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] i { color: #ffffff !important; }
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] span {
+        border: 2px solid #ffffff !important;
+        box-sizing: border-box;
+      }
+      #digital-solve-modal .ds-tool-btn:hover:not([aria-pressed="true"]) { background: #f1f5f9 !important; }
+      #digital-solve-modal .ds-tool-btn:active { transform: scale(.98); }
       #ds-draw-canvas { touch-action: none; }
       #digital-solve-modal button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     </style>
@@ -5274,7 +5282,8 @@
             dsCurrentTool = tool;
             ['black','red','blue','marker','eraser'].forEach(k => {
                 const b = document.getElementById('ds-tool-' + k); if (!b) return;
-                b.classList.toggle('ring-2', k === tool); b.classList.toggle('ring-[#0f172a]', k === tool); b.setAttribute('aria-pressed', k === tool ? 'true' : 'false');
+                b.classList.remove('ring-2', 'ring-[#0f172a]', 'ring-4', 'ring-black');
+                b.setAttribute('aria-pressed', k === tool ? 'true' : 'false');
             });
         }
         function undoDsStroke() {
