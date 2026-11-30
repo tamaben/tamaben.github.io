@@ -9,10 +9,10 @@
     <link rel="shortcut icon" href="/icon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <!-- Fonts（角が丸くて太い Fredoka / Nunito / Zen Maru Gothic を読み込み） -->
+    <!-- Fonts（日本語らしい太い丸ゴシック体：M PLUS Rounded 1c / Kosugi Maru / Zen Maru Gothic） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=M+PLUS+Rounded+1c:wght@800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
     
     <!-- Tailwind & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -57,12 +57,22 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* 方眼背景パターン（トップページ共通） */
+        /* 文字は動かさず、背景の方眼グリッドだけがゆっくり流れて誘導する演出 */
+        @keyframes gridDrift {
+            0% {
+                background-position: 0px 0px;
+            }
+            100% {
+                background-position: 96px 96px;
+            }
+        }
+
         .paper-grid-pattern {
             background-size: 24px 24px;
             background-image: 
-                linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+                linear-gradient(to right, rgba(203, 213, 225, 0.55) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.55) 1px, transparent 1px);
+            animation: gridDrift 12s linear infinite;
         }
 
         /* モダンなUIカード */
@@ -108,29 +118,18 @@
             }
         }
 
-        /* 字形そのものが丸くて立体造形になっているフォント（Rubik Bubbles） */
-                        .font-404-3d {
-            font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+        /* 日本語らしい太い丸ゴシック体（M PLUS Rounded 1c / Kosugi Maru / Zen Maru Gothic） */
+        .font-404-maru {
+            font-family: 'M PLUS Rounded 1c', 'Kosugi Maru', 'Zen Maru Gothic', sans-serif;
             font-weight: 900;
             letter-spacing: -0.02em;
             color: #0f172a;
         }
 
-        /* 遊び心：ふわふわ浮遊する「0」 */
-        @keyframes gentleFloat {
-            0%, 100% { transform: translateY(0) rotate(-3deg); }
-            50% { transform: translateY(-7px) rotate(3deg); }
-        }
-
-        .zero-float {
-            display: inline-block;
-            animation: gentleFloat 3.4s ease-in-out infinite;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .modern-card,
             .ink-marker,
-            .zero-float {
+            .paper-grid-pattern {
                 animation: none !important;
                 transition: none !important;
             }
@@ -160,7 +159,7 @@
         </div>
     </header>
 
-    <!-- メインコンテンツ：トップページと同じモノトーン＆シンプルデザイン -->
+    <!-- メインコンテンツ：文字は動かさず、背景と導線でトップページへ誘導 -->
     <main class="flex-grow flex items-center justify-center px-4 py-12 sm:py-16">
         <div class="w-full max-w-2xl">
             <div class="modern-card px-6 py-10 sm:px-10 sm:py-12 text-center relative overflow-hidden">
@@ -171,11 +170,9 @@
                     <span>404 NOT FOUND</span>
                 </div>
 
-                <!-- 角が丸くて大きく立体的な「404」ビジュアル -->
-                <div class="font-404-3d flex items-center justify-center gap-2 sm:gap-3 mb-7 select-none text-[5.5rem] sm:text-[9.5rem] leading-none">
-                    <span>4</span>
-                    <span class="zero-float">0</span>
-                    <span>4</span>
+                <!-- 静止した大きくて太い丸ゴシックの「404」 -->
+                <div class="font-404-maru flex items-center justify-center gap-1 sm:gap-2 mb-7 select-none text-[5.5rem] sm:text-[9rem] leading-none">
+                    <span>404</span>
                 </div>
 
                 <!-- タイトル＆説明 -->
@@ -184,7 +181,7 @@
                 </h1>
                 <p class="text-xs sm:text-sm text-ink-muted max-w-md mx-auto leading-relaxed mb-8 font-medium" style="text-wrap: pretty;">
                     URLが変更されたか、ページが移動・削除された可能性があります。<br class="hidden sm:inline"/>
-                    下のメニューから学びたい教材をお探しください。
+                    下のメニューから学びたい教材ページへお進みください。
                 </p>
 
                 <!-- 3つのナビゲーションカード（色・デザインを完全統一） -->
