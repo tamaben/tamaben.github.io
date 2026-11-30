@@ -1922,6 +1922,9 @@
                 <div class="hidden sm:block truncate">
                     <span id="ds-title" class="text-xs font-bold text-[#0f172a] truncate block">プリント演習</span>
                 </div>
+                <button type="button" onclick="openAiFromDigitalSolve()" class="px-2.5 py-1.5 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0" aria-label="タマベンAIを開く">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i><span>タマベンAI</span>
+                </button>
             </div>
 
             <!-- ペンツール群 -->
@@ -1992,8 +1995,9 @@
 
             <div class="flex items-center gap-2">
                 <span id="ds-page-badge" class="px-2.5 py-0.5 rounded bg-[#0f172a] text-white text-[10.5px] font-bold">基本問題</span>
-                <span id="ds-page-counter" class="font-mono text-xs text-[#334155]">1 / 1</span>
-                <span class="hidden sm:inline text-[10px] text-neutral-400 ml-2">指・ペン対応｜2本指タップ:戻す・3本指タップ:やり直す</span>
+                <span id="ds-problem-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold">問題 0 / 0</span>
+                <span id="ds-answer-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold">答え 0 / 0</span>
+                <span class="hidden sm:inline text-[10px] text-neutral-400 ml-1">2本指スワイプでページ移動</span>
             </div>
 
             <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-[#0f172a] border border-[#e2e8f0] disabled:opacity-35 font-bold inline-flex items-center gap-1">
@@ -5190,7 +5194,8 @@
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 dsGesture = { distance: Math.hypot(dx, dy), zoom: dsZoom, panX: dsPanX, panY: dsPanY,
                     centerX: (pts[0].x + pts[1].x) / 2, centerY: (pts[0].y + pts[1].y) / 2,
-                    startedAt: now, maxPointers: dsPointers.size, moved: false };
+                    lastCenterX: (pts[0].x + pts[1].x) / 2, lastCenterY: (pts[0].y + pts[1].y) / 2,
+                    startZoom: dsZoom, startedAt: now, maxPointers: dsPointers.size, moved: false };
                 return;
             }
             dsGestureTap = { startedAt: now, maxPointers: 1, moved: false };
@@ -5222,6 +5227,8 @@
                 const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
                 dsPanX = dsGesture.panX + (cx - dsGesture.centerX);
                 dsPanY = dsGesture.panY + (cy - dsGesture.centerY);
+                dsGesture.lastCenterX = cx;
+                dsGesture.lastCenterY = cy;
                 applyDsTransform(); return;
             }
             if (!dsActiveStroke) return;
@@ -5255,8 +5262,13 @@
             dsPointers.delete(e.pointerId);
             if (dsPointers.size < 2) {
                 if (dsGesture && dsGesture.maxPointers >= 2) {
-                    // ピンチ・パンは描画に変換しない
+                    // 2本指の水平スワイプはページ送り。ピンチ・パンは描画に変換しない。
+                    const dx = (dsGesture.lastCenterX || dsGesture.centerX) - dsGesture.centerX;
+                    const dy = (dsGesture.lastCenterY || dsGesture.centerY) - dsGesture.centerY;
+                    const elapsed = performance.now() - dsGesture.startedAt;
+                    const mostlySwipe = Math.abs(dx) > 85 && Math.abs(dy) < 65 && Math.abs(dsZoom - (dsGesture.startZoom || dsGesture.zoom)) < 0.10 && elapsed < 900;
                     restoreDsStrokes();
+                    if (mostlySwipe) changeDsPage(dx < 0 ? 1 : -1);
                 }
                 dsGesture = null;
             }
@@ -5333,11 +5345,30 @@
         }
         function updateDsControls() {
             const slide = pdfCarouselSlides[dsCurrentIndex];
-            const counter = document.getElementById('ds-page-counter');
             const badge = document.getElementById('ds-page-badge');
-            const prev = document.getElementById('ds-prev-btn'), next = document.getElementById('ds-next-btn');
-            if (counter) counter.textContent = `${dsCurrentIndex + 1} / ${pdfCarouselSlides.length}`;
+            const problemCounter = document.getElementById('ds-problem-counter');
+            const answerCounter = document.getElementById('ds-answer-counter');
+            const problemSlides = pdfCarouselSlides.filter(s => !String(s.key || '').toLowerCase().includes('ans'));
+            const answerSlides = pdfCarouselSlides.filter(s => String(s.key || '').toLowerCase().includes('ans'));
+            const isAnswer = !!(slide && String(slide.key || '').toLowerCase().includes('ans'));
+            const problemIndex = problemSlides.indexOf(slide) + 1;
+            const answerIndex = answerSlides.indexOf(slide) + 1;
+            if (problemCounter) {
+                problemCounter.textContent = `問題 ${isAnswer ? '－' : problemIndex} / ${problemSlides.length}`;
+                problemCounter.classList.toggle('bg-[#0f172a]', !isAnswer);
+                problemCounter.classList.toggle('text-white', !isAnswer);
+                problemCounter.classList.toggle('bg-[#e2e8f0]', isAnswer);
+                problemCounter.classList.toggle('text-[#0f172a]', isAnswer);
+            }
+            if (answerCounter) {
+                answerCounter.textContent = `答え ${isAnswer ? answerIndex : '－'} / ${answerSlides.length}`;
+                answerCounter.classList.toggle('bg-[#0f172a]', isAnswer);
+                answerCounter.classList.toggle('text-white', isAnswer);
+                answerCounter.classList.toggle('bg-[#e2e8f0]', !isAnswer);
+                answerCounter.classList.toggle('text-[#0f172a]', !isAnswer);
+            }
             if (badge) badge.textContent = slide ? slide.label : 'プリント';
+            const prev = document.getElementById('ds-prev-btn'), next = document.getElementById('ds-next-btn');
             if (prev) prev.disabled = dsCurrentIndex === 0;
             if (next) next.disabled = dsCurrentIndex >= pdfCarouselSlides.length - 1;
         }
@@ -7618,6 +7649,14 @@ let isTamabenVoiceGuideEnabled = true;
             }
         }
 
+        function openAiFromDigitalSolve() {
+            const drawer = document.getElementById('ai-slide-drawer');
+            const backdrop = document.getElementById('ai-slide-backdrop');
+            if (drawer) drawer.style.zIndex = '160';
+            if (backdrop) backdrop.style.zIndex = '159';
+            openAiSlideDrawer();
+        }
+
         function toggleAiSlideDrawer() {
             if (isAiDrawerOpen) closeAiSlideDrawer();
             else openAiSlideDrawer();
@@ -7645,6 +7684,11 @@ let isTamabenVoiceGuideEnabled = true;
             drawer.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
             drawer.classList.add('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
             if (backdrop) backdrop.classList.add('hidden');
+            const solveModal = document.getElementById('digital-solve-modal');
+            if (!solveModal || solveModal.classList.contains('hidden')) {
+                drawer.style.zIndex = '';
+                if (backdrop) backdrop.style.zIndex = '';
+            }
         }
 
         window.addEventListener('hashchange', () => {
