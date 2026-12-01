@@ -2879,22 +2879,33 @@
                 let loginEmail = identifier;
                 if (!identifier.includes('@')) {
                     let resolvedEmail = '';
-                    try {
-                        const resolved = await supabaseRestRequest('/rpc/resolve_email_by_tamaben_id', {
-                            method: 'POST',
-                            body: { p_tamaben_id: identifier }
-                        });
-                        if (typeof resolved === 'string' && resolved.trim()) {
-                            resolvedEmail = resolved.trim().toLowerCase();
-                        } else if (Array.isArray(resolved) && resolved[0]) {
-                            const r0 = resolved[0];
-                            resolvedEmail = String(typeof r0 === 'string' ? r0 : (r0.email || r0.resolve_email_by_tamaben_id || '')).trim().toLowerCase();
-                        }
-                    } catch (_) {}
+                    const rpcArgCandidates = [
+                        { p_tamaben_id: identifier },
+                        { candidate_id: identifier },
+                        { tamaben_id: identifier },
+                        { p_id: identifier }
+                    ];
+                    for (const argsObj of rpcArgCandidates) {
+                        if (resolvedEmail) break;
+                        try {
+                            const resolved = await supabaseRestRequest('/rpc/resolve_email_by_tamaben_id', {
+                                method: 'POST',
+                                body: argsObj
+                            });
+                            if (typeof resolved === 'string' && resolved.trim()) {
+                                resolvedEmail = resolved.trim().toLowerCase();
+                            } else if (Array.isArray(resolved) && resolved[0]) {
+                                const r0 = resolved[0];
+                                resolvedEmail = String(typeof r0 === 'string' ? r0 : (r0.email || r0.resolve_email_by_tamaben_id || '')).trim().toLowerCase();
+                            } else if (resolved && typeof resolved === 'object') {
+                                resolvedEmail = String(resolved.email || resolved.resolve_email_by_tamaben_id || '').trim().toLowerCase();
+                            }
+                        } catch (_) {}
+                    }
 
                     if (!resolvedEmail) {
                         try {
-                            const profRows = await supabaseRestRequest(`/profiles?tamaben_id=eq.${encodeURIComponent(identifier)}&select=email`, {
+                            const profRows = await supabaseRestRequest(`/profiles?tamaben_id=ilike.${encodeURIComponent(identifier)}&select=email`, {
                                 method: 'GET'
                             });
                             if (Array.isArray(profRows) && profRows[0] && profRows[0].email) {
