@@ -1320,6 +1320,9 @@
                     </div>
                 </div>
 
+                <div class="mb-2 px-3 py-2 text-[10px] leading-relaxed text-amber-800 bg-amber-50 border border-amber-100 rounded-lg">
+                    個人情報（氏名・住所・電話番号・学校名・メールアドレス・パスワード等）は入力しないでください。会話本文は保存せず、学年・学習目標・苦手単元など学習支援に必要な情報だけをCookieに保存します。
+                </div>
                 <div class="flex items-center gap-2">
                     <input type="text" id="ai-question-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('page');}" placeholder="質問や問題作成を入力（例：正負の数の計算問題を3問作って）" class="flex-grow bg-canvas border border-[#cbd5e1] focus:border-[#0f172a] rounded-xl px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition-colors">
                     <button type="button" id="ai-send-btn" onclick="sendAiQuestion('page')" class="px-4 py-2.5 bg-ink hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl text-xs font-bold shrink-0 transition-all active:scale-95">
@@ -1721,6 +1724,9 @@
             </div>
         </div>
 
+        <div class="px-3 pt-2 text-[10px] leading-relaxed text-amber-800 bg-amber-50 border-t border-amber-100">
+            個人情報（氏名・住所・電話番号・学校名・メールアドレス・パスワード等）は入力しないでください。会話本文は保存せず、学年・学習目標・苦手単元など学習支援に必要な情報だけをCookieに保存します。
+        </div>
         <div class="p-3 border-t border-[#e2e8f0] bg-white shrink-0">
             <div class="flex items-center gap-1.5">
                 <input type="text" id="ai-drawer-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('drawer');}" placeholder="質問や問題作成（例：計算問題を3問作って）" class="flex-grow bg-canvas border border-[#cbd5e1] focus:border-[#0f172a] rounded-xl px-3 py-2 text-xs font-medium text-ink outline-none transition-colors">
@@ -1884,7 +1890,14 @@
                             <li>マイページでの学年・生年月日設定（※お使いのブラウザ内のみに保存され、サーバーへ送信・収集されることはありません）</li>
                             <li>学年・教科の検索フィルター選択状況およびCookie利用に関する同意ステータス</li>
                             <li>利用傾向の分析および第三者配信の広告サービス（Google AdSense）に伴うCookie情報</li>
+                            <li>タマベンAIの学習メモ（学年、学習目標、学習した教科、苦手単元など、学習支援に必要な項目のみ。Cookieに最長10年間保存）</li>
+                            <li>タマベンAIのチャット本文・質問内容・回答内容はCookieに保存しません。</li>
                         </ul>
+                    </div>
+
+                    <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl">
+                        <h4 class="font-black text-amber-900 text-xs mb-1">AIチャット利用時の注意</h4>
+                        <p class="text-amber-900 text-[11px]">氏名、住所、電話番号、メールアドレス、学校名、ログイン情報、パスワード、個人を特定できる写真などの個人情報・秘密情報を入力しないでください。Cookieには会話本文を保存しません。学習メモはこのブラウザのCookieに保存され、ブラウザのCookie削除で消去できます。</p>
                     </div>
 
                     <div>
@@ -2188,6 +2201,7 @@
 
         function saveSettingsToStorage() {
             localStorage.setItem('tamaben_user_settings', JSON.stringify(userSettings));
+            saveTamabenStudyMemory();
             updateHeaderGradeBadge();
             renderPopularUnits();
             if (typeof refreshDynamicAiExamples === 'function') refreshDynamicAiExamples();
@@ -6317,6 +6331,39 @@ let isTamabenVoiceGuideEnabled = true;
         }
 
         let aiChatHistory = [];
+        // 会話本文はCookieに保存しない。学習支援に必要な構造化情報だけを保存する。
+        const TAMABEN_STUDY_MEMORY_COOKIE = 'tamaben_study_memory';
+        const tamabenStudyMemory = { grade: '', audience: 'child', subjects: [], weakUnits: [], goals: [] };
+        function saveTamabenStudyMemory() {
+            try {
+                const memory = {
+                    grade: String(userSettings?.grade || '').slice(0, 30),
+                    audience: (localStorage.getItem('tamaben_ai_audience_profile') || 'child') === 'adult' ? 'adult' : 'child',
+                    subjects: (tamabenStudyMemory.subjects || []).filter(x => typeof x === 'string').slice(0, 8),
+                    weakUnits: (tamabenStudyMemory.weakUnits || []).filter(x => typeof x === 'string').slice(0, 12),
+                    goals: (tamabenStudyMemory.goals || []).filter(x => typeof x === 'string').slice(0, 8),
+                    updatedAt: new Date().toISOString()
+                };
+                setCookie(TAMABEN_STUDY_MEMORY_COOKIE, JSON.stringify(memory), 3650);
+            } catch (e) { console.warn('[TamabenAI] study memory save warning:', e); }
+        }
+        function loadTamabenStudyMemory() {
+            try {
+                const raw = getCookie(TAMABEN_STUDY_MEMORY_COOKIE);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return;
+                tamabenStudyMemory.grade = String(data.grade || '').slice(0, 30);
+                tamabenStudyMemory.audience = data.audience === 'adult' ? 'adult' : 'child';
+                tamabenStudyMemory.subjects = Array.isArray(data.subjects) ? data.subjects.filter(x => typeof x === 'string').slice(0, 8) : [];
+                tamabenStudyMemory.weakUnits = Array.isArray(data.weakUnits) ? data.weakUnits.filter(x => typeof x === 'string').slice(0, 12) : [];
+                tamabenStudyMemory.goals = Array.isArray(data.goals) ? data.goals.filter(x => typeof x === 'string').slice(0, 8) : [];
+            } catch (_) {}
+        }
+        function saveAiChatExcerptCookie() { /* 会話履歴は保存しない */ }
+        document.cookie = 'tamaben_ai_chat_recent=; Max-Age=0; Path=/; SameSite=Lax';
+        loadTamabenStudyMemory();
+        let isAiBusy = false;
         let isAiBusy = false;
         let isAiDrawerOpen = false;
 
@@ -6634,7 +6681,8 @@ let isTamabenVoiceGuideEnabled = true;
                     '現在開いている教材を無条件に優先してはいけません。ユーザーが教科・学年・単元・教材を指定したら、その指定を現在画面より優先してください。例：「数学を解きたい」は数学教材を探す依頼、「このプリントを解きたい」は現在のプリントを使う依頼です。指定が競合する場合は確認してください。',
                     '操作の依頼では説明だけで終わらず、利用可能なサイト内操作を優先してください。公開中教材の検索・絞り込み、教材詳細表示、PDF表示と印刷コマンド、デジタル演習、解答ページ表示、タブ切替などを実行してください。準備中・非公開教材は候補に含めないでください。実行できない操作を実行済みと偽らず、代替手順を案内してください。採点を依頼された場合は一問ずつ現在のAIで採点し、根拠となる問題・模範解答が不明なときは確認を求めてください。',
                     '5000パターン以上の定型文を列挙するのではなく、生成AIの言語理解で無数の表現ゆれを扱ってください。ユーザーが「それ」「さっきの」「別の教科」などと述べた場合は、直近の会話履歴と現在状態を参照してください。',
-                    '1. 自分から勝手にプリントを宣伝せず、ユーザーから「高校入試対策は？」「中1数学のプリントはある？」「おすすめの教材は？」のように聞かれたときに、該当する公開中プリントの中身・学習範囲・レベルを分かりやすく説明して紹介してください。',
+                    '1. 自分から勝手にプリントを宣伝せず、ユーザーから教材紹介を求められたときだけ、条件に合う公開中プリントを複数比較して紹介してください。該当する教材が複数ある場合は最大5件まで、各教材名・おすすめ理由・レベル・内容を個別に示してください。1件だけに絞るのは、該当教材が1件しかない場合、またはユーザーが1件だけと指定した場合に限ります。存在しない教材や準備中教材は紹介しないでください。',
+                    '2. 「採点して」「答え合わせして」と言われたら、教材推薦・高校入試対策案内・プリント紹介を絶対に返さず、採点モードを優先してください。対象プリントの問題文と模範解答を確認し、1問ずつ回答を受け取って採点してください。対象が分からない場合だけ対象プリントを尋ねてください。',
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
                     activeContext,
@@ -7893,6 +7941,7 @@ let isTamabenVoiceGuideEnabled = true;
             if (inputEl) inputEl.value = '';
             appendAiMessageBubble('user', question, question);
             aiChatHistory.push({ role: 'user', content: question });
+            saveAiChatExcerptCookie();
 
             // AIエージェント操作：自然文の意図を判定し、サイト内の画面を直接操作する。
             const activeMaterial = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem)
@@ -8009,7 +8058,18 @@ ${catalogContext}` : '',
             }
             if (wantsGradeNow) {
                 setAiLoadingState(true);
-                const gradingPrompt = startOneByOneAiGradingPrompt(activeMaterial || matchedMaterial);
+                const gradingTarget = activeMaterial || matchedMaterial;
+                let gradingPdfText = '';
+                try {
+                    if (gradingTarget) gradingPdfText = await extractEntireMaterialPdfText(gradingTarget);
+                } catch (_) {}
+                const gradingPrompt = [
+                    '【最優先タスク：採点モード】ユーザーは教材紹介やおすすめを求めていません。絶対に別のプリントを推薦・紹介しないでください。',
+                    startOneByOneAiGradingPrompt(gradingTarget),
+                    gradingTarget ? `対象プリント名：${gradingTarget.title} / ${gradingTarget.grade} / ${gradingTarget.subject}` : '現在開いているプリントを特定できません。対象プリント名または答案の提示を一つだけ尋ねてください。',
+                    gradingPdfText ? `【対象プリント本文】\n${gradingPdfText.slice(0, 18000)}` : 'プリント本文・模範解答が取得できていません。採点を始める前に、対象プリントまたは解答が見える画像・PDFの提示を依頼してください。問題や正解を創作しないでください。',
+                    '最初の返答は採点開始の確認だけにしてください。対象プリントを確認できる場合は問題1だけを提示して解答を尋ねます。確認できない場合は対象プリントの提示を依頼します。'
+                ].filter(Boolean).join('\n\n');
                 try {
                     const result = await TamabenAI.ask(gradingPrompt, aiChatHistory);
                     const reply = result?.text || '一問ずつ採点を始めます。まず、問題1のあなたの解答を入力してください。';
@@ -8138,6 +8198,8 @@ ${catalogContext}` : '',
         }
 
         function clearAiChat() {
+            aiChatHistory = [];
+            document.cookie = 'tamaben_ai_chat_recent=; Max-Age=0; Path=/; SameSite=Lax';
             aiChatHistory = [];
             const defaultMsg = '会話をリセットしました。わからない問題の解説や、「高校入試対策は？」「〇〇の問題を出して」といった問題作成も気軽に話しかけてくださいね。';
             ['ai-chat-messages', 'ai-drawer-messages'].forEach((boxId) => {
