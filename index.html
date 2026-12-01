@@ -1346,7 +1346,130 @@
         </div>
 
         <!-- 06 設定・登録 -->
-        <div id="view-register" class="view-section hidden max-w-xl mx-auto px-4 sm:px-6 py-10"></div>
+        <div id="view-register" class="view-section hidden px-3 sm:px-6 py-6 sm:py-10">
+            <div class="max-w-[460px] mx-auto bg-white border border-[#e2e8f0] rounded-[28px] shadow-sm overflow-hidden">
+                <!-- アプリ風ヘッダー -->
+                <div class="px-5 pt-5 pb-4 bg-[#0f172a] text-white flex items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-black tracking-wider uppercase text-slate-300">TAMABEN ID</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">実験版</span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-black tracking-tight">登録・ログイン</h2>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            1人1アカウント・ID / メールアドレス両対応
+                        </p>
+                    </div>
+                    <button type="button" onclick="navigate('#mypage')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold shrink-0 transition-colors">
+                        マイページへ
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-5">
+                    <!-- ログイン中バナー（ログイン時はこちらを表示） -->
+                    <div id="regpage-logged-in-box" class="hidden rounded-2xl bg-slate-50 border border-[#cbd5e1] p-4 space-y-3 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-500 block">現在ログイン中の TAMABEN ID</span>
+                                <span id="regpage-active-id" class="font-mono font-black text-base text-[#0f172a]">@-</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#0f172a] text-white">ログイン中</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">
+                            ニックネーム変更や退会（90日間ID再取得禁止）はマイページからも操作できます。
+                        </p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="button" onclick="navigate('#mypage')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs font-bold transition-colors">
+                                マイページを開く
+                            </button>
+                            <button type="button" onclick="logoutTamabenId()" class="py-2.5 px-3.5 rounded-xl bg-white border border-[#cbd5e1] hover:bg-slate-50 text-[#0f172a] text-xs font-bold transition-colors">
+                                ログアウト
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 未ログイン時：セグメント切替 -->
+                    <div id="regpage-auth-forms" class="space-y-5">
+                        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-[#e2e8f0]" role="tablist">
+                            <button type="button" id="regpage-seg-register" onclick="switchRegPageTab('register')" class="py-2.5 rounded-xl text-xs font-black bg-[#0f172a] text-white shadow-sm transition-all">
+                                新規登録
+                            </button>
+                            <button type="button" id="regpage-seg-login" onclick="switchRegPageTab('login')" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-[#0f172a] transition-all">
+                                ログイン
+                            </button>
+                        </div>
+
+                        <!-- 新規登録フォーム -->
+                        <div id="regpage-panel-register" class="space-y-4">
+                            <div class="space-y-1.5">
+                                <label for="regpage-id" class="block text-xs font-extrabold text-[#0f172a]">
+                                    TAMABEN ID <span class="text-[10px] font-bold text-rose-600 ml-1">※変更不可</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-mono font-bold text-slate-400">@</span>
+                                    <input type="text" id="regpage-id" autocapitalize="none" spellcheck="false" placeholder="tama_ben_01（英小文字・数字・_ 3〜20文字）" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl pl-8 pr-4 py-3 text-xs sm:text-sm font-mono font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label for="regpage-nickname" class="block text-xs font-extrabold text-[#0f172a]">
+                                    ニックネーム <span class="text-[10px] font-bold text-emerald-700 ml-1">※変更可能</span>
+                                </label>
+                                <input type="text" id="regpage-nickname" maxlength="40" placeholder="例：タマ" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label for="regpage-email" class="block text-xs font-extrabold text-[#0f172a]">
+                                    メールアドレス <span class="text-[10px] font-medium text-slate-500 ml-1">1アカウント1つ</span>
+                                </label>
+                                <input type="email" id="regpage-email" inputmode="email" placeholder="example@mail.com" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label for="regpage-password" class="block text-xs font-extrabold text-[#0f172a]">
+                                    パスワード <span class="text-[10px] font-medium text-slate-500 ml-1">6文字以上</span>
+                                </label>
+                                <input type="password" id="regpage-password" placeholder="6文字以上" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                            </div>
+
+                            <p id="regpage-reg-msg" class="min-h-[1.1rem] text-xs font-bold text-slate-700 leading-relaxed"></p>
+
+                            <button type="button" onclick="submitRegPageRegister()" class="w-full py-3.5 rounded-2xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-black shadow-sm active:scale-[0.99] transition-all">
+                                TAMABEN ID を作成する
+                            </button>
+                        </div>
+
+                        <!-- ログインフォーム -->
+                        <div id="regpage-panel-login" class="hidden space-y-4">
+                            <div class="space-y-1.5">
+                                <label for="regpage-login-id" class="block text-xs font-extrabold text-[#0f172a]">
+                                    TAMABEN ID または メールアドレス
+                                </label>
+                                <input type="text" id="regpage-login-id" autocapitalize="none" spellcheck="false" placeholder="@tama_ben_01 または example@mail.com" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label for="regpage-login-pass" class="block text-xs font-extrabold text-[#0f172a]">
+                                    パスワード
+                                </label>
+                                <input type="password" id="regpage-login-pass" placeholder="パスワードを入力" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                            </div>
+
+                            <p id="regpage-login-msg" class="min-h-[1.1rem] text-xs font-bold text-slate-700 leading-relaxed"></p>
+
+                            <button type="button" onclick="submitRegPageLogin()" class="w-full py-3.5 rounded-2xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-black shadow-sm active:scale-[0.99] transition-all">
+                                ログインする
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 leading-relaxed">
+                        <div>・TAMABEN IDは変更不可、ニックネームは変更可能</div>
+                        <div>・退会したIDは<strong>90日間</strong>再取得禁止</div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- 07 マイページ -->
         <div id="view-mypage" class="view-section hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -1493,28 +1616,7 @@
                     </div>
                 </div>
 
-                <!-- Supabase 接続設定（必要に応じて上書き保存可能） -->
-                <details class="mt-5 pt-4 border-t border-neutral-100 text-xs">
-                    <summary class="cursor-pointer font-bold text-ink-muted hover:text-ink">Supabase 接続設定（Project URL / Publishable Key）</summary>
-                    <div class="mt-3 space-y-3 bg-canvas p-4 rounded-xl border border-[#e2e8f0]">
-                        <p id="tid-sb-status" class="text-[11px] font-bold text-ink-muted"></p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-bold text-ink mb-1">Supabase Project URL</label>
-                                <input type="url" id="tid-sb-url" placeholder="https://bxelllpezbkbeaacawtj.supabase.co" class="block w-full min-w-0 max-w-full box-border bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-xs font-mono text-ink">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-ink mb-1">Supabase Publishable / Anon Key</label>
-                                <input type="text" id="tid-sb-key" placeholder="sb_publishable_..." class="block w-full min-w-0 max-w-full box-border bg-white border border-[#cbd5e1] rounded-lg px-3 py-2 text-xs font-mono text-ink">
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <button type="button" onclick="resetSupabaseLabConfigToDefault()" class="px-3 py-1.5 bg-white border border-[#cbd5e1] text-ink rounded-lg text-[11px] font-bold">デフォルトに戻す</button>
-                            <button type="button" onclick="saveSupabaseLabConfig()" class="px-4 py-1.5 bg-[#0f172a] text-white rounded-lg text-xs font-bold">接続設定を保存</button>
-                        </div>
-                    </div>
-                </details>
-            </div>
+                </div>
 
             <div class="bg-white border border-[#e2e8f0] rounded-2xl p-6 sm:p-8 shadow-sm mb-10">
                 <div class="flex items-center justify-between pb-4 mb-6 border-b border-neutral-100">
@@ -2966,18 +3068,54 @@
         async function consumeAuthCallbackFromUrlIfPresent() {
             const rawHash = window.location.hash || '';
             const rawSearch = window.location.search || '';
-            const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
-            const searchParams = new URLSearchParams(rawSearch);
+            const hashPart = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
+            const queryPart = rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch;
+
+            const hashParams = new URLSearchParams(hashPart);
+            const searchParams = new URLSearchParams(queryPart);
 
             const accessToken = hashParams.get('access_token') || searchParams.get('access_token');
             const refreshToken = hashParams.get('refresh_token') || searchParams.get('refresh_token') || '';
             const expiresIn = Number(hashParams.get('expires_in') || searchParams.get('expires_in') || 3600);
+            const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
+            const verifyType = searchParams.get('type') || hashParams.get('type') || 'signup';
             const authErrorDesc = hashParams.get('error_description') || searchParams.get('error_description');
 
             if (authErrorDesc) {
                 const msgEl = document.getElementById('tid-feedback-msg') || document.getElementById('tid-login-feedback-msg');
                 if (msgEl) msgEl.textContent = `※ メール認証エラー：${decodeURIComponent(authErrorDesc)}`;
                 return;
+            }
+
+            if (tokenHash && !accessToken) {
+                try {
+                    const verified = await supabaseAuthRequest('/verify', {
+                        method: 'POST',
+                        body: { token_hash: tokenHash, type: verifyType }
+                    });
+                    const vToken = verified.access_token || (verified.session && verified.session.access_token) || null;
+                    if (vToken) {
+                        setStoredTidSession({
+                            access_token: vToken,
+                            refresh_token: verified.refresh_token || (verified.session && verified.session.refresh_token) || '',
+                            expires_at: verified.expires_at || (verified.session && verified.session.expires_at) || (Math.floor(Date.now() / 1000) + 3600),
+                            user: verified.user || null
+                        });
+                        try { localStorage.removeItem('tamaben_pending_verification_v1'); } catch (_) {}
+                        try {
+                            history.replaceState(null, '', `${window.location.pathname}#mypage`);
+                        } catch (_) {}
+                        await refreshTamabenIdSession();
+                        const profMsg = document.getElementById('tid-profile-msg');
+                        if (profMsg) profMsg.textContent = '✓ 認証されました！TAMABEN ID にログインしました。';
+                        showCookieToast('✓ 認証されました！ログイン完了');
+                        return;
+                    }
+                } catch (err) {
+                    const msgEl = document.getElementById('tid-feedback-msg') || document.getElementById('tid-login-feedback-msg');
+                    if (msgEl) msgEl.textContent = `※ 認証リンクの確認に失敗しました：${err && err.message ? err.message : ''}`;
+                    return;
+                }
             }
 
             if (accessToken) {
@@ -2990,11 +3128,12 @@
                 });
                 try { localStorage.removeItem('tamaben_pending_verification_v1'); } catch (_) {}
                 try {
-                    history.replaceState(null, '', `${window.location.pathname}${window.location.search}#mypage`);
+                    history.replaceState(null, '', `${window.location.pathname}#mypage`);
                 } catch (_) {}
                 await refreshTamabenIdSession();
                 const profMsg = document.getElementById('tid-profile-msg');
-                if (profMsg) profMsg.textContent = '✓ メール認証が完了し、TAMABEN ID にログインしました！';
+                if (profMsg) profMsg.textContent = '✓ 認証されました！TAMABEN ID にログインしました。';
+                showCookieToast('✓ 認証されました！ログイン完了');
                 return;
             }
 
@@ -3115,6 +3254,81 @@
             if (sbKeyEl && document.activeElement !== sbKeyEl) sbKeyEl.value = cfg.anonKey;
             if (sbStatusEl) sbStatusEl.textContent = `接続先：${cfg.url}`;
         }
+            syncRegPageView();
+        }
+
+        function switchRegPageTab(tab) {
+            const isReg = tab !== 'login';
+            const segReg = document.getElementById('regpage-seg-register');
+            const segLog = document.getElementById('regpage-seg-login');
+            const panReg = document.getElementById('regpage-panel-register');
+            const panLog = document.getElementById('regpage-panel-login');
+            if (!segReg || !segLog || !panReg || !panLog) return;
+
+            panReg.classList.toggle('hidden', !isReg);
+            panLog.classList.toggle('hidden', isReg);
+            segReg.className = isReg
+                ? 'py-2.5 rounded-xl text-xs font-black bg-[#0f172a] text-white shadow-sm transition-all'
+                : 'py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-[#0f172a] transition-all';
+            segLog.className = !isReg
+                ? 'py-2.5 rounded-xl text-xs font-black bg-[#0f172a] text-white shadow-sm transition-all'
+                : 'py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-[#0f172a] transition-all';
+        }
+
+        function syncRegPageView() {
+            const loggedBox = document.getElementById('regpage-logged-in-box');
+            const authForms = document.getElementById('regpage-auth-forms');
+            const activeIdEl = document.getElementById('regpage-active-id');
+            if (tidCurrentProfile && tidCurrentProfile.tamaben_id) {
+                loggedBox?.classList.remove('hidden');
+                authForms?.classList.add('hidden');
+                if (activeIdEl) activeIdEl.textContent = `@${tidCurrentProfile.tamaben_id}`;
+            } else {
+                loggedBox?.classList.add('hidden');
+                authForms?.classList.remove('hidden');
+            }
+        }
+
+        async function submitRegPageRegister() {
+            const idSrc = document.getElementById('regpage-id');
+            const nickSrc = document.getElementById('regpage-nickname');
+            const emailSrc = document.getElementById('regpage-email');
+            const passSrc = document.getElementById('regpage-password');
+            const msgOut = document.getElementById('regpage-reg-msg');
+
+            const tId = document.getElementById('tid-input-id');
+            const tNick = document.getElementById('tid-input-nickname');
+            const tEmail = document.getElementById('tid-input-email');
+            const tPass = document.getElementById('tid-input-password');
+            const tMsg = document.getElementById('tid-feedback-msg');
+
+            if (tId && idSrc) tId.value = idSrc.value;
+            if (tNick && nickSrc) tNick.value = nickSrc.value;
+            if (tEmail && emailSrc) tEmail.value = emailSrc.value;
+            if (tPass && passSrc) tPass.value = passSrc.value;
+
+            await registerTamabenId();
+            if (msgOut && tMsg) msgOut.textContent = tMsg.textContent;
+            syncRegPageView();
+        }
+
+        async function submitRegPageLogin() {
+            const identSrc = document.getElementById('regpage-login-id');
+            const passSrc = document.getElementById('regpage-login-pass');
+            const msgOut = document.getElementById('regpage-login-msg');
+
+            const tIdent = document.getElementById('tid-login-identifier');
+            const tPass = document.getElementById('tid-login-password');
+            const tMsg = document.getElementById('tid-login-feedback-msg');
+
+            if (tIdent && identSrc) tIdent.value = identSrc.value;
+            if (tPass && passSrc) tPass.value = passSrc.value;
+
+            await loginTamabenId();
+            if (msgOut && tMsg) msgOut.textContent = tMsg.textContent;
+            syncRegPageView();
+        }
+
 
         function renderMyPage() {
             const bInput = document.getElementById('mypage-birthdate');
@@ -5320,7 +5534,11 @@
                     if (aiEl) aiEl.classList.remove('hidden');
                     if (typeof refreshInitialAiGreetingIfUntouched === 'function') refreshInitialAiGreetingIfUntouched();
                     if (typeof refreshDynamicAiExamples === 'function') refreshDynamicAiExamples();
-                } else if (hash === '#register' || hash === '#mypage') {
+                } else if (hash === '#register') {
+                    const regEl = document.getElementById('view-register');
+                    if (regEl) regEl.classList.remove('hidden');
+                    if (typeof syncRegPageView === 'function') syncRegPageView();
+                } else if (hash === '#mypage') {
                     const mypageEl = document.getElementById('view-mypage');
                     if (mypageEl) mypageEl.classList.remove('hidden');
                     renderMyPage();
@@ -9148,6 +9366,7 @@ ${catalogContext}` : '',
             handleHashChange(false, true);
         });
 
+        window.addEventListener('hashchange', () => { if (typeof consumeAuthCallbackFromUrlIfPresent === 'function') consumeAuthCallbackFromUrlIfPresent(); });
         window.addEventListener('DOMContentLoaded', () => {
             if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
