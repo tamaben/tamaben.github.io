@@ -3068,18 +3068,32 @@
         async function consumeAuthCallbackFromUrlIfPresent() {
             const rawHash = window.location.hash || '';
             const rawSearch = window.location.search || '';
-            const hashPart = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
+            let decodedHash = rawHash;
+            try {
+                decodedHash = decodeURIComponent(rawHash);
+            } catch (_) {
+                decodedHash = rawHash.replace(/%23/gi, '#');
+            }
+            const hashWithoutLead = decodedHash.startsWith('#') ? decodedHash.slice(1) : decodedHash;
+            // If hash contains a secondary '#' (such as "mypage#access_token=..."), extract parameters from that part as well
+            const secondaryHashIdx = hashWithoutLead.indexOf('#');
+            const primaryHashPart = secondaryHashIdx >= 0 ? hashWithoutLead.slice(0, secondaryHashIdx) : hashWithoutLead;
+            const nestedHashPart = secondaryHashIdx >= 0 ? hashWithoutLead.slice(secondaryHashIdx + 1) : '';
             const queryPart = rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch;
 
-            const hashParams = new URLSearchParams(hashPart);
+            const hashParams = new URLSearchParams(primaryHashPart);
+            const nestedParams = new URLSearchParams(nestedHashPart);
             const searchParams = new URLSearchParams(queryPart);
 
-            const accessToken = hashParams.get('access_token') || searchParams.get('access_token');
-            const refreshToken = hashParams.get('refresh_token') || searchParams.get('refresh_token') || '';
-            const expiresIn = Number(hashParams.get('expires_in') || searchParams.get('expires_in') || 3600);
-            const tokenHash = searchParams.get('token_hash') || hashParams.get('token_hash');
-            const verifyType = searchParams.get('type') || hashParams.get('type') || 'signup';
-            const authErrorDesc = hashParams.get('error_description') || searchParams.get('error_description');
+            const pickParam = (name) => hashParams.get(name) || nestedParams.get(name) || searchParams.get(name);
+
+            const accessToken = pickParam('access_token');
+            const refreshToken = pickParam('refresh_token') || '';
+            const expiresInRaw = pickParam('expires_in');
+            const expiresAtRaw = pickParam('expires_at');
+            const tokenHash = pickParam('token_hash');
+            const verifyType = pickParam('type') || 'signup';
+            const authErrorDesc = pickParam('error_description');
 
             if (authErrorDesc) {
                 const msgEl = document.getElementById('tid-feedback-msg') || document.getElementById('tid-login-feedback-msg');
@@ -3095,20 +3109,26 @@
                     });
                     const vToken = verified.access_token || (verified.session && verified.session.access_token) || null;
                     if (vToken) {
+                        const vExpAt = verified.expires_at || (verified.session && verified.session.expires_at) || (Math.floor(Date.now() / 1000) + 3600);
                         setStoredTidSession({
                             access_token: vToken,
                             refresh_token: verified.refresh_token || (verified.session && verified.session.refresh_token) || '',
-                            expires_at: verified.expires_at || (verified.session && verified.session.expires_at) || (Math.floor(Date.now() / 1000) + 3600),
+                            expires_at: Number(vExpAt),
                             user: verified.user || null
                         });
                         try { localStorage.removeItem('tamaben_pending_verification_v1'); } catch (_) {}
                         try {
                             history.replaceState(null, '', `${window.location.pathname}#mypage`);
-                        } catch (_) {}
+                        } catch (_) {
+                            window.location.hash = '#mypage';
+                        }
+                        if (typeof navigate === 'function') {
+                            navigate('#mypage');
+                        }
                         await refreshTamabenIdSession();
                         const profMsg = document.getElementById('tid-profile-msg');
                         if (profMsg) profMsg.textContent = '✓ 認証されました！TAMABEN ID にログインしました。';
-                        showCookieToast('✓ 認証されました！ログイン完了');
+                        if (typeof showCookieToast === 'function') showCookieToast('✓ 認証されました！ログイン完了');
                         return;
                     }
                 } catch (err) {
@@ -3119,21 +3139,30 @@
             }
 
             if (accessToken) {
-                const expiresAt = Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600);
+                const nowSec = Math.floor(Date.now() / 1000);
+                const expIn = Number(expiresInRaw || 3600);
+                const expiresAt = expiresAtRaw
+                    ? Number(expiresAtRaw)
+                    : (nowSec + (Number.isFinite(expIn) ? expIn : 3600));
                 setStoredTidSession({
                     access_token: accessToken,
                     refresh_token: refreshToken,
-                    expires_at: expiresAt,
+                    expires_at: Number.isFinite(expiresAt) ? expiresAt : (nowSec + 3600),
                     user: null
                 });
                 try { localStorage.removeItem('tamaben_pending_verification_v1'); } catch (_) {}
                 try {
                     history.replaceState(null, '', `${window.location.pathname}#mypage`);
-                } catch (_) {}
+                } catch (_) {
+                    window.location.hash = '#mypage';
+                }
+                if (typeof navigate === 'function') {
+                    navigate('#mypage');
+                }
                 await refreshTamabenIdSession();
                 const profMsg = document.getElementById('tid-profile-msg');
                 if (profMsg) profMsg.textContent = '✓ 認証されました！TAMABEN ID にログインしました。';
-                showCookieToast('✓ 認証されました！ログイン完了');
+                if (typeof showCookieToast === 'function') showCookieToast('✓ 認証されました！ログイン完了');
                 return;
             }
 
@@ -9362,15 +9391,14 @@ ${catalogContext}` : '',
         });
 
         window.addEventListener('hashchange', () => { if (typeof consumeAuthCallbackFromUrlIfPresent === 'function') consumeAuthCallbackFromUrlIfPresent(); });
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
             }
             loadSettingsFromStorage();
             if (typeof consumeAuthCallbackFromUrlIfPresent === 'function') {
-                consumeAuthCallbackFromUrlIfPresent().then(() => {
-                    if (typeof refreshTamabenIdSession === 'function') refreshTamabenIdSession();
-                });
+                await consumeAuthCallbackFromUrlIfPresent();
+                if (typeof refreshTamabenIdSession === 'function') await refreshTamabenIdSession();
             } else if (typeof refreshTamabenIdSession === 'function') {
                 refreshTamabenIdSession();
             }
