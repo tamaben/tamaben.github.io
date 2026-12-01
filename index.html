@@ -2492,10 +2492,14 @@
                 for (const url of candidateUrls) {
                     try {
                         const ctrl = new AbortController();
-                        const tm = setTimeout(() => ctrl.abort(), 3000);
-                        const response = await fetch(url, { cache: 'no-cache', signal: ctrl.signal });
-                        clearTimeout(tm);
-                        if (response.ok) {
+                        const tm = setTimeout(() => ctrl.abort(), 8000);
+                        let response;
+                        try {
+                            response = await fetch(url, { cache: 'no-cache', signal: ctrl.signal });
+                        } finally {
+                            clearTimeout(tm);
+                        }
+                        if (response && response.ok) {
                             let text = await response.text();
                             if (!text || text.trim() === '') continue;
 
@@ -6364,7 +6368,6 @@ let isTamabenVoiceGuideEnabled = true;
         document.cookie = 'tamaben_ai_chat_recent=; Max-Age=0; Path=/; SameSite=Lax';
         loadTamabenStudyMemory();
         let isAiBusy = false;
-        let isAiBusy = false;
         let isAiDrawerOpen = false;
 
         /* 公開中プリントの紙面構成・レベル詳細データ（AIが中身を見て紹介するための参照情報） */
@@ -7140,9 +7143,9 @@ let isTamabenVoiceGuideEnabled = true;
 
             async request(messages, { allowLocalFallback = true, rawUserQuery = '' } = {}) {
                 const providers = [
-                    { label: 'メインAI', run: () => this.callOpenAiCompatible('pollinations', 'https://text.pollinations.ai/openai', 'openai', messages, 60000, 3500) },
-                    { label: '代理AI①', run: () => this.callOpenAiCompatible('ovh_qwen38', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.8-27B', messages, 90000, 3000) },
-                    { label: '代理AI②', run: () => this.callOpenAiCompatible('llm7_oss', 'https://api.llm7.io/v1/chat/completions', 'gpt-oss:20b', messages, 90000, 3000) },
+                    { label: 'メインAI', run: () => this.callOpenAiCompatible('pollinations', 'https://text.pollinations.ai/openai', 'openai', messages, 60000, 12000) },
+                    { label: '代理AI①', run: () => this.callOpenAiCompatible('ovh_qwen38', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.8-27B', messages, 90000, 9000) },
+                    { label: '代理AI②', run: () => this.callOpenAiCompatible('llm7_oss', 'https://api.llm7.io/v1/chat/completions', 'gpt-oss:20b', messages, 90000, 9000) },
                     { label: '代理AI③', run: () => this.callGradioGemma(messages) }
                 ];
 
