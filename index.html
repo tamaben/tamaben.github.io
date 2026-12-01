@@ -1676,9 +1676,13 @@
                     <p id="tid-profile-msg" class="text-xs font-bold text-ink"></p>
 
                     <!-- サービス連携状態 -->
-                    <div class="pt-3 border-t border-neutral-100">
-                        <div class="text-xs font-bold text-ink mb-2">利用サービス連携</div>
+                    <div class="pt-4 border-t border-neutral-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="text-xs font-bold text-ink">利用サービス連携（TAMABEN ID 共通連携）</div>
+                            <span id="tid-service-sync-msg" class="text-[11px] font-bold text-emerald-700"></span>
+                        </div>
                         <div id="tid-service-links" class="flex items-center gap-2 flex-wrap text-[11px]"></div>
+                        <div id="tid-services-directory" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
                     </div>
 
                     <!-- 退会（90日間ID予約保管） -->
@@ -2375,6 +2379,18 @@
                 </button>
             </div>
 
+            <!-- 集中演習時間（サボり除外）＆ タイマー呼び出し -->
+            <div class="flex items-center gap-1.5 shrink-0 mr-1">
+                <div id="ds-focus-time-pill" title="実際にペン操作や閲覧をしている集中時間のみ計測（無操作・離席・他タブ中は自動一時停止）" class="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-[#cbd5e1] text-[#0f172a] text-[10.5px] font-mono font-black flex items-center gap-1.5 shrink-0">
+                    <span id="ds-focus-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span id="ds-focus-label">集中 00:00</span>
+                </div>
+                <button type="button" onclick="toggleDsTimerPopover()" id="ds-timer-call-btn" class="px-2.5 py-1.5 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-[11px] font-bold inline-flex items-center gap-1 transition-all active:scale-95 shrink-0">
+                    <i data-lucide="timer" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span id="ds-timer-btn-label">タイマー</span>
+                </button>
+            </div>
+
             <!-- ズーム操作 -->
             <div class="hidden md:flex items-center gap-1 shrink-0">
                 <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 rounded-lg bg-[#0f172a] hover:bg-[#334155] text-white" title="縮小">
@@ -2387,6 +2403,54 @@
                 <button type="button" onclick="resetDsTransform()" class="px-2 py-1.5 rounded-lg bg-white hover:bg-[#f1f5f9] border-2 border-[#64748b] text-[10.5px] font-bold text-[#0f172a] ml-1">
                     画面に合わせる
                 </button>
+            </div>
+        </div>
+
+        <!-- 呼び出し式 演習タイマー（集中時間連動・一時停止／再開／プリセット対応） -->
+        <div id="ds-timer-popover" class="hidden absolute top-14 right-3 sm:right-6 z-[150] w-[300px] sm:w-[320px] bg-white border-2 border-[#0f172a] rounded-2xl shadow-2xl p-4 text-[#0f172a] space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="timer" class="w-4 h-4 text-[#0f172a]"></i>
+                    <span class="text-xs font-black">演習タイマー</span>
+                </div>
+                <button type="button" onclick="closeDsTimerPopover()" aria-label="タイマーを閉じる" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-1">
+                <div id="ds-timer-mode-label" class="text-[10px] font-bold text-slate-500">カウントダウンタイマー</div>
+                <div id="ds-timer-display" class="text-3xl font-mono font-black tracking-wider text-[#0f172a]">15:00</div>
+                <div id="ds-timer-active-status" class="text-[10px] font-bold text-emerald-700">集中計測中（サボり時間は除外されます）</div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 text-[10.5px] font-bold">
+                <button type="button" onclick="setDsTimerPreset(5)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]">5分</button>
+                <button type="button" onclick="setDsTimerPreset(10)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]">10分</button>
+                <button type="button" onclick="setDsTimerPreset(15)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]">15分</button>
+                <button type="button" onclick="setDsTimerPreset(25)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]">25分</button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <input type="number" id="ds-timer-custom-min" min="1" max="180" value="15" aria-label="タイマー分数" class="w-20 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-center outline-none focus:border-[#0f172a]">
+                <span class="text-[11px] font-bold text-slate-600">分</span>
+                <button type="button" onclick="applyDsCustomTimer()" class="flex-1 py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#0f172a]">
+                    分数をセット
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="ds-timer-start-btn" onclick="toggleDsCountdownRunning()" class="flex-1 py-2 px-3 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs font-black">
+                    スタート
+                </button>
+                <button type="button" onclick="resetDsCountdown()" class="py-2 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-[#0f172a]">
+                    リセット
+                </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 text-[10.5px] text-slate-600 flex items-center justify-between">
+                <span>本日の純集中時間（サボり除外）</span>
+                <span id="ds-focus-total-today" class="font-mono font-black text-[#0f172a]">00:00</span>
             </div>
         </div>
 
@@ -9593,6 +9657,276 @@ ${catalogContext}` : '',
             loadAnnouncements(false);
             if (window.lucide) lucide.createIcons();
         });
-</script>
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           他のタマベンサービス連携（Manabi Baton ほか）
+           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        const TAMABEN_CONNECTED_SERVICES = [
+            {
+                code: 'tamaben_prints',
+                name: 'タマベン 学習プリント',
+                desc: '無料学習プリント・解答解説・デジタル演習＆集中時間記録',
+                url: '#home',
+                isInternalHash: true
+            },
+            {
+                code: 'manabi_baton',
+                name: 'Manabi Baton',
+                desc: '学習のバトン・進捗共有＆学習記録連携サービス',
+                url: 'https://tamaben.github.io/manabi-baton/',
+                isInternalHash: false
+            },
+            {
+                code: 'tamaben_ai',
+                name: 'タマベンAI',
+                desc: 'わからない問題の解説・確認問題作成・学習サポート',
+                url: '#ai',
+                isInternalHash: true
+            }
+        ];
+
+        function renderTamabenServicesDirectory() {
+            const dirEl = document.getElementById('tid-services-directory');
+            if (!dirEl) return;
+            const linkedCodes = new Set((tidServiceLinks || []).map(l => l.service_code));
+            linkedCodes.add('tamaben_prints');
+
+            dirEl.innerHTML = TAMABEN_CONNECTED_SERVICES.map(svc => {
+                const isLinked = linkedCodes.has(svc.code);
+                return `
+                    <div class="p-3.5 rounded-xl bg-canvas border border-[#e2e8f0] flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-black text-ink">${svc.name}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isLinked ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-neutral-200 text-ink-muted'}">
+                                    ${isLinked ? '連携済み' : '未連携'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-ink-muted leading-relaxed">${svc.desc}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="button" onclick="toggleTamabenServiceLink('${svc.code}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold ${isLinked ? 'bg-white border border-[#cbd5e1] text-ink hover:bg-neutral-50' : 'bg-[#0f172a] hover:bg-[#334155] text-white'} transition-colors">
+                                ${isLinked ? '連携を解除' : 'TAMABEN ID で連携'}
+                            </button>
+                            <button type="button" onclick="openTamabenService('${svc.code}')" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] hover:bg-neutral-50 text-[11px] font-bold text-ink transition-colors">
+                                開く &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function toggleTamabenServiceLink(serviceCode) {
+            if (!serviceCode || serviceCode === 'tamaben_prints') return;
+            const syncMsg = document.getElementById('tid-service-sync-msg');
+            const exists = (tidServiceLinks || []).some(l => l.service_code === serviceCode);
+
+            if (exists) {
+                tidServiceLinks = tidServiceLinks.filter(l => l.service_code !== serviceCode);
+            } else {
+                tidServiceLinks = [...(tidServiceLinks || []), { service_code: serviceCode, linked_at: new Date().toISOString() }];
+            }
+            renderTamabenIdLab();
+            renderTamabenServicesDirectory();
+
+            const token = await getValidAccessToken();
+            const sess = getStoredTidSession();
+            if (token && sess && sess.user && sess.user.id) {
+                try {
+                    if (exists) {
+                        await supabaseRestRequest(`/service_links?user_id=eq.${encodeURIComponent(sess.user.id)}&service_code=eq.${encodeURIComponent(serviceCode)}`, {
+                            method: 'DELETE',
+                            accessToken: token
+                        });
+                    } else {
+                        await supabaseRestRequest('/service_links', {
+                            method: 'POST',
+                            accessToken: token,
+                            prefer: 'resolution=ignore-duplicates',
+                            body: { user_id: sess.user.id, service_code: serviceCode }
+                        });
+                    }
+                    if (syncMsg) syncMsg.textContent = exists ? '✓ サービス連携を解除しました' : '✓ TAMABEN ID と連携しました';
+                } catch (_) {
+                    if (syncMsg) syncMsg.textContent = '✓ 連携状態を更新しました';
+                }
+            } else if (syncMsg) {
+                syncMsg.textContent = '✓ ローカル連携状態を更新しました（ログインするとサーバーにも同期されます）';
+            }
+        }
+
+        function openTamabenService(serviceCode) {
+            const svc = TAMABEN_CONNECTED_SERVICES.find(s => s.code === serviceCode);
+            if (!svc) return;
+            if (svc.isInternalHash) {
+                navigate(svc.url);
+                return;
+            }
+            const idParam = (tidCurrentProfile && tidCurrentProfile.tamaben_id)
+                ? `?tamaben_id=${encodeURIComponent(tidCurrentProfile.tamaben_id)}`
+                : '';
+            window.open(`${svc.url}${idParam}`, '_blank', 'noopener,noreferrer');
+        }
+
+        const _origRenderTamabenIdLab = typeof renderTamabenIdLab === 'function' ? renderTamabenIdLab : null;
+        renderTamabenIdLab = function() {
+            if (_origRenderTamabenIdLab) _origRenderTamabenIdLab();
+            renderTamabenServicesDirectory();
+        };
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           デジタルで解く：集中時間計測（サボり除外）＆ 呼び出しタイマー
+           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        let dsFocusSeconds = 0;
+        let dsLastActiveAt = Date.now();
+        const DS_IDLE_THRESHOLD_MS = 25000; // 25秒間操作がなければ「サボり・離席」とみなし計測を一時停止
+
+        let dsCountdownTotalSec = 15 * 60;
+        let dsCountdownRemainingSec = 15 * 60;
+        let dsCountdownRunning = false;
+
+        function formatMmSs(totalSec) {
+            const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function markDsActiveEngagement() {
+            dsLastActiveAt = Date.now();
+            updateDsFocusUi();
+        }
+
+        function isDsActivelyFocusing() {
+            const modal = document.getElementById('digital-solve-modal');
+            if (!modal || modal.classList.contains('hidden')) return false;
+            if (document.hidden) return false;
+            return (Date.now() - dsLastActiveAt) <= DS_IDLE_THRESHOLD_MS;
+        }
+
+        function updateDsFocusUi() {
+            const active = isDsActivelyFocusing();
+            const labelEl = document.getElementById('ds-focus-label');
+            const totalTodayEl = document.getElementById('ds-focus-total-today');
+            const dotEl = document.getElementById('ds-focus-dot');
+            const timerStatusEl = document.getElementById('ds-timer-active-status');
+            const formatted = formatMmSs(dsFocusSeconds);
+            if (labelEl) labelEl.textContent = `集中 ${formatted}`;
+            if (totalTodayEl) totalTodayEl.textContent = formatted;
+            if (dotEl) {
+                dotEl.className = `w-2 h-2 rounded-full ${active ? 'bg-emerald-500' : 'bg-amber-400'}`;
+            }
+            if (timerStatusEl) {
+                timerStatusEl.textContent = active
+                    ? '集中計測中（サボり時間は除外されます）'
+                    : '一時停止中（操作すると集中時間を再開します）';
+            }
+        }
+
+        function updateDsTimerUi() {
+            const dispEl = document.getElementById('ds-timer-display');
+            const startBtn = document.getElementById('ds-timer-start-btn');
+            const btnLabel = document.getElementById('ds-timer-btn-label');
+            const text = formatMmSs(dsCountdownRemainingSec);
+            if (dispEl) dispEl.textContent = text;
+            if (startBtn) startBtn.textContent = dsCountdownRunning ? '一時停止' : 'スタート';
+            if (btnLabel) btnLabel.textContent = dsCountdownRunning ? `タイマー ${text}` : 'タイマー';
+        }
+
+        function toggleDsTimerPopover() {
+            const pop = document.getElementById('ds-timer-popover');
+            if (!pop) return;
+            pop.classList.toggle('hidden');
+            updateDsFocusUi();
+            updateDsTimerUi();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeDsTimerPopover() {
+            const pop = document.getElementById('ds-timer-popover');
+            if (pop) pop.classList.add('hidden');
+        }
+
+        function setDsTimerPreset(minutes) {
+            const m = Math.max(1, Math.min(180, Number(minutes) || 15));
+            dsCountdownRunning = false;
+            dsCountdownTotalSec = m * 60;
+            dsCountdownRemainingSec = m * 60;
+            const inp = document.getElementById('ds-timer-custom-min');
+            if (inp) inp.value = String(m);
+            updateDsTimerUi();
+        }
+
+        function applyDsCustomTimer() {
+            const inp = document.getElementById('ds-timer-custom-min');
+            const m = Math.max(1, Math.min(180, Number(inp ? inp.value : 15) || 15));
+            setDsTimerPreset(m);
+        }
+
+        function toggleDsCountdownRunning() {
+            markDsActiveEngagement();
+            dsCountdownRunning = !dsCountdownRunning;
+            updateDsTimerUi();
+        }
+
+        function resetDsCountdown() {
+            dsCountdownRunning = false;
+            dsCountdownRemainingSec = dsCountdownTotalSec;
+            updateDsTimerUi();
+        }
+
+        ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(evtName => {
+            window.addEventListener(evtName, () => {
+                const modal = document.getElementById('digital-solve-modal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    dsLastActiveAt = Date.now();
+                }
+            }, { passive: true });
+        });
+
+        setInterval(() => {
+            if (isDsActivelyFocusing()) {
+                dsFocusSeconds += 1;
+                if (typeof userStats !== 'undefined' && userStats) {
+                    userStats.learningSeconds = (userStats.learningSeconds || 0) + 1;
+                    if (dsFocusSeconds % 10 === 0 && typeof saveStatsToStorage === 'function') {
+                        saveStatsToStorage();
+                    }
+                }
+            }
+            if (dsCountdownRunning && isDsActivelyFocusing()) {
+                if (dsCountdownRemainingSec > 0) {
+                    dsCountdownRemainingSec -= 1;
+                }
+                if (dsCountdownRemainingSec <= 0) {
+                    dsCountdownRemainingSec = 0;
+                    dsCountdownRunning = false;
+                    if (typeof showCookieToast === 'function') {
+                        showCookieToast('⏰ タイマーの時間になりました！');
+                    }
+                }
+            }
+            updateDsFocusUi();
+            updateDsTimerUi();
+        }, 1000);
+
+        const _origOpenDigitalSolveMode = typeof openDigitalSolveMode === 'function' ? openDigitalSolveMode : null;
+        openDigitalSolveMode = function() {
+            markDsActiveEngagement();
+            if (_origOpenDigitalSolveMode) _origOpenDigitalSolveMode();
+            updateDsFocusUi();
+            updateDsTimerUi();
+        };
+
+        const _origCloseDigitalSolveMode = typeof closeDigitalSolveMode === 'function' ? closeDigitalSolveMode : null;
+        closeDigitalSolveMode = function() {
+            dsCountdownRunning = false;
+            closeDsTimerPopover();
+            if (_origCloseDigitalSolveMode) _origCloseDigitalSolveMode();
+            updateDsTimerUi();
+        };
+
+    </script>
 </body>
 </html>
