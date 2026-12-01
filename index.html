@@ -5535,7 +5535,20 @@
             dsZoom = 1; dsPanX = 0; dsPanY = 0; applyDsTransform(); renderDsPage();
         }
         function applyDsTransform() {
-            const stage = document.getElementById('ds-stage'); if (!stage) return;
+            const stage = document.getElementById('ds-stage');
+            const viewport = document.getElementById('ds-viewport');
+            if (!stage) return;
+            // 拡大縮小の基準点をプリント中央ではなく、表示タブ（ビューポート）の中央に固定する。
+            if (viewport) {
+                const previousTransform = stage.style.transform;
+                stage.style.transform = 'none';
+                const vr = viewport.getBoundingClientRect();
+                const sr = stage.getBoundingClientRect();
+                const originX = vr.left + vr.width / 2 - sr.left;
+                const originY = vr.top + vr.height / 2 - sr.top;
+                stage.style.transformOrigin = `${originX}px ${originY}px`;
+                stage.style.transform = previousTransform;
+            }
             stage.style.transform = `translate(${dsPanX}px, ${dsPanY}px) scale(${dsZoom})`;
             const a = document.getElementById('ds-zoom-label'), b = document.getElementById('ds-zoom-label-mobile');
             if (a) a.textContent = `${Math.round(dsZoom*100)}%`; if (b) b.textContent = `${Math.round(dsZoom*100)}%`;
@@ -7793,6 +7806,10 @@ let isTamabenVoiceGuideEnabled = true;
             const matchedMaterial = activeMaterial || ((typeof TamabenAI !== 'undefined' && TamabenAI.findRelatedMaterial)
                 ? TamabenAI.findRelatedMaterial(question) : null);
             const wantsSolveNow = /(解きたい|解いてみたい|問題を解く|演習したい|デジタルで解く|解く画面|解答を始め)/.test(question);
+            const requestedSubject = question.match(/(数学|算数|英語|国語|理科|社会|情報)/);
+            const activeSubject = activeMaterial ? String(activeMaterial.subject || '') : '';
+            const subjectMismatch = !!(requestedSubject && activeMaterial && !activeSubject.includes(requestedSubject[1]) &&
+                !(requestedSubject[1] === '数学' && activeSubject.includes('算数')));
             const wantsPrintNow = /(プリントしたい|印刷したい|印刷画面|プリントを開いて|プリントを表示|紙で解きたい)/.test(question);
 
             // 学年・教科などの条件を会話から読み取り、プリント一覧を直接絞り込む。
@@ -7823,7 +7840,20 @@ let isTamabenVoiceGuideEnabled = true;
                 if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
                 return;
             }
-            const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.*開|解答.*開|)/.test(question);
+            const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.{0,8}(開|表示|見せ)|解答.{0,8}(開|表示|見せ))/.test(question);
+            if ((wantsSolveNow || wantsPrintNow) && subjectMismatch) {
+                setAiLoadingState(true);
+                navigate('#search');
+                const subjectSelect = document.getElementById('search-subject');
+                if (subjectSelect) subjectSelect.value = requestedSubject[1] === '数学' || requestedSubject[1] === '算数' ? '算数・数学' : requestedSubject[1];
+                if (typeof syncSearchUnits === 'function') syncSearchUnits();
+                setTimeout(() => { executeSearch(); setAiLoadingState(false); }, 120);
+                const agentReply = `現在開いている「${activeMaterial.title}」は${activeSubject}の教材です。ご希望の${requestedSubject[1]}の教材一覧を表示します。教材を選んでから演習を開始できます。`;
+                showTamabenOpBanner(agentReply);
+                appendAiMessageBubble('assistant', agentReply, question, null);
+                aiChatHistory.push({ role: 'assistant', content: agentReply });
+                return;
+            }
             if (wantsSolveNow || wantsPrintNow || wantsAnswerNow) {
                 setAiLoadingState(true);
                 let agentReply = '';
