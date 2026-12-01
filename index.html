@@ -5045,6 +5045,10 @@
         let dsPointer = null;
         let dsPointers = new Map();
         let dsPendingTouchStroke = null;
+        // Apple Pencilで操作した直後は指入力を一時ロックする（ミスタッチ防止）。
+        let dsPencilLastUsedAt = 0;
+        const DS_PENCIL_FINGER_LOCK_MS = 5000;
+        const DS_FINGER_DRAW_HOLD_MS = 280;
         let dsGesture = null;
         let dsStrokeHistory = new Map();
         let dsRedoHistory = new Map();
@@ -5338,8 +5342,10 @@
 
         function dsPointerDown(e) {
             const canvas = e.currentTarget;
-            e.preventDefault();
             const now = performance.now();
+            // Pencil使用後5秒間は指入力を無効化。Apple Pencilだけで書き込める状態にする。
+            if (e.pointerType === 'touch' && now - dsPencilLastUsedAt < DS_PENCIL_FINGER_LOCK_MS) return;
+            e.preventDefault();
             dsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, startX: e.clientX, startY: e.clientY, downAt: now });
             try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             if (dsGestureTap) dsGestureTap.maxPointers = Math.max(dsGestureTap.maxPointers, dsPointers.size);
@@ -5357,17 +5363,18 @@
                 return;
             }
             dsGestureTap = { startedAt: now, maxPointers: 1, moved: false };
+            // Apple Pencil / mouseは即時描画。Pencil使用後は5秒間、指の操作を受け付けない。
+            if (e.pointerType === 'pen') dsPencilLastUsedAt = now;
+            if (e.pointerType === 'touch') {
+                // 指は長押ししてから動かした場合だけ描画。短いスワイプは描画せず、
+                // スクロール／ページ操作として扱う。
+                dsPendingTouchStroke = { pointerId: e.pointerId, start: dsPoint(e), style: getDsStrokeStyle(Math.min(window.devicePixelRatio || 1, 2)), startedAt: now };
+                dsActiveStroke = null;
+                return;
+            }
             const pt = dsPoint(e);
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            // Finger input is held until a short movement confirms single-finger drawing.
-            // This prevents the first finger of a two-finger swipe from leaving ink.
-            if (e.pointerType === 'touch') {
-                dsPendingTouchStroke = { pointerId: e.pointerId, start: pt, last: pt, style: getDsStrokeStyle(dpr), startedAt: now };
-                dsActiveStroke = null;
-            } else {
-                dsActiveStroke = { points: [pt], style: getDsStrokeStyle(dpr) };
-            }
-            // A second touch cancels the pending stroke and becomes a gesture.
+            dsActiveStroke = { points: [pt], style: getDsStrokeStyle(dpr) };
         }
 
         function getDsStrokeStyle(dpr) {
@@ -5399,7 +5406,9 @@
             if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
                 if (dsPointers.size > 1) { dsPendingTouchStroke = null; return; }
                 const pendingPoint = dsPoint(e);
-                if (Math.hypot(pendingPoint.x - dsPendingTouchStroke.start.x, pendingPoint.y - dsPendingTouchStroke.start.y) >= 5) {
+                const moved = Math.hypot(pendingPoint.x - dsPendingTouchStroke.start.x, pendingPoint.y - dsPendingTouchStroke.start.y);
+                const held = performance.now() - dsPendingTouchStroke.startedAt >= DS_FINGER_DRAW_HOLD_MS;
+                if (moved >= 8 && held) {
                     dsActiveStroke = { points: [dsPendingTouchStroke.start], style: dsPendingTouchStroke.style };
                     dsPendingTouchStroke = null;
                 } else {
@@ -5418,14 +5427,10 @@
 
         function dsPointerUp(e) {
             const released = dsPointers.get(e.pointerId);
+            if (!released) return; // 無効化中の指入力など、未登録pointerは無視
             const multiGesture = dsPointers.size >= 2 || (dsGesture && dsGesture.maxPointers >= 2);
-            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
-                if (!multiGesture && dsPointers.size === 1) {
-                    const pending = dsPendingTouchStroke;
-                    dsActiveStroke = { points: [pending.start], style: pending.style };
-                }
-                dsPendingTouchStroke = null;
-            }
+            // Touch input never creates a stroke. It is used only for gestures.
+            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) dsPendingTouchStroke = null;
             if (!multiGesture && dsActiveStroke && dsActiveStroke.points.length) {
                 const list = dsStrokeHistory.get(dsCurrentIndex) || [];
                 const st = dsActiveStroke.style;
