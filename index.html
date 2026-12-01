@@ -2878,14 +2878,35 @@
             try {
                 let loginEmail = identifier;
                 if (!identifier.includes('@')) {
-                    const resolved = await supabaseRestRequest('/rpc/resolve_email_by_tamaben_id', {
-                        method: 'POST',
-                        body: { p_tamaben_id: identifier }
-                    });
-                    if (!resolved || typeof resolved !== 'string') {
-                        throw new Error('入力されたTAMABEN IDが見つかりません。');
+                    let resolvedEmail = '';
+                    try {
+                        const resolved = await supabaseRestRequest('/rpc/resolve_email_by_tamaben_id', {
+                            method: 'POST',
+                            body: { p_tamaben_id: identifier }
+                        });
+                        if (typeof resolved === 'string' && resolved.trim()) {
+                            resolvedEmail = resolved.trim().toLowerCase();
+                        } else if (Array.isArray(resolved) && resolved[0]) {
+                            const r0 = resolved[0];
+                            resolvedEmail = String(typeof r0 === 'string' ? r0 : (r0.email || r0.resolve_email_by_tamaben_id || '')).trim().toLowerCase();
+                        }
+                    } catch (_) {}
+
+                    if (!resolvedEmail) {
+                        try {
+                            const profRows = await supabaseRestRequest(`/profiles?tamaben_id=eq.${encodeURIComponent(identifier)}&select=email`, {
+                                method: 'GET'
+                            });
+                            if (Array.isArray(profRows) && profRows[0] && profRows[0].email) {
+                                resolvedEmail = String(profRows[0].email).trim().toLowerCase();
+                            }
+                        } catch (_) {}
                     }
-                    loginEmail = resolved.trim().toLowerCase();
+
+                    if (!resolvedEmail) {
+                        throw new Error('入力されたTAMABEN IDが見つかりません。メールアドレスでのログインもお試しください。');
+                    }
+                    loginEmail = resolvedEmail;
                 }
 
                 const authData = await supabaseAuthRequest('/token?grant_type=password', {
@@ -2903,7 +2924,16 @@
                 if (msgEl) msgEl.textContent = '';
                 await refreshTamabenIdSession();
             } catch (err) {
-                if (msgEl) msgEl.textContent = `※ ログインに失敗しました：${err && err.message ? err.message : '入力内容をご確認ください。'}`;
+                const rawErr = String(err && err.message ? err.message : '');
+                if (msgEl) {
+                    if (rawErr.includes('Email not confirmed')) {
+                        msgEl.textContent = '※ メールアドレスの認証がまだ完了していません。届いた認証メールのリンクを開いてから再度お試しください。';
+                    } else if (rawErr.includes('Invalid login credentials')) {
+                        msgEl.textContent = '※ ID / メールアドレスまたはパスワードが正しくありません。入力内容をご確認ください。';
+                    } else {
+                        msgEl.textContent = `※ ログインに失敗しました：${rawErr || '入力内容をご確認ください。'}`;
+                    }
+                }
             } finally {
                 tidIsSubmitting = false;
             }
