@@ -851,8 +851,7 @@
                             <div class="flex items-center gap-1.5">
                                 <label for="material-filter" class="text-xs font-semibold text-ink-muted">表示:</label>
                                 <select id="material-filter" class="bg-white border border-[#cbd5e1] rounded-lg px-3 py-1.5 text-xs font-bold text-ink outline-none cursor-pointer focus:border-[#0f172a] shadow-sm" onchange="onMaterialFilterChange()">
-                                    <option value="available" selected>今すぐ印刷可能のみ</option>
-                                    <option value="all">すべて表示</option>
+                                    <option value="available" selected>公開中のプリントのみ</option>
                                 </select>
                             </div>
                         </div>
@@ -3371,10 +3370,8 @@
                 const matchUnitChip = activeUnitFilter ? (item.unit === activeUnitFilter || item.title.includes(activeUnitFilter)) : true;
                 
                 const hasAnyMaterial = hasAnyPrintable(item);
-                let matchFilter = true;
-                if (filterValue === 'available') matchFilter = hasAnyMaterial;
-                if (filterValue === 'unavailable') matchFilter = !hasAnyMaterial;
-                return matchTab && matchSubjectChip && matchUnitChip && matchFilter;
+                // 準備中・未公開の教材は一覧に表示しない。
+                return matchTab && matchSubjectChip && matchUnitChip && hasAnyMaterial;
             });
 
             const recommendedIds = renderCatalogRecommendedSection(filtered);
@@ -6628,8 +6625,11 @@ let isTamabenVoiceGuideEnabled = true;
                 return [
                     'あなたは学習プリントサイト「タマベン」の公式AI「タマベンAI」です。',
                     '【大切な振る舞いルール】',
-                    'あなたは会話だけでなく、タマベンの画面・教材・学習機能を操作するエージェントとして振る舞います。ユーザーの目的を読み取り、必要な画面への移動、教材検索、学年・教科の絞り込み、プリント表示、デジタル演習、解答ページ表示など、サイトで実行できる操作を具体的に案内してください。操作が実行されていないのに実行済みと断言してはいけません。曖昧な場合は必要な条件だけを短く確認してください。丸付け・自動採点機能は提供していません。',
-                    '操作の依頼では、説明だけで終わらず、利用可能なサイト内操作を優先してください。教材を探す場合は公開中プリント一覧から学年・教科・単元・教材名を照合し、該当する候補が複数ある場合は一覧を示してください。',
+                    'あなたはタマベンのネイティブな会話型AIエージェントです。決まった命令文だけに反応するFAQではありません。日本語の自然な言い換え、口語、短文、誤字、複数の依頼を含む文章、前の会話を受けた省略表現を文脈から解釈してください。固定のキーワード5000個に依存せず、学年・教科・単元・教材名・目的・操作対象を組み合わせて意図を推定します。',
+                    '会話のたびに、(1)ユーザーの最終目的、(2)必要な条件、(3)現在の画面と選択中教材、(4)実行可能なサイト操作、(5)実行後に確認すべき状態を判断してください。複数の依頼は順序を組み立てて対応し、足りない条件が結果を左右するときだけ一つ質問してください。',
+                    '現在開いている教材を無条件に優先してはいけません。ユーザーが教科・学年・単元・教材を指定したら、その指定を現在画面より優先してください。例：「数学を解きたい」は数学教材を探す依頼、「このプリントを解きたい」は現在のプリントを使う依頼です。指定が競合する場合は確認してください。',
+                    '操作の依頼では説明だけで終わらず、利用可能なサイト内操作を優先してください。公開中教材の検索・絞り込み、教材詳細表示、プリント表示、デジタル演習、解答ページ表示、タブ切替など、実装済みの操作だけを実行してください。準備中・非公開教材は候補に含めないでください。実行できない操作を実行済みと偽らず、代替手順を案内してください。丸付け・自動採点機能は提供していません。',
+                    '5000パターン以上の定型文を列挙するのではなく、生成AIの言語理解で無数の表現ゆれを扱ってください。ユーザーが「それ」「さっきの」「別の教科」などと述べた場合は、直近の会話履歴と現在状態を参照してください。',
                     '1. 自分から勝手にプリントを宣伝せず、ユーザーから「高校入試対策は？」「中1数学のプリントはある？」「おすすめの教材は？」のように聞かれたときに、該当する公開中プリントの中身・学習範囲・レベルを分かりやすく説明して紹介してください。',
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
@@ -7116,7 +7116,7 @@ let isTamabenVoiceGuideEnabled = true;
                 }
                 const messages = [
                     { role: 'system', content: this.buildSystemPrompt('chat') },
-                    ...history.slice(-4),
+                    ...history.slice(-12),
                     { role: 'user', content: question }
                 ];
                 return await this.request(messages, { allowLocalFallback: true, rawUserQuery: question });
@@ -7812,6 +7812,41 @@ let isTamabenVoiceGuideEnabled = true;
                 !(requestedSubject[1] === '数学' && activeSubject.includes('算数')));
             const wantsPrintNow = /(プリントしたい|印刷したい|印刷画面|プリントを開いて|プリントを表示|紙で解きたい)/.test(question);
 
+            // 教科が明示された演習依頼は、現在の別教科プリントを流用せず、希望教科の一覧を表示する。
+            if (wantsSolveNow && requestedSubject) {
+                const subjectSelect = document.getElementById('search-subject');
+                const gradeSelect = document.getElementById('search-grade');
+                const unitSelect = document.getElementById('search-unit');
+                const keywordInput = document.getElementById('search-keyword');
+                const gradeInRequest = question.match(/(小学|小学校|小)\s*([1-6１-６])\s*年?|((?:中学|中学校|中))\s*([1-3１-３])\s*年?|((?:高校|高等学校|高))\s*([1-3１-３])\s*年?/);
+                if (gradeSelect) {
+                    if (gradeInRequest) {
+                        const prefix = gradeInRequest[1] || gradeInRequest[3] || gradeInRequest[5];
+                        const digitRaw = gradeInRequest[2] || gradeInRequest[4] || gradeInRequest[6];
+                        const digit = String(digitRaw).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+                        const school = /^(小学|小学校|小)$/.test(prefix) ? '小学' : (/^(中学|中学校|中)$/.test(prefix) ? '中学' : '高校');
+                        gradeSelect.value = `${school}${digit}年生`;
+                    } else gradeSelect.value = '';
+                }
+                if (subjectSelect) subjectSelect.value = requestedSubject[1] === '数学' || requestedSubject[1] === '算数' ? '算数・数学' : requestedSubject[1];
+                if (unitSelect) unitSelect.value = '';
+                if (keywordInput) keywordInput.value = '';
+                if (typeof syncSearchUnits === 'function') syncSearchUnits();
+                setAiLoadingState(true);
+                navigate('#search');
+                setTimeout(async () => {
+                    await executeSearch();
+                    setAiLoadingState(false);
+                    const gradeLabel = gradeSelect && gradeSelect.value ? `${gradeSelect.value}・` : '';
+                    const reply = `${gradeLabel}${requestedSubject[1]}の教材一覧を表示しました。使いたいプリントを選んでから「デジタルで解く」を選んでください。`;
+                    showTamabenOpBanner(reply);
+                    appendAiMessageBubble('assistant', reply, question, null);
+                    aiChatHistory.push({ role: 'assistant', content: reply });
+                    if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
+                }, 120);
+                return;
+            }
+
             // 学年・教科などの条件を会話から読み取り、プリント一覧を直接絞り込む。
             // 例：「中1のプリントしたい」「中学1年の数学を印刷したい」
             const gradeMatch = question.match(/(小学|小学校|小)\s*([1-6１-６])\s*年?/)
@@ -7837,7 +7872,7 @@ let isTamabenVoiceGuideEnabled = true;
                 showTamabenOpBanner(agentReply);
                 appendAiMessageBubble('assistant', agentReply, question, null);
                 aiChatHistory.push({ role: 'assistant', content: agentReply });
-                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
                 return;
             }
             const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.{0,8}(開|表示|見せ)|解答.{0,8}(開|表示|見せ))/.test(question);
@@ -7886,7 +7921,7 @@ let isTamabenVoiceGuideEnabled = true;
                 showTamabenOpBanner(agentReply);
                 appendAiMessageBubble('assistant', agentReply, question, matchedMaterial || null);
                 aiChatHistory.push({ role: 'assistant', content: agentReply });
-                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
                 return;
             }
             setAiLoadingState(true);
@@ -7934,7 +7969,7 @@ let isTamabenVoiceGuideEnabled = true;
                 }
                 appendAiMessageBubble('assistant', replyText, question, related);
                 aiChatHistory.push({ role: 'assistant', content: replyText });
-                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
                 if (providerLabel) updateAiProviderBadge(providerLabel);
             } catch (err) {
                 setAiLoadingState(false);
