@@ -5388,7 +5388,7 @@
                 const pts = [...dsPointers.values()];
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 const dist = Math.max(1, Math.hypot(dx, dy));
-                dsZoom = Math.max(0.65, Math.min(3, dsGesture.zoom * dist / Math.max(1, dsGesture.distance)));
+                dsZoom = Math.max(0.65, Math.min(3.5, dsGesture.zoom * dist / Math.max(1, dsGesture.distance)));
                 const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
                 dsPanX = dsGesture.panX + (cx - dsGesture.centerX);
                 dsPanY = dsGesture.panY + (cy - dsGesture.centerY);
@@ -5535,7 +5535,7 @@
             const a = document.getElementById('ds-zoom-label'), b = document.getElementById('ds-zoom-label-mobile');
             if (a) a.textContent = `${Math.round(dsZoom*100)}%`; if (b) b.textContent = `${Math.round(dsZoom*100)}%`;
         }
-        function adjustDsZoom(delta) { dsZoom = Math.max(0.65, Math.min(3, dsZoom + delta)); applyDsTransform(); }
+        function adjustDsZoom(delta) { dsZoom = Math.max(0.65, Math.min(3.5, dsZoom + delta)); applyDsTransform(); }
         function resetDsTransform() {
             dsZoom = 1; dsPanX = 0; dsPanY = 0;
             fitDsStageToViewport();
@@ -6610,6 +6610,8 @@ let isTamabenVoiceGuideEnabled = true;
                 return [
                     'あなたは学習プリントサイト「タマベン」の公式AI「タマベンAI」です。',
                     '【大切な振る舞いルール】',
+                    'あなたは会話だけでなく、タマベンの画面・教材・学習機能を操作するエージェントとして振る舞います。ユーザーの目的を読み取り、必要な画面への移動、教材検索、学年・教科の絞り込み、プリント表示、デジタル演習、解答ページ表示など、サイトで実行できる操作を具体的に案内してください。操作が実行されていないのに実行済みと断言してはいけません。曖昧な場合は必要な条件だけを短く確認してください。丸付け・自動採点機能は提供していません。',
+                    '操作の依頼では、説明だけで終わらず、利用可能なサイト内操作を優先してください。教材を探す場合は公開中プリント一覧から学年・教科・単元・教材名を照合し、該当する候補が複数ある場合は一覧を示してください。',
                     '1. 自分から勝手にプリントを宣伝せず、ユーザーから「高校入試対策は？」「中1数学のプリントはある？」「おすすめの教材は？」のように聞かれたときに、該当する公開中プリントの中身・学習範囲・レベルを分かりやすく説明して紹介してください。',
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
@@ -7816,7 +7818,7 @@ let isTamabenVoiceGuideEnabled = true;
                 if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
                 return;
             }
-            const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.*開|解答.*開|丸つけしたい)/.test(question);
+            const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.*開|解答.*開|)/.test(question);
             if (wantsSolveNow || wantsPrintNow || wantsAnswerNow) {
                 setAiLoadingState(true);
                 let agentReply = '';
