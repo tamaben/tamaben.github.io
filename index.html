@@ -6337,13 +6337,36 @@ let isTamabenVoiceGuideEnabled = true;
         let aiChatHistory = [];
         // 会話本文はCookieに保存しない。学習支援に必要な構造化情報だけを保存する。
         const TAMABEN_STUDY_MEMORY_COOKIE = 'tamaben_study_memory';
-        const tamabenStudyMemory = { grade: '', audience: 'child', subjects: [], weakUnits: [], goals: [] };
+        const tamabenStudyMemory = { grade: '', audience: 'child', subjects: [], learnedUnits: [], weakUnits: [], goals: [] };
+        function rememberStudyFactsFromMessage(message) {
+            const text = String(message || '').slice(0, 1200);
+            const addUnique = (arr, value, max) => { const v = String(value || '').trim().slice(0, 60); if (v && !arr.includes(v)) arr.unshift(v); return arr.slice(0, max); };
+            const grade = text.match(/((?:小学|小学校|小|中学|中学校|中|高校|高等学校|高)\s*[1-3１-３])\s*年?(?:生)?/);
+            if (grade) tamabenStudyMemory.grade = grade[1].replace(/\s/g, '').replace('小学校','小学').replace('中学校','中学').replace('高等学校','高校') + '年生';
+            const subjects = text.match(/数学|算数|英語|国語|理科|社会/g) || [];
+            if (/(習った|学習した|勉強した|授業でやった|終わった|学習中)/.test(text)) {
+                subjects.forEach(v => tamabenStudyMemory.subjects = addUnique(tamabenStudyMemory.subjects, v, 8));
+                const topic = text.match(/(?:習った|学習した|勉強した|授業でやった|終わった|学習中)(?:のは|内容は|単元は|ところは|範囲は)?[：は ]*([^。！!？?、]{2,45})/);
+                if (topic) tamabenStudyMemory.learnedUnits = addUnique(tamabenStudyMemory.learnedUnits, topic[1], 16);
+            }
+            if (/(苦手|難しい|わからない|分からない|できない|つまずく)/.test(text)) {
+                const topic = text.match(/([^。！!？?、]{1,35})(?:が|は)?(?:苦手|難しい|わからない|分からない|できない|つまずく)/);
+                if (topic) tamabenStudyMemory.weakUnits = addUnique(tamabenStudyMemory.weakUnits, topic[1], 12);
+            }
+            saveTamabenStudyMemory();
+        }
+        function getLearnerProgressContext() {
+            const today = new Date();
+            const dateLabel = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+            return [`分析基準日:${dateLabel}（日本の学校年度は通常4月開始）`, `登録学年:${String(userSettings?.grade || tamabenStudyMemory.grade || '未登録')}`, `会話から記録した学習済み内容:${(tamabenStudyMemory.learnedUnits || []).join(' / ') || '明確な記録なし'}`, `学習した教科:${(tamabenStudyMemory.subjects || []).join(' / ') || '明確な記録なし'}`, `苦手・未理解:${(tamabenStudyMemory.weakUnits || []).join(' / ') || '明確な記録なし'}`, `学習目標:${(tamabenStudyMemory.goals || []).join(' / ') || '明確な記録なし'}`, `今回のセッション会話記録（直近）:\n${(aiChatHistory || []).slice(-16).map(m => `${m.role === 'user' ? '学習者' : 'タマベンAI'}:${String(m.content || '').slice(0, 500)}`).join('\n') || '会話記録なし'}`].join('\n');
+        }
         function saveTamabenStudyMemory() {
             try {
                 const memory = {
                     grade: String(userSettings?.grade || '').slice(0, 30),
                     audience: (localStorage.getItem('tamaben_ai_audience_profile') || 'child') === 'adult' ? 'adult' : 'child',
                     subjects: (tamabenStudyMemory.subjects || []).filter(x => typeof x === 'string').slice(0, 8),
+                    learnedUnits: (tamabenStudyMemory.learnedUnits || []).filter(x => typeof x === 'string').slice(0, 16),
                     weakUnits: (tamabenStudyMemory.weakUnits || []).filter(x => typeof x === 'string').slice(0, 12),
                     goals: (tamabenStudyMemory.goals || []).filter(x => typeof x === 'string').slice(0, 8),
                     updatedAt: new Date().toISOString()
@@ -6360,6 +6383,7 @@ let isTamabenVoiceGuideEnabled = true;
                 tamabenStudyMemory.grade = String(data.grade || '').slice(0, 30);
                 tamabenStudyMemory.audience = data.audience === 'adult' ? 'adult' : 'child';
                 tamabenStudyMemory.subjects = Array.isArray(data.subjects) ? data.subjects.filter(x => typeof x === 'string').slice(0, 8) : [];
+                tamabenStudyMemory.learnedUnits = Array.isArray(data.learnedUnits) ? data.learnedUnits.filter(x => typeof x === 'string').slice(0, 16) : [];
                 tamabenStudyMemory.weakUnits = Array.isArray(data.weakUnits) ? data.weakUnits.filter(x => typeof x === 'string').slice(0, 12) : [];
                 tamabenStudyMemory.goals = Array.isArray(data.goals) ? data.goals.filter(x => typeof x === 'string').slice(0, 8) : [];
             } catch (_) {}
@@ -7944,6 +7968,7 @@ let isTamabenVoiceGuideEnabled = true;
             if (inputEl) inputEl.value = '';
             appendAiMessageBubble('user', question, question);
             aiChatHistory.push({ role: 'user', content: question });
+            rememberStudyFactsFromMessage(question);
             saveAiChatExcerptCookie();
 
             // AIエージェント操作：自然文の意図を判定し、サイト内の画面を直接操作する。
@@ -8036,13 +8061,17 @@ let isTamabenVoiceGuideEnabled = true;
                     const analysisPrompt = [
                         'あなたはタマベンの教材分析エージェントです。以下の実際のプリント本文を詳細に調べ、問題ごとに必要な前提知識・技能・語彙・文法・計算力・読解力を特定してください。',
                         getAiAudienceInstruction(),
+                        `【学習者の既習範囲・進度情報】\n${getLearnerProgressContext()}`,
+                        '既習範囲は会話で明言された内容・登録学年・日付・日本の一般的な年間指導順序から推定する。12月だから必ず特定単元まで習ったと決めつけず、確認済み事実・標準進度からの推定・未確認事項を区別する。学校や地域、授業進度の差を考慮する。',
                         target ? `対象プリント: ${target.title} / 登録学年:${target.grade} / 教科:${target.subject} / 単元:${target.unit || ''}` : '特定プリントが選択されていません。公開中教材のカタログ情報から候補を答えてください。',
                         digest ? `教材メタ情報: ${digest.prompt}` : '',
                         sourceText ? `【PDF全ページから抽出した本文】
 ${sourceText}` : 'PDF本文を取得できていません。メタ情報だけで問題番号や具体的な設問内容を捏造しないでください。',
                         catalogContext ? `【公開中教材のカタログ】
 ${catalogContext}` : '',
-                        '質問がプリント全体についてなら「このプリント全体が対象」と明言し、登録学年と実際のおすすめ学年を分けて結論を出す。質問が一部の問題についてなら、解ける可能性が高い問題番号だけを列挙し、それぞれ根拠と必要な既習事項を示す。判定は「解ける可能性が高い／一部の知識が必要／まだ難しい／本文不足で判定不可」に分類する。部分的に解ける場合は「何番の問題が解けます」と明確に答える。PDF本文に問題番号や設問内容がない場合は番号を作らない。学年は学校制度の一般的な進度を参考にした推定であり、個人差があることを添える。',
+                        TamabenAI.buildScannedMemorySummary() ? `【公開中教材のスキャン済み問題内容】\n${TamabenAI.buildScannedMemorySummary()}` : '教材の問題本文スキャン情報はありません。問題番号ごとの判断にはPDF本文の確認が必要です。',
+                        '学年だけを指定された質問では、公開中の全プリントから複数候補を比較する。各プリントの実際の問題本文・設問・必要な前提知識を確認し、学習者の既習範囲と問題単位で照合する。登録学年だけで推薦しない。プリント全体が適合する場合は「プリント全体」、一部だけの場合は「○○プリントの問○・問○だけ」と問題番号を明示する。各問題を「今の知識で解ける可能性が高い／一部未習の知識あり／まだ難しい／本文不足で判定不可」に分類し、理由と必要な既習事項を示す。問題番号はPDF本文で確認できた場合だけ使い、推測で作らない。',
+                        '短い教材要約しかない場合、問題単位の適合性を断定しない。PDF本文を確認できなければ「内容未確認」と明記する。',
                         'プリント上に丸を付ける操作は、問題番号と位置をPDFから確実に特定でき、誤認の恐れがない場合だけ実行する。座標を特定できない場合は丸を描かず、解ける問題番号の一覧だけを回答する。',
                         `ユーザーの質問: ${question}`
                     ].filter(Boolean).join('\n\n');
