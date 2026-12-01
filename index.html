@@ -2807,7 +2807,7 @@
                 if (!token || !userId) {
                     renderPendingVerificationNotice(email, rawId);
                     if (msgEl) {
-                        msgEl.textContent = `✓ ${email} に認証メールを送信しました。メール内の認証リンクを開いたあと、ログインして利用を開始してください（TAMABEN ID「@${rawId}」）。`;
+                        msgEl.textContent = `✓ ${email} 宛てに認証メールの送信処理を実行しました。届かない場合は迷惑メールフォルダやSupabaseのSMTP設定・送信制限をご確認ください。`;
                     }
                     return;
                 }
@@ -5320,23 +5320,21 @@
             if (target === '/koukou-nyushi/' || target === '/koukou-nyushi' || target === 'koukou-nyushi') {
                 target = '#nyushi';
             }
+            if (!target.startsWith('#') && !target.startsWith('/')) {
+                target = '#' + target;
+            }
             if (target.startsWith('#')) {
-                // Ensure pathname is root / if it had a lingering subpath
-                if (window.location.pathname !== '/' && !window.location.pathname.endsWith('index.html')) {
-                    try {
-                        history.replaceState(null, '', '/' + target);
-                    } catch(e) {
+                try {
+                    if (window.location.hash !== target) {
                         window.location.hash = target;
                     }
+                } catch (_) {}
+                if (typeof handleHashChange === 'function') {
                     handleHashChange(false, true);
-                    return;
                 }
-                if (window.location.hash === target) {
-                    handleHashChange(false, true);
-                } else {
-                    window.location.hash = target;
-                }
-            } else if (target.startsWith('/')) {
+                return;
+            }
+            if (target.startsWith('/')) {
                 if (target.includes('#')) {
                     const h = target.substring(target.indexOf('#'));
                     navigate(h);
@@ -5345,8 +5343,6 @@
                 } else {
                     window.location.href = target;
                 }
-            } else {
-                navigate('#' + target);
             }
         }
 
