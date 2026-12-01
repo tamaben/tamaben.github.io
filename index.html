@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -157,12 +157,12 @@
     <!-- Fonts（教科別正統フォント対応：国語明朝・社会/理科ゴシック・英語欧文・数学数式） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
     
     <!-- Scripts & Libs -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/lucide@latest"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
@@ -516,6 +516,59 @@
             display: none !important;
         }
 
+
+        /* デジタル演習画面：タマベンAIが右下から心地よく現れる */
+        @keyframes aiSproutIn {
+            0% { opacity: 0; transform: translate3d(34px, 42px, 0) scale(.72); clip-path: inset(45% 0 0 45% round 999px); }
+            62% { opacity: 1; transform: translate3d(-3px, -3px, 0) scale(1.035); clip-path: inset(0 0 0 0 round 999px); }
+            82% { transform: translate3d(1px, 1px, 0) scale(.99); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0 round 999px); }
+        }
+        .ai-sprout-button { transform-origin: bottom right; will-change: transform, opacity; }
+        .ai-sprout-button.is-sprouting { animation: aiSproutIn 720ms cubic-bezier(.2,.85,.25,1) both; }
+        .ai-sprout-button:not(.is-sprouting) { transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease, background-color 220ms ease; }
+        .ai-sprout-button:hover { transform: translateY(-2px) scale(1.025); box-shadow: 0 14px 28px rgba(15,23,42,.22); }
+        .ai-sprout-button:active { transform: scale(.96); }
+
+        /* タマベンAIパネル：起動ボタンを起点に、Apple風の自然な拡張で展開 */
+        #ai-slide-drawer {
+            transform-origin: var(--ai-origin-x, 100%) var(--ai-origin-y, 100%);
+            transform: scale(.08);
+            opacity: 0;
+            clip-path: inset(48% 0 0 48% round 28px);
+            visibility: hidden;
+            transition: none !important;
+            will-change: transform, opacity, clip-path;
+        }
+        #ai-slide-drawer.ai-drawer-opening {
+            visibility: visible;
+            animation: aiDrawerBloom 620ms cubic-bezier(.2,.82,.2,1) both;
+        }
+        #ai-slide-drawer.ai-drawer-open {
+            visibility: visible;
+            transform: scale(1);
+            opacity: 1;
+            clip-path: inset(0 0 0 0 round 16px);
+        }
+        #ai-slide-drawer.ai-drawer-closing {
+            visibility: visible;
+            animation: aiDrawerFold 360ms cubic-bezier(.4,0,1,1) both;
+            pointer-events: none;
+        }
+        @keyframes aiDrawerBloom {
+            0% { opacity: 0; transform: scale(.08); clip-path: inset(48% 0 0 48% round 28px); filter: blur(3px); }
+            58% { opacity: 1; transform: scale(1.025); clip-path: inset(0 0 0 0 round 16px); filter: blur(0); }
+            78% { transform: scale(.992); }
+            100% { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 16px); filter: blur(0); }
+        }
+        @keyframes aiDrawerFold {
+            0% { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 16px); }
+            100% { opacity: 0; transform: scale(.08); clip-path: inset(48% 0 0 48% round 28px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #ai-slide-drawer.ai-drawer-opening, #ai-slide-drawer.ai-drawer-closing { animation-duration: 1ms; }
+        }
+
         /* タマベンAI：教科別専用テキストフォント（PDF形式ではなくチャット内正統テキスト表示） */
         .ai-subject-english {
             font-family: 'Libre Baskerville', 'Times New Roman', 'Noto Sans JP', serif;
@@ -590,6 +643,55 @@
             }
         }
     </style>
+
+    <style>
+      /* Digital solve: consistent buttons and a clear selected state */
+      #digital-solve-modal button { min-height: 36px; }
+      #digital-solve-modal .ds-tool-btn {
+        box-sizing: border-box;
+        min-height: 40px;
+        padding: 8px 12px !important;
+        border: 2px solid #64748b !important;
+        border-radius: 12px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+        outline: none;
+        transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+      }
+      /* Selected: black background and white foreground, without an outer ring. */
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border: 2px solid #64748b !important;
+        box-shadow: none !important;
+      }
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] i,
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] svg {
+        color: #ffffff !important;
+        stroke: #ffffff !important;
+      }
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] svg * {
+        stroke: #ffffff !important;
+      }
+      #digital-solve-modal .ds-tool-btn[aria-pressed="true"] span {
+        border: 2px solid #ffffff !important;
+        box-sizing: border-box;
+      }
+      #digital-solve-modal .ds-tool-btn:hover:not([aria-pressed="true"]) { background: #f1f5f9 !important; }
+      #digital-solve-modal .ds-tool-btn:active { transform: scale(.98); }
+      #digital-solve-modal .ds-size-btn { min-width: 27px; height: 27px; padding: 0 5px; border-radius: 6px; color: #334155; font-size: 10px; font-weight: 800; background: #fff; border: 1px solid #cbd5e1; white-space: nowrap; }
+      #digital-solve-modal .ds-size-btn[aria-pressed="true"] { color: #fff; background: #0f172a; border-color: #0f172a; }
+      #ds-draw-canvas { touch-action: none; }
+      #digital-solve-modal button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+      #ds-stage.ds-slide-next { animation: dsSlideNext 220ms ease-out; }
+      #ds-stage.ds-slide-prev { animation: dsSlidePrev 220ms ease-out; }
+      @keyframes dsSlideNext { from { opacity: .55; transform: translateX(34px) scale(var(--ds-scale, 1)); } to { opacity: 1; } }
+      @keyframes dsSlidePrev { from { opacity: .55; transform: translateX(-34px) scale(var(--ds-scale, 1)); } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #ds-stage.ds-slide-next, #ds-stage.ds-slide-prev { animation: none; } }
+    </style>
+
 </head>
 <body class="font-sans antialiased text-ink selection:bg-[#0f172a] selection:text-white">
 
@@ -749,8 +851,7 @@
                             <div class="flex items-center gap-1.5">
                                 <label for="material-filter" class="text-xs font-semibold text-ink-muted">表示:</label>
                                 <select id="material-filter" class="bg-white border border-[#cbd5e1] rounded-lg px-3 py-1.5 text-xs font-bold text-ink outline-none cursor-pointer focus:border-[#0f172a] shadow-sm" onchange="onMaterialFilterChange()">
-                                    <option value="available" selected>今すぐ印刷可能のみ</option>
-                                    <option value="all">すべて表示</option>
+                                    <option value="available" selected>公開中のプリントのみ</option>
                                 </select>
                             </div>
                         </div>
@@ -1567,7 +1668,7 @@
     </footer>
 
     <!-- 右下スライド呼び出し：タマベンAI トリガー＆ドロワー -->
-    <button type="button" id="ai-fab-trigger" onclick="toggleAiSlideDrawer()" aria-label="タマベンAIを開く" class="fixed right-0 bottom-20 md:bottom-6 z-[78] flex items-center gap-1.5 bg-[#0f172a] hover:bg-[#334155] text-white pl-3.5 pr-3 py-2.5 rounded-l-2xl shadow-lg border border-r-0 border-[#e2e8f0] transition-all duration-200 hover:pr-4 active:scale-95 cursor-pointer">
+    <button type="button" id="ai-fab-trigger" onclick="toggleAiSlideDrawer(this)" aria-label="タマベンAIを開く" class="fixed right-0 bottom-20 md:bottom-6 z-[78] flex items-center gap-1.5 bg-[#0f172a] hover:bg-[#334155] text-white pl-3.5 pr-3 py-2.5 rounded-l-2xl shadow-lg border border-r-0 border-[#e2e8f0] transition-all duration-200 hover:pr-4 active:scale-95 cursor-pointer">
         <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
         <span class="text-xs font-bold tracking-tight whitespace-nowrap">タマベンAI</span>
         <i data-lucide="chevron-left" class="w-3.5 h-3.5 opacity-75 shrink-0"></i>
@@ -1589,6 +1690,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+                <select id="ai-audience-profile" aria-label="利用者プロフィール" onchange="saveAiAudienceProfile(this.value)" class="max-w-[112px] text-[10px] font-bold border border-[#e2e8f0] rounded-lg px-1.5 py-1 bg-white text-ink">
+                    <option value="child">子ども</option>
+                    <option value="guardian">保護者・大人</option>
+                </select>
                 <button type="button" id="ai-voice-toggle-drawer" onclick="toggleTamabenVoiceGuide()" title="音声説明のON/OFF" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-[#0f172a] text-white border border-[#0f172a] transition-colors">
                     <i data-lucide="volume-2" class="w-3 h-3"></i><span>音声案内 ON</span>
                 </button>
@@ -1870,6 +1975,11 @@
 
     <!-- 全画面「デジタルで解く」モード（Apple Pencil・ピンチ拡大縮小対応） -->
     <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-[#f8fafc] flex flex-col select-none overflow-hidden" style="touch-action: none;">
+        <!-- デジタルで解く画面専用：右下のタマベンAIボタン -->
+        <button type="button" onclick="openAiFromDigitalSolve(this)" aria-label="タマベンAIを開く" class="ai-sprout-button fixed right-4 bottom-16 sm:right-6 sm:bottom-6 z-[145] flex items-center gap-2 rounded-full bg-[#0f172a] hover:bg-[#334155] text-white px-4 py-3 shadow-xl border border-white/20">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span class="text-xs font-bold whitespace-nowrap">タマベンAI</span>
+        </button>
         <!-- 上部フローティングツールバー -->
         <div class="bg-white text-[#0f172a] border-b border-[#e2e8f0] px-2 sm:px-5 py-2 flex items-center justify-between gap-1 z-30 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
@@ -1878,32 +1988,43 @@
                     <span>閉じる</span>
                 </button>
                 <div class="hidden sm:block truncate">
-                    <span id="ds-title" class="text-xs font-bold text-neutral-200 truncate block">プリント演習</span>
+                    <span id="ds-title" class="text-xs font-bold text-[#0f172a] truncate block">プリント演習</span>
                 </div>
             </div>
 
             <!-- ペンツール群 -->
             <div class="flex flex-1 items-center justify-end gap-1 overflow-x-auto no-scrollbar py-0.5 min-w-0">
-                <button type="button" onclick="setDsTool('black')" id="ds-tool-black" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-neutral-900 text-[11px] font-black inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#0f172a] border border-[#64748b]"></span>黒
+                <button type="button" onclick="setDsTool('black')" id="ds-tool-black" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-[#0f172a] border-2 border-[#64748b] text-[11px] font-black inline-flex items-center gap-1 shrink-0">
+                    <span class="w-3 h-3 rounded-full bg-[#0f172a] border border-[#64748b]"></span>黒
                 </button>
-                <button type="button" onclick="setDsTool('red')" id="ds-tool-red" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-[#f8fafc] text-[#0f172a] border border-[#e2e8f0] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-ink"></span>赤
+                <button type="button" onclick="setDsTool('red')" id="ds-tool-red" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-[#0f172a] border-2 border-[#64748b] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <span class="w-3 h-3 rounded-full bg-[#dc2626] border border-[#7f1d1d]"></span>赤
                 </button>
-                <button type="button" onclick="setDsTool('blue')" id="ds-tool-blue" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-[#f8fafc] text-[#0f172a] border border-[#e2e8f0] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-ink"></span>青
+                <button type="button" onclick="setDsTool('blue')" id="ds-tool-blue" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-[#0f172a] border-2 border-[#64748b] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <span class="w-3 h-3 rounded-full bg-[#2563eb] border border-[#1e3a8a]"></span>青
                 </button>
-                <button type="button" onclick="setDsTool('marker')" id="ds-tool-marker" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-[#f8fafc] text-[#0f172a] border border-[#e2e8f0] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>蛍光
+                <div class="flex items-center gap-1 shrink-0 rounded-lg bg-slate-100 px-1.5 py-1" role="group" aria-label="ペンの太さ">
+                    <span class="text-[10px] font-bold text-slate-500 mr-0.5">太さ</span>
+                    <button type="button" onclick="setDsPenSize(1)" id="ds-size-1" class="ds-size-btn" aria-label="細さ1ピクセル">細</button>
+                    <button type="button" onclick="setDsPenSize(2)" id="ds-size-2" class="ds-size-btn" aria-label="太さ2ピクセル">中</button>
+                    <button type="button" onclick="setDsPenSize(3.5)" id="ds-size-3-5" class="ds-size-btn" aria-label="太さ3.5ピクセル">太</button>
+                    <button type="button" onclick="setDsPenSize(5)" id="ds-size-5" class="ds-size-btn" aria-label="太さ5ピクセル">極太</button>
+                    <button type="button" onclick="setDsPenSize(8)" id="ds-size-8" class="ds-size-btn" aria-label="太さ8ピクセル">特太</button>
+                </div>
+                <button type="button" onclick="setDsTool('marker')" id="ds-tool-marker" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-white text-[#0f172a] border-2 border-[#64748b] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                    <span class="w-3 h-3 rounded-sm bg-[#facc15] border border-[#a16207]"></span>蛍光
                 </button>
                 <button type="button" onclick="setDsTool('eraser')" id="ds-tool-eraser" class="ds-tool-btn px-2.5 py-1.5 rounded-lg bg-[#f8fafc] text-[#64748b] border border-[#e2e8f0] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
-                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i>消しゴム
+                    <i data-lucide="eraser" class="w-3.5 h-3.5 text-[#334155]"></i>消しゴム
                 </button>
-                <div class="w-px h-5 bg-neutral-700 mx-0.5 shrink-0"></div>
-                <button type="button" onclick="undoDsStroke()" title="1つ戻す" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[#0f172a] shrink-0">
+                <div class="w-px h-5 bg-[#94a3b8] mx-0.5 shrink-0"></div>
+                <button type="button" onclick="undoDsStroke()" title="元に戻す（2本指タップ）" aria-label="元に戻す" class="px-2 py-1.5 rounded-lg bg-white hover:bg-[#f1f5f9] text-[#0f172a] border-2 border-[#64748b] shrink-0">
                     <i data-lucide="undo-2" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="clearDsCanvas()" title="このページの書き込みを全消去" class="px-2 py-1.5 rounded-lg bg-neutral-800 hover:bg-[#f8fafc] text-[#0f172a] border border-[#e2e8f0] text-[10.5px] font-bold shrink-0">
+                <button type="button" onclick="redoDsStroke()" title="やり直す（3本指タップ）" aria-label="やり直す" class="px-2 py-1.5 rounded-lg bg-white hover:bg-[#f1f5f9] text-[#0f172a] border-2 border-[#64748b] shrink-0">
+                    <i data-lucide="redo-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="clearDsCanvas()" title="このページの書き込みを全消去" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#f1f5f9] text-[#0f172a] border-2 border-[#64748b] text-[10.5px] font-bold shrink-0">
                     全消去
                 </button>
             </div>
@@ -1913,11 +2034,11 @@
                 <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 rounded-lg bg-[#0f172a] hover:bg-[#334155] text-white" title="縮小">
                     <i data-lucide="zoom-out" class="w-4 h-4"></i>
                 </button>
-                <span id="ds-zoom-label" class="text-[11px] font-mono font-bold text-neutral-300 w-11 text-center">100%</span>
+                <span id="ds-zoom-label" class="text-[11px] font-mono font-bold text-[#0f172a] w-11 text-center">100%</span>
                 <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 rounded-lg bg-[#0f172a] hover:bg-[#334155] text-white" title="拡大">
                     <i data-lucide="zoom-in" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[10.5px] font-bold text-neutral-300 ml-1">
+                <button type="button" onclick="resetDsTransform()" class="px-2 py-1.5 rounded-lg bg-white hover:bg-[#f1f5f9] border-2 border-[#64748b] text-[10.5px] font-bold text-[#0f172a] ml-1">
                     画面に合わせる
                 </button>
             </div>
@@ -1925,36 +2046,28 @@
 
         <!-- プリント用紙ビューポート（画面いっぱい表示・拡大縮小＆ペン描画エリア） -->
         <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-[#f8fafc]">
-            <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: min(92vw, calc((100vh - 110px) * 0.707)); aspect-ratio: 1 / 1.414;">
-                <i data-lucide="loader-2" id="ds-loader" class="w-8 h-8 animate-spin text-neutral-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"></i>
+            <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: 1px; aspect-ratio: 1 / 1.414;">
                 <canvas id="ds-bg-canvas" class="w-full h-full block pointer-events-none"></canvas>
                 <canvas id="ds-draw-canvas" class="absolute inset-0 w-full h-full z-20 cursor-crosshair" style="touch-action: none;"></canvas>
             </div>
 
             <!-- スマホ・タブレット用 右下コンパクトズーム操作 -->
             <div class="md:hidden absolute bottom-14 right-3 z-30 flex items-center gap-1 bg-[#f8fafc]/90 border border-neutral-700 rounded-xl p-1 shadow-lg">
-                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 text-white active:scale-90"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
-                <span id="ds-zoom-label-mobile" class="text-[10.5px] font-mono font-bold text-white px-1">100%</span>
-                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 text-white active:scale-90"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 text-[10px] font-bold text-neutral-300 border-l border-neutral-700">リセット</button>
+                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 text-[#0f172a] rounded-md border border-[#64748b] bg-white active:scale-90"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+                <span id="ds-zoom-label-mobile" class="text-[10.5px] font-mono font-bold text-[#0f172a] px-1">100%</span>
+                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 text-[#0f172a] rounded-md border border-[#64748b] bg-white active:scale-90"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 text-[10px] font-bold text-[#0f172a] border-l border-[#64748b]">リセット</button>
             </div>
         </div>
 
-        <!-- 下部ページ切り替えバー -->
-        <div class="bg-[#ffffff]/95 text-[#0f172a] border-t border-[#e2e8f0] px-4 py-2 flex items-center justify-between gap-2 z-30 shrink-0 text-xs">
-            <button type="button" id="ds-prev-btn" onclick="changeDsPage(-1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-[#0f172a] border border-[#e2e8f0] disabled:opacity-35 font-bold inline-flex items-center gap-1">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i> 前のページ
-            </button>
-
-            <div class="flex items-center gap-2">
+        <!-- 下部ページ情報（ページ移動は用紙上のスワイプ操作） -->
+        <div class="bg-[#ffffff]/95 text-[#0f172a] border-t border-[#e2e8f0] px-3 py-2 flex items-center justify-center gap-2 z-30 shrink-0 text-xs">
+            <div class="flex items-center justify-center flex-wrap gap-2">
                 <span id="ds-page-badge" class="px-2.5 py-0.5 rounded bg-[#0f172a] text-white text-[10.5px] font-bold">基本問題</span>
-                <span id="ds-page-counter" class="font-mono text-xs text-neutral-300">1 / 1</span>
-                <span class="hidden sm:inline text-[10px] text-neutral-400 ml-2">スマホは指で、タブレットはペンで書き込めます</span>
+                <span id="ds-problem-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold" aria-live="polite">問題 0 / 0</span>
+                <span id="ds-answer-counter" class="px-2 py-1 rounded-md bg-[#e2e8f0] text-[#0f172a] font-mono text-[10.5px] font-bold" aria-live="polite">答え 0 / 0</span>
+                <span class="text-[10px] text-neutral-500 ml-1">2本指で左右にスライドしてページ移動</span>
             </div>
-
-            <button type="button" id="ds-next-btn" onclick="changeDsPage(1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-100 text-[#0f172a] border border-[#e2e8f0] disabled:opacity-35 font-bold inline-flex items-center gap-1">
-                次のページ <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
         </div>
     </div>
 
@@ -2538,11 +2651,17 @@
                 syncSearchUnits();
                 renderPopularUnits();
                 handleHashChange(false, false);
+                if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
+                    setTimeout(() => { try { TamabenAI.startBackgroundPrintScan(true); } catch(_) {} }, 1200);
+                }
             } else if (dataChanged) {
                 syncAiCatalogFromMaterials();
                 buildSubjectChips();
                 syncSearchUnits();
                 renderPopularUnits();
+                if (window.TamabenAI && typeof TamabenAI.startBackgroundPrintScan === 'function') {
+                    setTimeout(() => { try { TamabenAI.startBackgroundPrintScan(true); } catch(_) {} }, 1200);
+                }
                 const hash = window.location.hash || '#home';
                 if (hash === '#home' || hash === '') {
                     renderMaterials();
@@ -3255,10 +3374,8 @@
                 const matchUnitChip = activeUnitFilter ? (item.unit === activeUnitFilter || item.title.includes(activeUnitFilter)) : true;
                 
                 const hasAnyMaterial = hasAnyPrintable(item);
-                let matchFilter = true;
-                if (filterValue === 'available') matchFilter = hasAnyMaterial;
-                if (filterValue === 'unavailable') matchFilter = !hasAnyMaterial;
-                return matchTab && matchSubjectChip && matchUnitChip && matchFilter;
+                // 準備中・未公開の教材は一覧に表示しない。
+                return matchTab && matchSubjectChip && matchUnitChip && hasAnyMaterial;
             });
 
             const recommendedIds = renderCatalogRecommendedSection(filtered);
@@ -3401,6 +3518,7 @@
             ];
 
             pdfCarouselSlides = [];
+            dsStorageKey = getDsStorageKey(item);
 
             for (const sec of sections) {
                 const hasUrl = sec.url && sec.url !== '#' && sec.url.trim() !== '';
@@ -3458,8 +3576,17 @@
             }
 
             pdfCarouselCurrentIndex = 0;
+            const savedDsSession = loadDsSession();
+            if (savedDsSession) {
+                pdfCarouselCurrentIndex = Math.max(0, Math.min(savedDsSession.currentIndex || 0, pdfCarouselSlides.length - 1));
+                dsCurrentIndex = pdfCarouselCurrentIndex;
+            }
             renderCarouselSlides(item);
             initSwipeGestures();
+            // 前回デジタルで解いていた場合は、同じ教材・ページで演習画面を復元する。
+            if (savedDsSession && savedDsSession.wasOpen) {
+                requestAnimationFrame(() => openDigitalSolveMode());
+            }
         }
 
         function renderCarouselSlides(item) {
@@ -4912,15 +5039,85 @@
            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
         let dsCurrentIndex = 0;
         let dsCurrentTool = 'black';
+        let dsPenSize = 2.6;
         let dsZoom = 1;
         let dsPanX = 0;
         let dsPanY = 0;
         let dsPointer = null;
         let dsPointers = new Map();
+        let dsPendingTouchStroke = null;
+        // Apple Pencilで操作した直後は指入力を一時ロックする（ミスタッチ防止）。
+        let dsPencilLastUsedAt = 0;
+        const DS_PENCIL_FINGER_LOCK_MS = 5000;
+        const DS_FINGER_DRAW_HOLD_MS = 280;
         let dsGesture = null;
         let dsStrokeHistory = new Map();
+        let dsRedoHistory = new Map();
         let dsActiveStroke = null;
+        let dsGestureTap = null;
         let dsCanvasReady = false;
+        let dsStoredStrokesNeedScale = false;
+        let dsStorageKey = '';
+        const DS_SAVE_DAYS = 30;
+        const DS_SAVE_MS = DS_SAVE_DAYS * 24 * 60 * 60 * 1000;
+
+        function getDsStorageKey(item) {
+            const identity = item && (item.id || item.slug || item.title) || location.pathname;
+            return `tamaben:digital-solve:v1:${String(identity)}`;
+        }
+
+        function saveDsSession() {
+            if (!dsStorageKey) return;
+            const canvas = document.getElementById('ds-draw-canvas');
+            const width = Math.max(1, canvas ? canvas.width : 1);
+            const height = Math.max(1, canvas ? canvas.height : 1);
+            const strokes = {};
+            dsStrokeHistory.forEach((list, index) => {
+                strokes[index] = (list || []).map(stroke => ({
+                    style: { ...stroke.style, width: stroke.style.width / width },
+                    points: (stroke.points || []).map(pt => ({ x: pt.x / width, y: pt.y / height }))
+                }));
+            });
+            const payload = {
+                version: 1,
+                savedAt: Date.now(),
+                expiresAt: Date.now() + DS_SAVE_MS,
+                wasOpen: !document.getElementById('digital-solve-modal')?.classList.contains('hidden'),
+                currentIndex: dsCurrentIndex,
+                currentTool: dsCurrentTool,
+                strokes
+            };
+            try { localStorage.setItem(dsStorageKey, JSON.stringify(payload)); }
+            catch (err) { console.warn('[Tamaben] Could not save digital solve data:', err); }
+        }
+
+        function loadDsSession() {
+            if (!dsStorageKey) return null;
+            try {
+                const raw = localStorage.getItem(dsStorageKey);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (!data || data.version !== 1 || !data.expiresAt || Date.now() > data.expiresAt) {
+                    localStorage.removeItem(dsStorageKey);
+                    return null;
+                }
+                dsStrokeHistory = new Map();
+                dsStoredStrokesNeedScale = true;
+                Object.entries(data.strokes || {}).forEach(([index, list]) => {
+                    dsStrokeHistory.set(Number(index), (list || []).map(stroke => ({
+                        style: { ...stroke.style, width: (stroke.style?.width || 0) },
+                        points: (stroke.points || []).map(pt => ({ x: pt.x, y: pt.y }))
+                    })));
+                });
+                dsRedoHistory = new Map();
+                dsCurrentTool = data.currentTool || 'black';
+                dsCurrentIndex = Math.max(0, Math.min(Number(data.currentIndex) || 0, Math.max(0, pdfCarouselSlides.length - 1)));
+                return data;
+            } catch (err) {
+                console.warn('[Tamaben] Could not load digital solve data:', err);
+                return null;
+            }
+        }
 
         function openDigitalSolveMode() {
             const modal = document.getElementById('digital-solve-modal');
@@ -4930,8 +5127,16 @@
                 return;
             }
             dsCurrentIndex = Math.max(0, Math.min(pdfCarouselCurrentIndex || 0, pdfCarouselSlides.length - 1));
+            const savedSession = loadDsSession();
+            if (savedSession) dsCurrentIndex = Math.max(0, Math.min(savedSession.currentIndex || 0, pdfCarouselSlides.length - 1));
             dsZoom = 1; dsPanX = 0; dsPanY = 0;
             modal.classList.remove('hidden');
+            const aiFab = modal.querySelector('.ai-sprout-button');
+            if (aiFab) {
+                aiFab.classList.remove('is-sprouting');
+                void aiFab.offsetWidth;
+                aiFab.classList.add('is-sprouting');
+            }
             document.body.dataset.dsPreviousOverflow = document.body.style.overflow || '';
             document.body.style.overflow = 'hidden';
             const slide = pdfCarouselSlides[dsCurrentIndex];
@@ -4939,11 +5144,14 @@
             if (title) title.textContent = slide ? slide.label : 'プリント演習';
             dsCanvasReady = false;
             requestAnimationFrame(() => {
+                fitDsStageToViewport();
                 resizeDsCanvas();
                 renderDsPage();
                 bindDsCanvas();
+                setDsTool(dsCurrentTool);
                 updateDsControls();
                 if (window.lucide) lucide.createIcons();
+                saveDsSession();
             });
         }
 
@@ -4951,7 +5159,21 @@
             const modal = document.getElementById('digital-solve-modal');
             if (modal) modal.classList.add('hidden');
             document.body.style.overflow = document.body.dataset.dsPreviousOverflow || '';
-            dsPointers.clear(); dsPointer = null; dsGesture = null; dsActiveStroke = null;
+            dsPointers.clear(); dsPointer = null; dsGesture = null; dsGestureTap = null; dsActiveStroke = null;
+            saveDsSession();
+        }
+
+        // 用紙サイズは端末画面ではなく、教材表示タブ（ds-viewport）の実寸から算出する。
+        function fitDsStageToViewport() {
+            const viewport = document.getElementById('ds-viewport');
+            const stage = document.getElementById('ds-stage');
+            if (!viewport || !stage) return;
+            const availableWidth = Math.max(1, viewport.clientWidth - 24);
+            const availableHeight = Math.max(1, viewport.clientHeight - 24);
+            const pageRatio = 210 / 297; // A4縦。教材表示領域内に全体を収める。
+            const width = Math.floor(Math.min(availableWidth, availableHeight * pageRatio));
+            stage.style.width = `${Math.max(1, width)}px`;
+            stage.style.height = `${Math.floor(width / pageRatio)}px`;
         }
 
         function resizeDsCanvas() {
@@ -4961,22 +5183,38 @@
             if (!stage || !draw || !bg) return;
             const rect = stage.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            [draw, bg].forEach(c => {
-                const w = Math.max(1, Math.round(rect.width * dpr));
-                const h = Math.max(1, Math.round(rect.height * dpr));
-                if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-            });
+            // PDF背景は最大ズーム(3x)でも鮮明さを保てる解像度で保持する。
+            // 書き込みキャンバスは従来どおり端末DPRに合わせ、描画負荷を抑える。
+            const bgFactor = dpr * 3;
+            const drawW = Math.max(1, Math.round(rect.width * dpr));
+            const drawH = Math.max(1, Math.round(rect.height * dpr));
+            const bgW = Math.max(1, Math.round(rect.width * bgFactor));
+            const bgH = Math.max(1, Math.round(rect.height * bgFactor));
+            if (draw.width !== drawW || draw.height !== drawH) {
+                draw.width = drawW; draw.height = drawH;
+            }
+            if (bg.width !== bgW || bg.height !== bgH) {
+                bg.width = bgW; bg.height = bgH;
+            }
         }
 
         async function renderDsPage() {
             const slide = pdfCarouselSlides[dsCurrentIndex];
             const bg = document.getElementById('ds-bg-canvas');
             const draw = document.getElementById('ds-draw-canvas');
-            const loader = document.getElementById('ds-loader');
             const stage = document.getElementById('ds-stage');
             if (!slide || !bg || !draw || !stage) return;
-            if (loader) loader.classList.remove('hidden');
+            fitDsStageToViewport();
             resizeDsCanvas();
+            if (dsStoredStrokesNeedScale) {
+                const drawCanvas = document.getElementById('ds-draw-canvas');
+                const w = Math.max(1, drawCanvas.width), h = Math.max(1, drawCanvas.height);
+                dsStrokeHistory.forEach(list => list.forEach(stroke => {
+                    stroke.style.width *= w;
+                    stroke.points.forEach(pt => { pt.x *= w; pt.y *= h; });
+                }));
+                dsStoredStrokesNeedScale = false;
+            }
             const ctx = bg.getContext('2d');
             ctx.clearRect(0, 0, bg.width, bg.height);
             try {
@@ -4985,9 +5223,14 @@
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
                     const rect = stage.getBoundingClientRect();
                     const base = page.getViewport({ scale: 1 });
-                    const scale = Math.min(rect.width / base.width, rect.height / base.height) * dpr;
+                    // 元PDFから直接、最大3倍ズーム相当の高解像度で描画する。
+                    const scale = Math.min(rect.width / base.width, rect.height / base.height) * dpr * 3;
                     const viewport = page.getViewport({ scale });
-                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    await page.render({
+                        canvasContext: ctx,
+                        viewport,
+                        intent: 'display'
+                    }).promise;
                 } else {
                     const source = document.querySelector(`#pdf-carousel-track > :nth-child(${dsCurrentIndex + 1}) canvas`);
                     if (source) ctx.drawImage(source, 0, 0, bg.width, bg.height);
@@ -5001,10 +5244,77 @@
                 console.warn('[Tamaben] Digital solve page render failed:', err);
             }
             restoreDsStrokes();
-            if (loader) loader.classList.add('hidden');
             const title = document.getElementById('ds-title');
             if (title) title.textContent = slide.label || 'プリント演習';
             updateDsControls();
+        }
+
+        // Trackpad gesture recognition: horizontal two-finger swipes change pages;
+        // vertical scrolling and pinch-to-zoom are deliberately left untouched.
+        let dsTrackpadSwipeDelta = 0;
+        let dsTrackpadSwipeLastAt = 0;
+        let dsTrackpadSwipeLastSign = 0;
+        let dsTrackpadSwipeLockUntil = 0;
+        let dsTrackpadSwipeResetTimer = null;
+
+        function resetDsTrackpadSwipe() {
+            dsTrackpadSwipeDelta = 0;
+            dsTrackpadSwipeLastAt = 0;
+            dsTrackpadSwipeLastSign = 0;
+            if (dsTrackpadSwipeResetTimer) {
+                clearTimeout(dsTrackpadSwipeResetTimer);
+                dsTrackpadSwipeResetTimer = null;
+            }
+        }
+
+        function handleDsTrackpadWheel(e) {
+            const modal = document.getElementById('digital-solve-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+
+            // Ctrl/Meta + wheel is a trackpad pinch gesture. Never treat it as page navigation.
+            if (e.ctrlKey || e.metaKey) {
+                resetDsTrackpadSwipe();
+                return;
+            }
+
+            const viewport = document.getElementById('ds-viewport');
+            const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? Math.max(1, viewport?.clientWidth || 800) : 1);
+            const dx = e.deltaX * unit;
+            const dy = e.deltaY * unit;
+            const ax = Math.abs(dx), ay = Math.abs(dy);
+            const now = performance.now();
+
+            // Reject vertical and ambiguous diagonal scrolls. They remain normal scrolls.
+            // Horizontal intent needs a clear axis preference and a minimum movement.
+            const horizontalIntent = ax >= 3 && ax >= ay * 1.18;
+            if (!horizontalIntent) {
+                resetDsTrackpadSwipe();
+                return;
+            }
+
+            // Capture horizontal trackpad motion so it cannot scroll the surrounding page
+            // or trigger browser back/forward. Only navigate after enough accumulated travel.
+            e.preventDefault();
+            if (now < dsTrackpadSwipeLockUntil) return;
+
+            const sign = Math.sign(dx);
+            if (now - dsTrackpadSwipeLastAt > 420 || (dsTrackpadSwipeLastSign && sign !== dsTrackpadSwipeLastSign)) {
+                dsTrackpadSwipeDelta = 0;
+            }
+            dsTrackpadSwipeLastAt = now;
+            dsTrackpadSwipeLastSign = sign;
+            dsTrackpadSwipeDelta += dx;
+
+            if (dsTrackpadSwipeResetTimer) clearTimeout(dsTrackpadSwipeResetTimer);
+            dsTrackpadSwipeResetTimer = setTimeout(resetDsTrackpadSwipe, 220);
+
+            // A single deliberate horizontal gesture advances exactly one page.
+            if (Math.abs(dsTrackpadSwipeDelta) >= 65) {
+                const direction = dsTrackpadSwipeDelta < 0 ? 1 : -1;
+                resetDsTrackpadSwipe();
+                dsTrackpadSwipeLockUntil = now + 650;
+                changeDsPage(direction);
+            }
         }
 
         function bindDsCanvas() {
@@ -5016,6 +5326,12 @@
             canvas.addEventListener('pointerup', dsPointerUp);
             canvas.addEventListener('pointercancel', dsPointerUp);
             canvas.addEventListener('lostpointercapture', dsPointerUp);
+            // Wheel events bubble from the canvas to the viewport; bind once to the full workspace.
+            const viewport = document.getElementById('ds-viewport');
+            if (viewport && viewport.dataset.wheelBound !== '1') {
+                viewport.addEventListener('wheel', handleDsTrackpadWheel, { passive: false });
+                viewport.dataset.wheelBound = '1';
+            }
             dsCanvasReady = true;
         }
 
@@ -5027,49 +5343,78 @@
 
         function dsPointerDown(e) {
             const canvas = e.currentTarget;
+            const now = performance.now();
+            // Pencil使用後5秒間は指入力を無効化。Apple Pencilだけで書き込める状態にする。
+            if (e.pointerType === 'touch' && now - dsPencilLastUsedAt < DS_PENCIL_FINGER_LOCK_MS) return;
             e.preventDefault();
-            dsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+            dsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, startX: e.clientX, startY: e.clientY, downAt: now });
             try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            if (dsGestureTap) dsGestureTap.maxPointers = Math.max(dsGestureTap.maxPointers, dsPointers.size);
             if (dsPointers.size >= 2) {
+                // マルチタッチ開始時は描画・描画待ちを必ず破棄。
+                dsPendingTouchStroke = null;
                 dsActiveStroke = null;
+                restoreDsStrokes();
                 const pts = [...dsPointers.values()];
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 dsGesture = { distance: Math.hypot(dx, dy), zoom: dsZoom, panX: dsPanX, panY: dsPanY,
-                    centerX: (pts[0].x + pts[1].x) / 2, centerY: (pts[0].y + pts[1].y) / 2 };
+                    centerX: (pts[0].x + pts[1].x) / 2, centerY: (pts[0].y + pts[1].y) / 2,
+                    lastCenterX: (pts[0].x + pts[1].x) / 2, lastCenterY: (pts[0].y + pts[1].y) / 2,
+                    startZoom: dsZoom, startedAt: now, maxPointers: dsPointers.size, moved: false };
+                return;
+            }
+            dsGestureTap = { startedAt: now, maxPointers: 1, moved: false };
+            // Apple Pencil / mouseは即時描画。Pencil使用後は5秒間、指の操作を受け付けない。
+            if (e.pointerType === 'pen') dsPencilLastUsedAt = now;
+            if (e.pointerType === 'touch') {
+                // 指は長押ししてから動かした場合だけ描画。短いスワイプは描画せず、
+                // スクロール／ページ操作として扱う。
+                dsPendingTouchStroke = { pointerId: e.pointerId, start: dsPoint(e), style: getDsStrokeStyle(Math.min(window.devicePixelRatio || 1, 2)), startedAt: now };
+                dsActiveStroke = null;
                 return;
             }
             const pt = dsPoint(e);
-            const ctx = canvas.getContext('2d');
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const style = getDsStrokeStyle(dpr);
-            dsActiveStroke = { points: [pt], style };
-            ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-            ctx.globalCompositeOperation = style.composite || 'source-over';
-            ctx.strokeStyle = style.color; ctx.lineWidth = style.width;
-            ctx.beginPath(); ctx.arc(pt.x, pt.y, style.width / 2, 0, Math.PI * 2); ctx.fillStyle = style.color; ctx.fill(); ctx.restore();
+            dsActiveStroke = { points: [pt], style: getDsStrokeStyle(dpr) };
         }
 
         function getDsStrokeStyle(dpr) {
             if (dsCurrentTool === 'eraser') return { color: '#000', width: 22 * dpr, composite: 'destination-out' };
             if (dsCurrentTool === 'marker') return { color: 'rgba(250,204,21,0.30)', width: 13 * dpr };
-            if (dsCurrentTool === 'red') return { color: '#dc2626', width: 2.6 * dpr };
-            if (dsCurrentTool === 'blue') return { color: '#2563eb', width: 2.6 * dpr };
-            return { color: '#0f172a', width: 2.6 * dpr };
+            if (dsCurrentTool === 'red') return { color: '#dc2626', width: dsPenSize * dpr };
+            if (dsCurrentTool === 'blue') return { color: '#2563eb', width: dsPenSize * dpr };
+            return { color: '#0f172a', width: dsPenSize * dpr };
         }
 
         function dsPointerMove(e) {
             if (!dsPointers.has(e.pointerId)) return;
             e.preventDefault();
-            dsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+            const oldPointer = dsPointers.get(e.pointerId);
+            if (oldPointer && Math.hypot(e.clientX-oldPointer.startX, e.clientY-oldPointer.startY) > 8) { if (dsGestureTap) dsGestureTap.moved = true; if (dsGesture) dsGesture.moved = true; }
+            dsPointers.set(e.pointerId, { ...oldPointer, x: e.clientX, y: e.clientY, type: e.pointerType });
             if (dsPointers.size >= 2 && dsGesture) {
                 const pts = [...dsPointers.values()];
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 const dist = Math.max(1, Math.hypot(dx, dy));
-                dsZoom = Math.max(0.65, Math.min(3, dsGesture.zoom * dist / Math.max(1, dsGesture.distance)));
+                dsZoom = Math.max(0.65, Math.min(3.5, dsGesture.zoom * dist / Math.max(1, dsGesture.distance)));
                 const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
                 dsPanX = dsGesture.panX + (cx - dsGesture.centerX);
                 dsPanY = dsGesture.panY + (cy - dsGesture.centerY);
+                dsGesture.lastCenterX = cx;
+                dsGesture.lastCenterY = cy;
                 applyDsTransform(); return;
+            }
+            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
+                if (dsPointers.size > 1) { dsPendingTouchStroke = null; return; }
+                const pendingPoint = dsPoint(e);
+                const moved = Math.hypot(pendingPoint.x - dsPendingTouchStroke.start.x, pendingPoint.y - dsPendingTouchStroke.start.y);
+                const held = performance.now() - dsPendingTouchStroke.startedAt >= DS_FINGER_DRAW_HOLD_MS;
+                if (moved >= 8 && held) {
+                    dsActiveStroke = { points: [dsPendingTouchStroke.start], style: dsPendingTouchStroke.style };
+                    dsPendingTouchStroke = null;
+                } else {
+                    return;
+                }
             }
             if (!dsActiveStroke) return;
             const canvas = e.currentTarget, ctx = canvas.getContext('2d'), pt = dsPoint(e);
@@ -5082,13 +5427,47 @@
         }
 
         function dsPointerUp(e) {
-            if (dsActiveStroke && dsActiveStroke.points.length) {
+            const released = dsPointers.get(e.pointerId);
+            if (!released) return; // 無効化中の指入力など、未登録pointerは無視
+            const multiGesture = dsPointers.size >= 2 || (dsGesture && dsGesture.maxPointers >= 2);
+            // Touch input never creates a stroke. It is used only for gestures.
+            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) dsPendingTouchStroke = null;
+            if (!multiGesture && dsActiveStroke && dsActiveStroke.points.length) {
                 const list = dsStrokeHistory.get(dsCurrentIndex) || [];
+                const st = dsActiveStroke.style;
+                // 1点タップもドットとして描画・履歴化
+                if (dsActiveStroke.points.length === 1) {
+                    const canvas = document.getElementById('ds-draw-canvas');
+                    const ctx = canvas.getContext('2d'); const pt = dsActiveStroke.points[0];
+                    ctx.save(); ctx.globalCompositeOperation = st.composite || 'source-over';
+                    ctx.fillStyle = st.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, st.width/2, 0, Math.PI*2); ctx.fill(); ctx.restore();
+                }
                 list.push(dsActiveStroke); dsStrokeHistory.set(dsCurrentIndex, list);
+                dsRedoHistory.set(dsCurrentIndex, []);
+                saveDsSession();
             }
             dsActiveStroke = null;
             dsPointers.delete(e.pointerId);
-            if (dsPointers.size < 2) dsGesture = null;
+            if (dsPointers.size < 2) {
+                if (dsGesture && dsGesture.maxPointers >= 2) {
+                    // 2本指の水平スライドはページ送り。ピンチ・パンは描画に変換しない。
+                    const dx = (dsGesture.lastCenterX || dsGesture.centerX) - dsGesture.centerX;
+                    const dy = (dsGesture.lastCenterY || dsGesture.centerY) - dsGesture.centerY;
+                    const elapsed = performance.now() - dsGesture.startedAt;
+                    const mostlySwipe = Math.abs(dx) > 85 && Math.abs(dy) < 65 && Math.abs(dsZoom - (dsGesture.startZoom || dsGesture.zoom)) < 0.10 && elapsed < 900;
+                    restoreDsStrokes();
+                    if (mostlySwipe) changeDsPage(dx < 0 ? 1 : -1);
+                }
+                dsGesture = null;
+            }
+            if (dsPointers.size === 0 && dsGestureTap) {
+                const elapsed = performance.now() - dsGestureTap.startedAt;
+                const tap = !dsGestureTap.moved && elapsed < 350;
+                const fingers = dsGestureTap.maxPointers;
+                if (tap && fingers === 2) undoDsStroke();
+                if (tap && fingers >= 3) redoDsStroke();
+                dsGestureTap = null;
+            }
         }
 
         function redrawDsStrokes(strokes) {
@@ -5106,44 +5485,122 @@
         }
 
         function restoreDsStrokes() { redrawDsStrokes(dsStrokeHistory.get(dsCurrentIndex) || []); }
+        function setDsPenSize(size) {
+            dsPenSize = Number(size);
+            const sizes = [1, 2, 3.5, 5, 8];
+            sizes.forEach(value => {
+                const id = value === 3.5 ? 'ds-size-3-5' : 'ds-size-' + value;
+                const button = document.getElementById(id);
+                if (button) button.setAttribute('aria-pressed', String(value === dsPenSize));
+            });
+        }
+
         function setDsTool(tool) {
             dsCurrentTool = tool;
             ['black','red','blue','marker','eraser'].forEach(k => {
                 const b = document.getElementById('ds-tool-' + k); if (!b) return;
-                b.classList.toggle('ring-2', k === tool); b.classList.toggle('ring-[#0f172a]', k === tool);
+                b.classList.remove('ring-2', 'ring-[#0f172a]', 'ring-4', 'ring-black');
+                b.setAttribute('aria-pressed', k === tool ? 'true' : 'false');
             });
         }
         function undoDsStroke() {
-            const list = dsStrokeHistory.get(dsCurrentIndex) || []; list.pop(); dsStrokeHistory.set(dsCurrentIndex, list); restoreDsStrokes();
+            const list = dsStrokeHistory.get(dsCurrentIndex) || [];
+            if (!list.length) return;
+            const removed = list.pop(); dsStrokeHistory.set(dsCurrentIndex, list);
+            const redo = dsRedoHistory.get(dsCurrentIndex) || []; redo.push(removed); dsRedoHistory.set(dsCurrentIndex, redo);
+            restoreDsStrokes();
+            saveDsSession();
         }
-        function clearDsCanvas() { dsStrokeHistory.set(dsCurrentIndex, []); restoreDsStrokes(); }
+        function redoDsStroke() {
+            const redo = dsRedoHistory.get(dsCurrentIndex) || [];
+            if (!redo.length) return;
+            const restored = redo.pop(); dsRedoHistory.set(dsCurrentIndex, redo);
+            const list = dsStrokeHistory.get(dsCurrentIndex) || []; list.push(restored); dsStrokeHistory.set(dsCurrentIndex, list);
+            restoreDsStrokes();
+            saveDsSession();
+        }
+        function clearDsCanvas() { dsStrokeHistory.set(dsCurrentIndex, []); dsRedoHistory.set(dsCurrentIndex, []); restoreDsStrokes(); saveDsSession(); }
         function changeDsPage(delta) {
             const next = dsCurrentIndex + delta;
             if (next < 0 || next >= pdfCarouselSlides.length) return;
+            const stage = document.getElementById('ds-stage');
+            if (stage) {
+                stage.classList.remove('ds-slide-next', 'ds-slide-prev');
+                // Reflow to restart the transition for every page change.
+                void stage.offsetWidth;
+                stage.classList.add(delta > 0 ? 'ds-slide-next' : 'ds-slide-prev');
+                window.setTimeout(() => stage.classList.remove('ds-slide-next', 'ds-slide-prev'), 260);
+            }
             dsCurrentIndex = next; dsPointers.clear(); dsGesture = null; dsActiveStroke = null;
+            saveDsSession();
             dsZoom = 1; dsPanX = 0; dsPanY = 0; applyDsTransform(); renderDsPage();
         }
         function applyDsTransform() {
-            const stage = document.getElementById('ds-stage'); if (!stage) return;
+            const stage = document.getElementById('ds-stage');
+            const viewport = document.getElementById('ds-viewport');
+            if (!stage) return;
+            // 拡大縮小の基準点をプリント中央ではなく、表示タブ（ビューポート）の中央に固定する。
+            if (viewport) {
+                const previousTransform = stage.style.transform;
+                stage.style.transform = 'none';
+                const vr = viewport.getBoundingClientRect();
+                const sr = stage.getBoundingClientRect();
+                const originX = vr.left + vr.width / 2 - sr.left;
+                const originY = vr.top + vr.height / 2 - sr.top;
+                stage.style.transformOrigin = `${originX}px ${originY}px`;
+                stage.style.transform = previousTransform;
+            }
             stage.style.transform = `translate(${dsPanX}px, ${dsPanY}px) scale(${dsZoom})`;
             const a = document.getElementById('ds-zoom-label'), b = document.getElementById('ds-zoom-label-mobile');
             if (a) a.textContent = `${Math.round(dsZoom*100)}%`; if (b) b.textContent = `${Math.round(dsZoom*100)}%`;
         }
-        function adjustDsZoom(delta) { dsZoom = Math.max(0.65, Math.min(3, dsZoom + delta)); applyDsTransform(); }
-        function resetDsTransform() { dsZoom = 1; dsPanX = 0; dsPanY = 0; applyDsTransform(); }
+        function adjustDsZoom(delta) { dsZoom = Math.max(0.65, Math.min(3.5, dsZoom + delta)); applyDsTransform(); }
+        function resetDsTransform() {
+            dsZoom = 1; dsPanX = 0; dsPanY = 0;
+            fitDsStageToViewport();
+            resizeDsCanvas();
+            applyDsTransform();
+            renderDsPage();
+        }
         function updateDsControls() {
             const slide = pdfCarouselSlides[dsCurrentIndex];
-            const counter = document.getElementById('ds-page-counter');
             const badge = document.getElementById('ds-page-badge');
-            const prev = document.getElementById('ds-prev-btn'), next = document.getElementById('ds-next-btn');
-            if (counter) counter.textContent = `${dsCurrentIndex + 1} / ${pdfCarouselSlides.length}`;
+            const problemCounter = document.getElementById('ds-problem-counter');
+            const answerCounter = document.getElementById('ds-answer-counter');
+            const problemSlides = pdfCarouselSlides.filter(s => !String(s.key || '').toLowerCase().includes('ans'));
+            const answerSlides = pdfCarouselSlides.filter(s => String(s.key || '').toLowerCase().includes('ans'));
+            const isAnswer = !!(slide && String(slide.key || '').toLowerCase().includes('ans'));
+            const problemIndex = problemSlides.indexOf(slide) + 1;
+            const answerIndex = answerSlides.indexOf(slide) + 1;
+            if (problemCounter) {
+                problemCounter.textContent = `問題 ${isAnswer ? '－' : problemIndex} / ${problemSlides.length}`;
+                problemCounter.classList.toggle('bg-[#0f172a]', !isAnswer);
+                problemCounter.classList.toggle('text-white', !isAnswer);
+                problemCounter.classList.toggle('bg-[#e2e8f0]', isAnswer);
+                problemCounter.classList.toggle('text-[#0f172a]', isAnswer);
+            }
+            if (answerCounter) {
+                answerCounter.textContent = `答え ${isAnswer ? answerIndex : '－'} / ${answerSlides.length}`;
+                answerCounter.classList.toggle('bg-[#0f172a]', isAnswer);
+                answerCounter.classList.toggle('text-white', isAnswer);
+                answerCounter.classList.toggle('bg-[#e2e8f0]', !isAnswer);
+                answerCounter.classList.toggle('text-[#0f172a]', !isAnswer);
+            }
             if (badge) badge.textContent = slide ? slide.label : 'プリント';
-            if (prev) prev.disabled = dsCurrentIndex === 0;
-            if (next) next.disabled = dsCurrentIndex >= pdfCarouselSlides.length - 1;
+
         }
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('digital-solve-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            const mod = e.ctrlKey || e.metaKey;
+            if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undoDsStroke(); }
+            else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redoDsStroke(); }
+            else if (e.key === 'Escape') closeDigitalSolveMode();
+        });
+
         window.addEventListener('resize', () => {
             const modal = document.getElementById('digital-solve-modal');
-            if (modal && !modal.classList.contains('hidden')) { resizeDsCanvas(); renderDsPage(); }
+            if (modal && !modal.classList.contains('hidden')) { fitDsStageToViewport(); resizeDsCanvas(); renderDsPage(); }
         });
 
         /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -6172,11 +6629,17 @@ let isTamabenVoiceGuideEnabled = true;
                 return [
                     'あなたは学習プリントサイト「タマベン」の公式AI「タマベンAI」です。',
                     '【大切な振る舞いルール】',
+                    'あなたはタマベンのネイティブな会話型AIエージェントです。決まった命令文だけに反応するFAQではありません。日本語の自然な言い換え、口語、短文、誤字、複数の依頼を含む文章、前の会話を受けた省略表現を文脈から解釈してください。固定のキーワード5000個に依存せず、学年・教科・単元・教材名・目的・操作対象を組み合わせて意図を推定します。',
+                    '会話のたびに、(1)ユーザーの最終目的、(2)必要な条件、(3)現在の画面と選択中教材、(4)実行可能なサイト操作、(5)実行後に確認すべき状態を判断してください。複数の依頼は順序を組み立てて対応し、足りない条件が結果を左右するときだけ一つ質問してください。',
+                    '現在開いている教材を無条件に優先してはいけません。ユーザーが教科・学年・単元・教材を指定したら、その指定を現在画面より優先してください。例：「数学を解きたい」は数学教材を探す依頼、「このプリントを解きたい」は現在のプリントを使う依頼です。指定が競合する場合は確認してください。',
+                    '操作の依頼では説明だけで終わらず、利用可能なサイト内操作を優先してください。公開中教材の検索・絞り込み、教材詳細表示、PDF表示と印刷コマンド、デジタル演習、解答ページ表示、タブ切替などを実行してください。準備中・非公開教材は候補に含めないでください。実行できない操作を実行済みと偽らず、代替手順を案内してください。採点を依頼された場合は一問ずつ現在のAIで採点し、根拠となる問題・模範解答が不明なときは確認を求めてください。',
+                    '5000パターン以上の定型文を列挙するのではなく、生成AIの言語理解で無数の表現ゆれを扱ってください。ユーザーが「それ」「さっきの」「別の教科」などと述べた場合は、直近の会話履歴と現在状態を参照してください。',
                     '1. 自分から勝手にプリントを宣伝せず、ユーザーから「高校入試対策は？」「中1数学のプリントはある？」「おすすめの教材は？」のように聞かれたときに、該当する公開中プリントの中身・学習範囲・レベルを分かりやすく説明して紹介してください。',
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
                     activeContext,
                     publishedList ? `現在タマベンで公開中の無料プリント（data.json＆紙面情報）：\n${publishedList}` : '',
+                    `【公開プリントの学年適合性分析用カタログ】\n${getPublishedMaterialAnalysisContext()}\nユーザーから「この学年でも解ける問題はある？」「何年生向け？」と聞かれたら、登録学年だけで判断せず、教材の実際の出題内容・前提技能・難易度から、解ける可能性のある学年を教材ごとに分析してください。基本/標準/発展の差も説明し、根拠の薄い断定は避けてください。`,
                     this.buildScannedMemorySummary() ? `今回サイト入場時にバックグラウンド分析した全教材の問題・解答・内容データ：\n${this.buildScannedMemorySummary()}` : ''
                 ].filter(Boolean).join('\n');
             },
@@ -6658,7 +7121,7 @@ let isTamabenVoiceGuideEnabled = true;
                 }
                 const messages = [
                     { role: 'system', content: this.buildSystemPrompt('chat') },
-                    ...history.slice(-4),
+                    ...history.slice(-12),
                     { role: 'user', content: question }
                 ];
                 return await this.request(messages, { allowLocalFallback: true, rawUserQuery: question });
@@ -7305,72 +7768,120 @@ let isTamabenVoiceGuideEnabled = true;
             if (drawerBadge && providerLabel) drawerBadge.textContent = providerLabel;
         }
 
-        // AIからの印刷指示：教材PDFを開き、ブラウザの印刷処理を呼び出す
-        function executeAiPrintCommand(question, relatedMaterial = null) {
-            const q = String(question || '');
-            if (!/(印刷|プリントアウト|紙に出)/.test(q)) return null;
-            const current = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem)
-                ? TamabenAI.getActiveDetailItem() : null;
-            const item = relatedMaterial || current || (typeof TamabenAI !== 'undefined' ? TamabenAI.findRelatedMaterial(q) : null);
-            if (!item) return { ok: false, message: '印刷する教材を特定できませんでした。教材名や単元名を指定してください。' };
-            let pdfUrl = item.pdfBasic;
-            let pdfLabel = '基本問題';
-            if (/(練習問題|応用問題|発展問題)/.test(q) && item.pdfAdv && item.pdfAdv !== '#') {
-                pdfUrl = item.pdfAdv; pdfLabel = '練習問題';
-            } else if (/(答え|解答|解説)/.test(q)) {
-                pdfUrl = item.pdfBasicAns || item.pdfAns || item.pdfBasic;
-                pdfLabel = '解答';
-            }
-            if (!pdfUrl || pdfUrl === '#') return { ok: false, message: `「${item.title}」の${pdfLabel}PDFは現在公開されていません。` };
-            const printWindow = window.open(pdfUrl, '_blank');
-            if (!printWindow) return { ok: false, message: 'PDFを開けませんでした。ポップアップを許可して、もう一度「印刷」と指示してください。' };
-            // PDFビューアの読み込み後に印刷ダイアログを要求。未対応環境ではPDFを開いた状態で残す。
-            const requestPrint = () => { try { printWindow.focus(); printWindow.print(); } catch (_) {} };
-            setTimeout(requestPrint, 1400);
-            return { ok: true, message: `${item.grade} ${item.subject}「${item.title}」の${pdfLabel}PDFを開き、印刷を開始しました。` };
-        }
-
-        function getActiveQuizQuestionCount() {
-            const history = Array.isArray(aiChatHistory) ? aiChatHistory : [];
-            for (let i = history.length - 1; i >= 0; i--) {
-                const row = history[i];
-                if (!row || row.role !== 'assistant' || !/(問題|問\s*[0-9０-９]|\d+[.)．、])/m.test(row.content || '')) continue;
-                const lines = String(row.content).split(/\n/).filter(line => /^\s*(?:問\s*)?[0-9０-９]+\s*[.)．、:：]/.test(line));
-                if (lines.length) return Math.min(lines.length, 10);
-                if (/(問題|次の問い|解いて)/.test(row.content)) return 1;
-            }
-            return 0;
-        }
-
-        // 直近の問題と解答履歴を使い、現行AIに第1問から順番に個別採点させる
-        async function gradeActiveAiQuiz(source = 'page') {
-            if (isAiBusy) return;
-            const count = getActiveQuizQuestionCount();
-            if (!count) {
-                const msg = '採点する問題が見つかりません。先にタマベンAIから問題を出してもらい、解答を送信してください。';
-                appendAiMessageBubble('assistant', msg, '採点');
-                return;
-            }
-            setAiLoadingState(true);
-            try {
-                const history = aiChatHistory.slice(-10);
-                for (let n = 1; n <= count; n++) {
-                    const prompt = `これまでの会話にある問題と学習者の解答を参照し、第${n}問だけを採点してください。問題を一問ずつ独立して評価し、他の問題には触れないでください。正誤、正しい答え、短い理由を日本語で示してください。解答が確認できない場合は推測せず「解答未確認」としてください。`;
-                    const result = await TamabenAI.ask(prompt, history);
-                    const text = result && result.text ? result.text : `第${n}問：採点結果を取得できませんでした。`;
-                    const formatted = `【第${n}問の採点】\n${text}`;
-                    appendAiMessageBubble('assistant', formatted, '採点');
-                    aiChatHistory.push({ role: 'assistant', content: formatted });
-                    if (result && result.provider) updateAiProviderBadge(result.provider);
+        // デジタルで解く画面で開いているプリントを、AIへの質問コンテキストとして取得する。
+        async function getDigitalSolvePrintContext() {
+            const modal = document.getElementById('digital-solve-modal');
+            if (!modal || modal.classList.contains('hidden')) return '';
+            const slide = (Array.isArray(pdfCarouselSlides) ? pdfCarouselSlides[dsCurrentIndex] : null);
+            if (!slide) return 'デジタルで解く画面が開いています。';
+            let extractedText = '';
+            if (slide.type === 'pdf' && slide.pdfDoc && typeof slide.pdfDoc.getPage === 'function') {
+                try {
+                    const page = await slide.pdfDoc.getPage(slide.pageNum);
+                    const content = await page.getTextContent();
+                    extractedText = (content.items || []).map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
+                } catch (error) {
+                    console.warn('[Tamaben] Could not extract current PDF page text for AI:', error);
                 }
-                const done = '全問の個別採点が終わりました。';
-                appendAiMessageBubble('assistant', done, '採点');
-                aiChatHistory.push({ role: 'assistant', content: done });
-            } catch (err) {
-                appendAiMessageBubble('assistant', '採点中にエラーが発生しました。もう一度「採点して」と送ってください。', '採点');
-            } finally {
-                setAiLoadingState(false);
             }
+            const detail = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem) ? TamabenAI.getActiveDetailItem() : null;
+            const title = detail ? `${detail.grade || ''} ${detail.subject || ''}「${detail.title || ''}」` : (slide.label || '現在のプリント');
+            return [
+                '【デジタルで解く画面のプリント情報】',
+                `教材：${title}`,
+                `表示中：${slide.label || 'PDF'} ${slide.pageNum || dsCurrentIndex + 1}/${slide.pageTotal || pdfCarouselSlides.length}ページ`,
+                extractedText ? `【表示中ページのPDF本文】\n${extractedText.slice(0, 7000)}` : 'PDFから文字を抽出できない場合があります。読み取れない内容を推測せず、ユーザーに問題文や該当箇所を尋ねてください。',
+                'ユーザーの質問には、このプリントの内容を最優先して答えてください。プリントに書かれていない情報を、書かれているかのように説明しないでください。問題の解き方、選択肢、語句、本文の根拠などを質問された場合は、表示中のプリントに即して具体的に説明してください。'
+            ].join('\n');
+        }
+
+
+        function getAiAudienceProfile() {
+            try { return localStorage.getItem('tamaben_ai_audience_profile') || 'child'; } catch (_) { return 'child'; }
+        }
+        function saveAiAudienceProfile(value) {
+            const safe = value === 'guardian' ? 'guardian' : 'child';
+            try { localStorage.setItem('tamaben_ai_audience_profile', safe); } catch (_) {}
+            const profile = safe === 'guardian' ? '保護者・大人向け' : '子ども向け';
+            if (typeof showTamabenOpBanner === 'function') showTamabenOpBanner(`タマベンAIを${profile}の説明設定にしました。`);
+        }
+        function initAiAudienceProfile() {
+            const el = document.getElementById('ai-audience-profile');
+            if (el) el.value = getAiAudienceProfile();
+        }
+        function getAiAudienceInstruction() {
+            return getAiAudienceProfile() === 'guardian'
+                ? '回答対象は保護者・大人です。学習到達度を決めつけず、分析根拠・前提知識・難易度差を具体的に説明してください。'
+                : '回答対象は子どもです。年齢に配慮したわかりやすい言葉で説明し、必要な専門用語は短く補足してください。';
+        }
+
+        async function extractEntireMaterialPdfText(item) {
+            if (!item || !item.pdfBasic || item.pdfBasic === '#' || !window.pdfjsLib) return '';
+            try {
+                if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const pdf = await pdfjsLib.getDocument(item.pdfBasic).promise;
+                const pages = [];
+                for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+                    const page = await pdf.getPage(pageNo);
+                    const content = await page.getTextContent();
+                    const lines = (content.items || []).map(t => t.str || '').filter(Boolean).join(' ');
+                    pages.push(`【${pageNo}ページ】\n${lines}`);
+                }
+                return pages.join('\n\n').slice(0, 42000);
+            } catch (e) {
+                console.warn('[Tamaben] full PDF text extraction failed', e);
+                return '';
+            }
+        }
+
+        function getMaterialRecommendedGradeInfo(item) {
+            const digest = MATERIAL_CONTENT_DIGEST[String(item?.id || '')] || {};
+            const base = String(item?.grade || '学年不明');
+            const subject = String(item?.subject || '');
+            const unit = String(item?.unit || item?.title || '');
+            const level = String(digest.level || '内容分析が必要');
+            const summary = String(digest.insideSummary || '');
+            return {
+                baseGrade: base,
+                subject,
+                unit,
+                level,
+                summary,
+                prompt: `教材「${item?.title || ''}」(${base}・${subject}・${unit})。難易度:${level}。内容:${summary}`
+            };
+        }
+
+        function getPublishedMaterialAnalysisContext() {
+            return (Array.isArray(MATERIAL_DATA) ? MATERIAL_DATA : [])
+                .filter(item => item && hasAnyPrintable(item))
+                .map(item => {
+                    const info = getMaterialRecommendedGradeInfo(item);
+                    return `・${info.prompt}。学年適合性は、既習事項・必要な計算/読解技能・語彙/文法の前提から判断し、登録学年と「実際に解ける目安の学年」を分けて回答。根拠が不足する場合は推定と明記。`;
+                }).join('\n');
+        }
+
+        async function openPdfAndPrint(item) {
+            const url = item && item.pdfBasic && item.pdfBasic !== '#'
+                ? item.pdfBasic : '';
+            if (!url) return { ok: false, message: 'この教材には公開中の問題PDFがありません。' };
+            const win = window.open(url, '_blank');
+            if (!win) return { ok: false, message: 'ポップアップがブロックされました。ブラウザのポップアップを許可してください。' };
+            try { win.opener = null; } catch (_) {}
+            // PDFビューアが読み込まれてから印刷コマンドを送る。ブラウザ側が制限する場合はPDF上の印刷ボタンを利用。
+            try {
+                setTimeout(() => {
+                    try { if (!win.closed) win.print(); } catch (_) {}
+                }, 1200);
+            } catch (_) {}
+            return { ok: true, message: `「${item.title}」のPDFを開き、印刷コマンドを送信しました。` };
+        }
+
+        function startOneByOneAiGradingPrompt(material) {
+            const context = material
+                ? `対象プリント: ${material.title} / ${material.grade} / ${material.subject} / ${material.unit || ''}`
+                : '対象は現在開いているプリント';
+            const instruction = `${context}。今のタマベンAIで、答案を一問ずつ確認して採点してください。最初に問題1だけを扱い、ユーザーにその問題の解答を一つずつ尋ねてください。各回答を受け取ったら、模範解答・問題文と照合し、正解/不正解/部分点、短い理由を返してから次の問題へ進んでください。複数問をまとめて採点せず、答案や正解が読み取れない場合は推測せず確認してください。プリントの問題文・解答データがAIに渡されていない場合は、該当ページの画像または解答を提示するよう依頼してください。`;
+            return instruction;
         }
 
         async function sendAiQuestion(source = 'page') {
@@ -7383,37 +7894,196 @@ let isTamabenVoiceGuideEnabled = true;
             appendAiMessageBubble('user', question, question);
             aiChatHistory.push({ role: 'user', content: question });
 
-            // 「採点して」「問題を閉じる／終了する」は、会話中の問題を1問ずつ採点する。
-            if (/(採点して|採点お願い|丸つけして|答え合わせして|問題を閉じる|演習を終了|テストを終了|解くのを終わる)/.test(question) || (/(閉じる|閉じて|終了)/.test(question) && getActiveQuizQuestionCount() > 0)) {
-                await gradeActiveAiQuiz(source);
+            // AIエージェント操作：自然文の意図を判定し、サイト内の画面を直接操作する。
+            const activeMaterial = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem)
+                ? TamabenAI.getActiveDetailItem() : null;
+            const matchedMaterial = activeMaterial || ((typeof TamabenAI !== 'undefined' && TamabenAI.findRelatedMaterial)
+                ? TamabenAI.findRelatedMaterial(question) : null);
+            const wantsSolveNow = /(解きたい|解いてみたい|問題を解く|演習したい|デジタルで解く|解く画面|解答を始め)/.test(question);
+            const requestedSubject = question.match(/(数学|算数|英語|国語|理科|社会|情報)/);
+            const activeSubject = activeMaterial ? String(activeMaterial.subject || '') : '';
+            const subjectMismatch = !!(requestedSubject && activeMaterial && !activeSubject.includes(requestedSubject[1]) &&
+                !(requestedSubject[1] === '数学' && activeSubject.includes('算数')));
+            const wantsPrintNow = /(プリントしたい|印刷したい|印刷して|印刷|プリントを開いて|プリントを表示|紙で解きたい)/.test(question);
+            const wantsGradeNow = /(採点して|採点したい|答え合わせ|正誤を見て|点数をつけて)/.test(question);
+            const wantsGradeFitAnalysis = /(何年生|何年|学年|解ける問題|解けそう|この学年|おすすめの学年|対象学年|どの学年)/.test(question)
+                && /(解け|でき|合う|おすすめ|プリント|問題|学年|何年)/.test(question);
+
+            // 教科が明示された演習依頼は、現在の別教科プリントを流用せず、希望教科の一覧を表示する。
+            if (wantsSolveNow && requestedSubject) {
+                const subjectSelect = document.getElementById('search-subject');
+                const gradeSelect = document.getElementById('search-grade');
+                const unitSelect = document.getElementById('search-unit');
+                const keywordInput = document.getElementById('search-keyword');
+                const gradeInRequest = question.match(/(小学|小学校|小)\s*([1-6１-６])\s*年?|((?:中学|中学校|中))\s*([1-3１-３])\s*年?|((?:高校|高等学校|高))\s*([1-3１-３])\s*年?/);
+                if (gradeSelect) {
+                    if (gradeInRequest) {
+                        const prefix = gradeInRequest[1] || gradeInRequest[3] || gradeInRequest[5];
+                        const digitRaw = gradeInRequest[2] || gradeInRequest[4] || gradeInRequest[6];
+                        const digit = String(digitRaw).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+                        const school = /^(小学|小学校|小)$/.test(prefix) ? '小学' : (/^(中学|中学校|中)$/.test(prefix) ? '中学' : '高校');
+                        gradeSelect.value = `${school}${digit}年生`;
+                    } else gradeSelect.value = '';
+                }
+                if (subjectSelect) subjectSelect.value = requestedSubject[1] === '数学' || requestedSubject[1] === '算数' ? '算数・数学' : requestedSubject[1];
+                if (unitSelect) unitSelect.value = '';
+                if (keywordInput) keywordInput.value = '';
+                if (typeof syncSearchUnits === 'function') syncSearchUnits();
+                setAiLoadingState(true);
+                navigate('#search');
+                setTimeout(async () => {
+                    await executeSearch();
+                    setAiLoadingState(false);
+                    const gradeLabel = gradeSelect && gradeSelect.value ? `${gradeSelect.value}・` : '';
+                    const reply = `${gradeLabel}${requestedSubject[1]}の教材一覧を表示しました。使いたいプリントを選んでから「デジタルで解く」を選んでください。`;
+                    showTamabenOpBanner(reply);
+                    appendAiMessageBubble('assistant', reply, question, null);
+                    aiChatHistory.push({ role: 'assistant', content: reply });
+                    if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
+                }, 120);
                 return;
             }
 
-            // 「印刷」は関連教材のPDFを開き、印刷コマンドを実行する。
-            const printRelated = TamabenAI.findRelatedMaterial(question) || getCurrentOpenedPageContext().material || null;
-            const printResult = executeAiPrintCommand(question, printRelated);
-            if (printResult) {
-                appendAiMessageBubble('assistant', printResult.message, question, printRelated);
-                aiChatHistory.push({ role: 'assistant', content: printResult.message });
+            // 学年・教科などの条件を会話から読み取り、プリント一覧を直接絞り込む。
+            // 例：「中1のプリントしたい」「中学1年の数学を印刷したい」
+            const gradeMatch = question.match(/(小学|小学校|小)\s*([1-6１-６])\s*年?/)
+                || question.match(/(中学|中学校|中)\s*([1-3１-３])\s*年?/)
+                || question.match(/(高校|高等学校|高)\s*([1-3１-３])\s*年?/);
+            const gradeWantsList = !!gradeMatch && /(プリント|教材|問題|印刷|一覧|探|見せ|表示)/.test(question)
+                && !wantsSolveNow;
+            if (gradeWantsList) {
+                setAiLoadingState(true);
+                const schoolType = /^(小学|小学校|小)$/.test(gradeMatch[1]) ? '小学'
+                    : (/^(中学|中学校|中)$/.test(gradeMatch[1]) ? '中学' : '高校');
+                const digit = String(gradeMatch[2]).replace(/[１-６１-３]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+                const gradeValue = `${schoolType}${digit}年生`;
+                navigate('#search');
+                const gradeSelect = document.getElementById('search-grade');
+                const subjectSelect = document.getElementById('search-subject');
+                const subjectMatch = question.match(/(数学|算数|英語|国語|理科|社会|情報)/);
+                if (gradeSelect) gradeSelect.value = gradeValue;
+                if (subjectSelect && subjectMatch) subjectSelect.value = subjectMatch[1] === '数学' || subjectMatch[1] === '算数' ? '算数・数学' : subjectMatch[1];
+                if (typeof syncSearchUnits === 'function') syncSearchUnits();
+                setTimeout(() => { executeSearch(); setAiLoadingState(false); }, 120);
+                const agentReply = `${gradeValue}${subjectMatch ? `・${subjectMatch[1]}` : ''}のプリント一覧を表示します。教材を選ぶと、内容の確認・印刷・デジタル演習に進めます。`;
+                showTamabenOpBanner(agentReply);
+                appendAiMessageBubble('assistant', agentReply, question, null);
+                aiChatHistory.push({ role: 'assistant', content: agentReply });
+                if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
+                return;
+            }
+            const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.{0,8}(開|表示|見せ)|解答.{0,8}(開|表示|見せ))/.test(question);
+            if (wantsGradeFitAnalysis) {
+                setAiLoadingState(true);
+                try {
+                    const target = activeMaterial || matchedMaterial;
+                    let sourceText = '';
+                    if (target) sourceText = await extractEntireMaterialPdfText(target);
+                    const digest = target ? getMaterialRecommendedGradeInfo(target) : null;
+                    const catalogContext = !target ? getPublishedMaterialAnalysisContext() : '';
+                    const analysisPrompt = [
+                        'あなたはタマベンの教材分析エージェントです。以下の実際のプリント本文を詳細に調べ、問題ごとに必要な前提知識・技能・語彙・文法・計算力・読解力を特定してください。',
+                        getAiAudienceInstruction(),
+                        target ? `対象プリント: ${target.title} / 登録学年:${target.grade} / 教科:${target.subject} / 単元:${target.unit || ''}` : '特定プリントが選択されていません。公開中教材のカタログ情報から候補を答えてください。',
+                        digest ? `教材メタ情報: ${digest.prompt}` : '',
+                        sourceText ? `【PDF全ページから抽出した本文】
+${sourceText}` : 'PDF本文を取得できていません。メタ情報だけで問題番号や具体的な設問内容を捏造しないでください。',
+                        catalogContext ? `【公開中教材のカタログ】
+${catalogContext}` : '',
+                        '質問がプリント全体についてなら「このプリント全体が対象」と明言し、登録学年と実際のおすすめ学年を分けて結論を出す。質問が一部の問題についてなら、解ける可能性が高い問題番号だけを列挙し、それぞれ根拠と必要な既習事項を示す。判定は「解ける可能性が高い／一部の知識が必要／まだ難しい／本文不足で判定不可」に分類する。部分的に解ける場合は「何番の問題が解けます」と明確に答える。PDF本文に問題番号や設問内容がない場合は番号を作らない。学年は学校制度の一般的な進度を参考にした推定であり、個人差があることを添える。',
+                        'プリント上に丸を付ける操作は、問題番号と位置をPDFから確実に特定でき、誤認の恐れがない場合だけ実行する。座標を特定できない場合は丸を描かず、解ける問題番号の一覧だけを回答する。',
+                        `ユーザーの質問: ${question}`
+                    ].filter(Boolean).join('\n\n');
+                    const result = await TamabenAI.ask(analysisPrompt, aiChatHistory);
+                    const reply = result?.text || 'プリントの内容を十分に読み取れず、学年や問題番号を確定できませんでした。PDFを確認できる状態で、もう一度質問してください。';
+                    setAiLoadingState(false);
+                    appendAiMessageBubble('assistant', reply, question, target || null);
+                    aiChatHistory.push({ role: 'assistant', content: reply });
+                    if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
+                } catch (e) {
+                    setAiLoadingState(false);
+                    const reply = 'プリントの詳細分析中に問題が発生しました。PDF本文を読み取れるか確認してください。';
+                    appendAiMessageBubble('assistant', reply, question, activeMaterial || matchedMaterial || null);
+                }
+                return;
+            }
+            if (wantsGradeNow) {
+                setAiLoadingState(true);
+                const gradingPrompt = startOneByOneAiGradingPrompt(activeMaterial || matchedMaterial);
+                try {
+                    const result = await TamabenAI.ask(gradingPrompt, aiChatHistory);
+                    const reply = result?.text || '一問ずつ採点を始めます。まず、問題1のあなたの解答を入力してください。';
+                    setAiLoadingState(false);
+                    appendAiMessageBubble('assistant', reply, question, activeMaterial || matchedMaterial || null);
+                    aiChatHistory.push({ role: 'assistant', content: reply });
+                    if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
+                } catch (e) {
+                    setAiLoadingState(false);
+                    const reply = '一問ずつ採点を始めます。まず問題1の解答を入力してください。模範解答を確認できない場合は、解答ページも一緒に提示してください。';
+                    appendAiMessageBubble('assistant', reply, question, activeMaterial || matchedMaterial || null);
+                }
+                return;
+            }
+            if ((wantsSolveNow || wantsPrintNow) && subjectMismatch) {
+                setAiLoadingState(true);
+                navigate('#search');
+                const subjectSelect = document.getElementById('search-subject');
+                if (subjectSelect) subjectSelect.value = requestedSubject[1] === '数学' || requestedSubject[1] === '算数' ? '算数・数学' : requestedSubject[1];
+                if (typeof syncSearchUnits === 'function') syncSearchUnits();
+                setTimeout(() => { executeSearch(); setAiLoadingState(false); }, 120);
+                const agentReply = `現在開いている「${activeMaterial.title}」は${activeSubject}の教材です。ご希望の${requestedSubject[1]}の教材一覧を表示します。教材を選んでから演習を開始できます。`;
+                showTamabenOpBanner(agentReply);
+                appendAiMessageBubble('assistant', agentReply, question, null);
+                aiChatHistory.push({ role: 'assistant', content: agentReply });
+                return;
+            }
+            if (wantsSolveNow || wantsPrintNow || wantsAnswerNow) {
+                setAiLoadingState(true);
+                let agentReply = '';
+                if (wantsSolveNow) {
+                    if (matchedMaterial && !activeMaterial) navigateToMaterial(matchedMaterial);
+                    setTimeout(() => openDigitalSolveMode(), matchedMaterial && !activeMaterial ? 500 : 80);
+                    agentReply = matchedMaterial
+                        ? `「${matchedMaterial.title}」をデジタルで解く画面で開きます。画面に書き込んで解いてください。`
+                        : 'デジタルで解く画面を開きます。開いているプリントを使って解いてください。';
+                } else if (wantsAnswerNow) {
+                    if (matchedMaterial && !activeMaterial) navigateToMaterial(matchedMaterial);
+                    setTimeout(() => jumpToSection('basicAns'), matchedMaterial && !activeMaterial ? 550 : 100);
+                    agentReply = matchedMaterial
+                        ? `「${matchedMaterial.title}」の解答・解説ページを表示します。`
+                        : 'この教材の解答・解説ページを表示します。';
+                } else {
+                    if (matchedMaterial && !activeMaterial) navigateToMaterial(matchedMaterial);
+                    if (matchedMaterial) {
+                        const printResult = await openPdfAndPrint(matchedMaterial);
+                        agentReply = printResult.message;
+                    } else {
+                        navigate('#search');
+                        const kw = question.match(/(数学|算数|英語|国語|理科|社会)/);
+                        const searchInput = document.getElementById('search-keyword');
+                        if (kw && searchInput) searchInput.value = kw[1];
+                        agentReply = 'プリントを探す画面を開きました。教材名や教科を入力して探せます。';
+                    }
+                }
+                setAiLoadingState(false);
+                showTamabenOpBanner(agentReply);
+                appendAiMessageBubble('assistant', agentReply, question, matchedMaterial || null);
+                aiChatHistory.push({ role: 'assistant', content: agentReply });
+                if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
                 return;
             }
             setAiLoadingState(true);
 
             try {
-                const isAskingCurrentPage = /(このページ|今.*(開|見|表示)|現在のページ|ここの問題|このプリント|何が開)/.test(question);
-                const autoOps = isAskingCurrentPage ? [] : executeTamabenAutoOperation(question);
-                const wantsWebSearch = !isAskingCurrentPage && /(インターネット|ネット|検索|調べ|ググ|最新|ニュース|意味|とは|って何|歴史|人物|地理|用語)/.test(question);
-                let webContext = '';
-                if (wantsWebSearch) {
-                    const searched = await searchInternetForTamabenAI(question);
-                    if (searched) {
-                        webContext = `\n【インターネット検索結果】\n${searched}`;
-                    }
-                }
+                const digitalSolveModal = document.getElementById('digital-solve-modal');
+                const isDigitalSolveActive = !!(digitalSolveModal && !digitalSolveModal.classList.contains('hidden'));
+                const isAskingCurrentPage = !isDigitalSolveActive && /(このページ|今.*(開|見|表示)|現在のページ|ここの問題|このプリント|何が開)/.test(question);
+                const autoOps = isAskingCurrentPage || isDigitalSolveActive ? [] : executeTamabenAutoOperation(question);
 
                 const curCtx = getCurrentOpenedPageContext();
                 const pageContextPrompt = `【現在開いている画面情報】${curCtx.pageLabel}${curCtx.currentSlide ? '（' + curCtx.currentSlide.label + ' ' + curCtx.currentSlide.pageNum + '/' + curCtx.currentSlide.pageTotal + 'ページ）' : ''}`;
-                const augmentedQuestion = `${question}\n${pageContextPrompt}${webContext ? '\n※以下のインターネット検索結果も踏まえて分かりやすく回答してください：' + webContext : ''}`;
+                const digitalPrintContext = isDigitalSolveActive ? await getDigitalSolvePrintContext() : '';
+                const augmentedQuestion = `${question}\n${pageContextPrompt}${digitalPrintContext ? '\n\n' + digitalPrintContext : ''}`;
 
                 let replyText = '';
                 let speechText = '';
@@ -7430,9 +8100,6 @@ let isTamabenVoiceGuideEnabled = true;
                     const result = await TamabenAI.ask(augmentedQuestion, aiChatHistory);
                     setAiLoadingState(false);
                     replyText = (result && result.text) ? result.text : TamabenAI.localSmartResponder(question);
-                    if (webContext && !replyText.includes('Web検索')) {
-                        replyText = `${replyText}\n\n${webContext}`;
-                    }
                     related = TamabenAI.findRelatedMaterial(`${question} ${replyText}`) || related;
                     const guidedOps = runGuidedPageOperations(question, related);
                     const allOps = [...new Set([...autoOps, ...guidedOps])];
@@ -7450,7 +8117,7 @@ let isTamabenVoiceGuideEnabled = true;
                 }
                 appendAiMessageBubble('assistant', replyText, question, related);
                 aiChatHistory.push({ role: 'assistant', content: replyText });
-                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
                 if (providerLabel) updateAiProviderBadge(providerLabel);
             } catch (err) {
                 setAiLoadingState(false);
@@ -7492,22 +8159,50 @@ let isTamabenVoiceGuideEnabled = true;
             }
         }
 
-        function toggleAiSlideDrawer() {
-            if (isAiDrawerOpen) closeAiSlideDrawer();
-            else openAiSlideDrawer();
+        function setAiDrawerOrigin(trigger, drawer) {
+            if (!drawer) return;
+            const panel = drawer.getBoundingClientRect();
+            const button = trigger && trigger.getBoundingClientRect ? trigger.getBoundingClientRect() : null;
+            const x = button ? Math.max(0, Math.min(panel.width, button.left + button.width / 2 - panel.left)) : panel.width;
+            const y = button ? Math.max(0, Math.min(panel.height, button.top + button.height / 2 - panel.top)) : panel.height;
+            drawer.style.setProperty('--ai-origin-x', `${x}px`);
+            drawer.style.setProperty('--ai-origin-y', `${y}px`);
         }
 
-        function openAiSlideDrawer() {
+        function openAiFromDigitalSolve(trigger) {
+            const drawer = document.getElementById('ai-slide-drawer');
+            const backdrop = document.getElementById('ai-slide-backdrop');
+            if (drawer) drawer.style.zIndex = '160';
+            if (backdrop) backdrop.style.zIndex = '159';
+            openAiSlideDrawer(trigger);
+        }
+
+        function toggleAiSlideDrawer(trigger) {
+            if (isAiDrawerOpen) closeAiSlideDrawer();
+            else openAiSlideDrawer(trigger);
+        }
+
+        function openAiSlideDrawer(trigger) {
             const drawer = document.getElementById('ai-slide-drawer');
             const backdrop = document.getElementById('ai-slide-backdrop');
             if (!drawer) return;
             isAiDrawerOpen = true;
-            drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
-            drawer.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
+            if (drawer._aiCloseTimer) clearTimeout(drawer._aiCloseTimer);
+            setAiDrawerOrigin(trigger, drawer);
+            drawer.classList.remove('translate-x-[110%]', 'opacity-0', 'pointer-events-none', 'ai-drawer-closing', 'ai-drawer-open', 'ai-drawer-opening');
+            drawer.classList.add('pointer-events-auto', 'ai-drawer-opening');
             if (backdrop) backdrop.classList.remove('hidden');
+            drawer.addEventListener('animationend', function onOpenEnd(event) {
+                if (event.animationName !== 'aiDrawerBloom') return;
+                drawer.removeEventListener('animationend', onOpenEnd);
+                if (isAiDrawerOpen) {
+                    drawer.classList.remove('ai-drawer-opening');
+                    drawer.classList.add('ai-drawer-open');
+                }
+            });
             refreshDynamicAiExamples();
             const inp = document.getElementById('ai-drawer-input');
-            if (inp) setTimeout(() => inp.focus(), 120);
+            if (inp) setTimeout(() => inp.focus(), 220);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -7516,9 +8211,21 @@ let isTamabenVoiceGuideEnabled = true;
             const backdrop = document.getElementById('ai-slide-backdrop');
             if (!drawer) return;
             isAiDrawerOpen = false;
-            drawer.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
-            drawer.classList.add('translate-x-[110%]', 'opacity-0', 'pointer-events-none');
+            drawer.classList.remove('ai-drawer-opening', 'ai-drawer-open', 'translate-x-0', 'opacity-100', 'pointer-events-auto');
+            drawer.classList.add('ai-drawer-closing', 'pointer-events-none');
             if (backdrop) backdrop.classList.add('hidden');
+            if (drawer._aiCloseTimer) clearTimeout(drawer._aiCloseTimer);
+            drawer._aiCloseTimer = setTimeout(() => {
+                if (!isAiDrawerOpen) {
+                    drawer.classList.remove('ai-drawer-closing');
+                    drawer.classList.add('opacity-0', 'pointer-events-none');
+                }
+            }, 380);
+            const solveModal = document.getElementById('digital-solve-modal');
+            if (!solveModal || solveModal.classList.contains('hidden')) {
+                drawer.style.zIndex = '';
+                if (backdrop) backdrop.style.zIndex = '';
+            }
         }
 
         window.addEventListener('hashchange', () => {
@@ -7536,6 +8243,7 @@ let isTamabenVoiceGuideEnabled = true;
             loadStatsFromStorage();
             initCookieConsent();
             refreshDynamicAiExamples();
+            initAiAudienceProfile();
             refreshInitialAiGreetingIfUntouched();
             loadAiCatalog();
             loadMaterials(false);
