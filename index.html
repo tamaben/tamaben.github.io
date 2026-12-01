@@ -7779,6 +7779,79 @@ let isTamabenVoiceGuideEnabled = true;
             if (inputEl) inputEl.value = '';
             appendAiMessageBubble('user', question, question);
             aiChatHistory.push({ role: 'user', content: question });
+
+            // AIエージェント操作：自然文の意図を判定し、サイト内の画面を直接操作する。
+            const activeMaterial = (typeof TamabenAI !== 'undefined' && TamabenAI.getActiveDetailItem)
+                ? TamabenAI.getActiveDetailItem() : null;
+            const matchedMaterial = activeMaterial || ((typeof TamabenAI !== 'undefined' && TamabenAI.findRelatedMaterial)
+                ? TamabenAI.findRelatedMaterial(question) : null);
+            const wantsSolveNow = /(解きたい|解いてみたい|問題を解く|演習したい|デジタルで解く|解く画面|解答を始め)/.test(question);
+            const wantsPrintNow = /(プリントしたい|印刷したい|印刷画面|プリントを開いて|プリントを表示|紙で解きたい)/.test(question);
+
+            // 学年・教科などの条件を会話から読み取り、プリント一覧を直接絞り込む。
+            // 例：「中1のプリントしたい」「中学1年の数学を印刷したい」
+            const gradeMatch = question.match(/(小学|小学校|小)\s*([1-6１-６])\s*年?/)
+                || question.match(/(中学|中学校|中)\s*([1-3１-３])\s*年?/)
+                || question.match(/(高校|高等学校|高)\s*([1-3１-３])\s*年?/);
+            const gradeWantsList = !!gradeMatch && /(プリント|教材|問題|印刷|一覧|探|見せ|表示)/.test(question)
+                && !wantsSolveNow;
+            if (gradeWantsList) {
+                setAiLoadingState(true);
+                const schoolType = /^(小学|小学校|小)$/.test(gradeMatch[1]) ? '小学'
+                    : (/^(中学|中学校|中)$/.test(gradeMatch[1]) ? '中学' : '高校');
+                const digit = String(gradeMatch[2]).replace(/[１-６１-３]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+                const gradeValue = `${schoolType}${digit}年生`;
+                navigate('#search');
+                const gradeSelect = document.getElementById('search-grade');
+                const subjectSelect = document.getElementById('search-subject');
+                const subjectMatch = question.match(/(数学|算数|英語|国語|理科|社会|情報)/);
+                if (gradeSelect) gradeSelect.value = gradeValue;
+                if (subjectSelect && subjectMatch) subjectSelect.value = subjectMatch[1] === '数学' || subjectMatch[1] === '算数' ? '算数・数学' : subjectMatch[1];
+                if (typeof syncSearchUnits === 'function') syncSearchUnits();
+                setTimeout(() => { executeSearch(); setAiLoadingState(false); }, 120);
+                const agentReply = `${gradeValue}${subjectMatch ? `・${subjectMatch[1]}` : ''}のプリント一覧を表示します。教材を選ぶと、内容の確認・印刷・デジタル演習に進めます。`;
+                showTamabenOpBanner(agentReply);
+                appendAiMessageBubble('assistant', agentReply, question, null);
+                aiChatHistory.push({ role: 'assistant', content: agentReply });
+                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                return;
+            }
+            const wantsAnswerNow = /(答えを見たい|解答を見たい|答え.*開|解答.*開|丸つけしたい)/.test(question);
+            if (wantsSolveNow || wantsPrintNow || wantsAnswerNow) {
+                setAiLoadingState(true);
+                let agentReply = '';
+                if (wantsSolveNow) {
+                    if (matchedMaterial && !activeMaterial) navigateToMaterial(matchedMaterial);
+                    setTimeout(() => openDigitalSolveMode(), matchedMaterial && !activeMaterial ? 500 : 80);
+                    agentReply = matchedMaterial
+                        ? `「${matchedMaterial.title}」をデジタルで解く画面で開きます。画面に書き込んで解いてください。`
+                        : 'デジタルで解く画面を開きます。開いているプリントを使って解いてください。';
+                } else if (wantsAnswerNow) {
+                    if (matchedMaterial && !activeMaterial) navigateToMaterial(matchedMaterial);
+                    setTimeout(() => jumpToSection('basicAns'), matchedMaterial && !activeMaterial ? 550 : 100);
+                    agentReply = matchedMaterial
+                        ? `「${matchedMaterial.title}」の解答・解説ページを表示します。`
+                        : 'この教材の解答・解説ページを表示します。';
+                } else {
+                    if (matchedMaterial && !activeMaterial) navigateToMaterial(matchedMaterial);
+                    if (matchedMaterial) {
+                        setTimeout(() => jumpToSection('basic'), activeMaterial ? 80 : 550);
+                        agentReply = `「${matchedMaterial.title}」のプリント画面を開きます。ここから内容を確認して印刷できます。`;
+                    } else {
+                        navigate('#search');
+                        const kw = question.match(/(数学|算数|英語|国語|理科|社会)/);
+                        const searchInput = document.getElementById('search-keyword');
+                        if (kw && searchInput) searchInput.value = kw[1];
+                        agentReply = 'プリントを探す画面を開きました。教材名や教科を入力して探せます。';
+                    }
+                }
+                setAiLoadingState(false);
+                showTamabenOpBanner(agentReply);
+                appendAiMessageBubble('assistant', agentReply, question, matchedMaterial || null);
+                aiChatHistory.push({ role: 'assistant', content: agentReply });
+                if (aiChatHistory.length > 10) aiChatHistory = aiChatHistory.slice(-10);
+                return;
+            }
             setAiLoadingState(true);
 
             try {
