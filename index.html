@@ -6682,6 +6682,9 @@ let isTamabenVoiceGuideEnabled = true;
                 const activeContext = activeItem
                     ? `現在ユーザーが開いているプリント：${activeItem.grade} ${activeItem.subject}「${activeItem.title}」(単元:${activeItem.unit || activeItem.title})`
                     : '';
+                const savedGradeInfo = (typeof userSettings !== 'undefined' && userSettings && userSettings.grade)
+                    ? `事前設定されているユーザーの学年：${userSettings.grade}（質問に学年の指定がない場合は、この学年のプリントを優先して調べて提案してください）`
+                    : '事前設定されているユーザーの学年：未設定';
 
                 if (mode === 'problem_generator') {
                     return [
@@ -6702,11 +6705,12 @@ let isTamabenVoiceGuideEnabled = true;
                     '現在開いている教材を無条件に優先してはいけません。ユーザーが教科・学年・単元・教材を指定したら、その指定を現在画面より優先してください。例：「数学を解きたい」は数学教材を探す依頼、「このプリントを解きたい」は現在のプリントを使う依頼です。指定が競合する場合は確認してください。',
                     '操作の依頼では説明だけで終わらず、利用可能なサイト内操作を優先してください。公開中教材の検索・絞り込み、教材詳細表示、PDF表示と印刷コマンド、デジタル演習、解答ページ表示、タブ切替などを実行してください。準備中・非公開教材は候補に含めないでください。実行できない操作を実行済みと偽らず、代替手順を案内してください。採点を依頼された場合は一問ずつ現在のAIで採点し、根拠となる問題・模範解答が不明なときは確認を求めてください。',
                     '5000パターン以上の定型文を列挙するのではなく、生成AIの言語理解で無数の表現ゆれを扱ってください。ユーザーが「それ」「さっきの」「別の教科」などと述べた場合は、直近の会話履歴と現在状態を参照してください。',
-                    '1. 自分から勝手にプリントを宣伝せず、ユーザーから教材紹介を求められたときだけ、条件に合う公開中プリントを複数比較して紹介してください。該当する教材が複数ある場合は最大5件まで、各教材名・おすすめ理由・レベル・内容を個別に示してください。1件だけに絞るのは、該当教材が1件しかない場合、またはユーザーが1件だけと指定した場合に限ります。存在しない教材や準備中教材は紹介しないでください。',
+                    '1. 自分から勝手にプリントを宣伝せず、ユーザーから教材紹介・おすすめプリントを求められたときだけ、条件に合う公開中プリントを比較して紹介してください。件数制限（5件まで等）は設けず、条件に合う公開中プリントはすべて無制限に提案可能です。学年・教科・単元などの指定があればその条件を最優先し、学年の指定がない場合は事前設定されている学年（登録学年）に合うプリントを優先して調べて提案してください（事前設定も未登録の場合は公開中の全プリントから提案します）。各教材名・おすすめ理由・レベル・内容を個別に示し、存在しない教材や準備中教材は紹介しないでください。',
                     '2. 「採点して」「答え合わせして」と言われたら、教材推薦・高校入試対策案内・プリント紹介を絶対に返さず、採点モードを優先してください。対象プリントの問題文と模範解答を確認し、1問ずつ回答を受け取って採点してください。対象が分からない場合だけ対象プリントを尋ねてください。',
                     '2. ユーザーから「問題を出して」「問題を作って」と頼まれた場合は、PDFプリント形式（名前欄・点数枠・用紙レイアウト等）にはせず、そのままチャット画面で解きやすいスッキリしたテキスト形式のみで【問題】と【答え・ワンポイント解説】を出題してください。',
                     '3. 教科ごとの表記を丁寧に行ってください（英語は自然な欧文表記、国語は正しい漢字・送り仮名・「」表記、社会は正確な歴史・地理用語、数学はLaTeXの$記号などを使わず (-3) + (+5) = +2 や x² のような読みやすい数式表記）。',
                     activeContext,
+                    savedGradeInfo,
                     publishedList ? `現在タマベンで公開中の無料プリント（data.json＆紙面情報）：\n${publishedList}` : '',
                     `【公開プリントの学年適合性分析用カタログ】\n${getPublishedMaterialAnalysisContext()}\nユーザーから「この学年でも解ける問題はある？」「何年生向け？」と聞かれたら、登録学年だけで判断せず、教材の実際の出題内容・前提技能・難易度から、解ける可能性のある学年を教材ごとに分析してください。基本/標準/発展の差も説明し、根拠の薄い断定は避けてください。`,
                     this.buildScannedMemorySummary() ? `今回サイト入場時にバックグラウンド分析した全教材の問題・解答・内容データ：\n${this.buildScannedMemorySummary()}` : ''
@@ -7046,19 +7050,39 @@ let isTamabenVoiceGuideEnabled = true;
                     // 2. 学年別・教科別のプリント質問（例：「中1のおすすめは？」「英語のプリントはある？」）
                     if (/(おすすめ|紹介|どのプリント|何がある|プリント.*ある|対策は)/.test(q)) {
                         let matched = published;
-                        if (/(中1|中学1|１年)/.test(q)) matched = published.filter(m => String(m.grade).includes('1年'));
-                        else if (/(中3|中学3|３年)/.test(q)) matched = published.filter(m => String(m.grade).includes('3年') || (m.tags && m.tags.includes('中3')));
-                        else if (/(英語)/.test(q)) matched = published.filter(m => m.subject === '英語');
-                        else if (/(数学)/.test(q)) matched = published.filter(m => m.subject === '数学');
+                        const explicitGrade = q.match(/((?:小学|小学校|小|中学|中学校|中|高校|高等学校|高)\s*[1-6１-６])\s*年?(?:生)?/);
+                        const savedGrade = (typeof userSettings !== 'undefined' && userSettings && userSettings.grade) ? String(userSettings.grade) : '';
+
+                        if (explicitGrade) {
+                            const normG = explicitGrade[1]
+                                .replace(/\s/g, '')
+                                .replace('小学校', '小学').replace('中学校', '中学').replace('高等学校', '高校')
+                                .replace(/^小([1-6１-６])$/, '小学$1').replace(/^中([1-3１-３])$/, '中学$1').replace(/^高([1-3１-３])$/, '高校$1')
+                                .replace(/[１-６]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)) + '年生';
+                            matched = matched.filter(m => String(m.grade) === normG);
+                        } else if (savedGrade) {
+                            const gradeMatched = matched.filter(m => String(m.grade) === savedGrade);
+                            if (gradeMatched.length > 0) matched = gradeMatched;
+                        }
+
+                        if (/(英語)/.test(q)) matched = matched.filter(m => m.subject === '英語');
+                        else if (/(数学)/.test(q)) matched = matched.filter(m => m.subject === '数学');
+                        else if (/(算数)/.test(q)) matched = matched.filter(m => m.subject === '算数');
+                        else if (/(国語)/.test(q)) matched = matched.filter(m => m.subject === '国語');
+                        else if (/(理科)/.test(q)) matched = matched.filter(m => m.subject === '理科');
+                        else if (/(社会)/.test(q)) matched = matched.filter(m => m.subject === '社会');
 
                         const targetList = matched.length > 0 ? matched : published;
                         if (targetList.length > 0) {
-                            const picks = targetList.slice(0, 3).map(m => {
+                            const picks = targetList.map(m => {
                                 const info = this.getMaterialInfoSummary(m);
                                 return `・**${m.grade} ${m.subject}「${m.title}」**（レベル：${info.level}）\n  ${info.summary}`;
                             });
+                            const headerNote = (!explicitGrade && savedGrade && matched.length > 0)
+                                ? `事前設定されている学年（${savedGrade}）に合うタマベンのおすすめプリント（全${targetList.length}件）はこちらです！`
+                                : `ご希望に合うタマベンのおすすめプリント（全${targetList.length}件）はこちらです！`;
                             return [
-                                'ご希望に合うタマベンのおすすめプリントはこちらです！',
+                                headerNote,
                                 ...picks,
                                 '\n「この単元の問題を3問出して」と話しかけてもらえれば、チャット上でテキスト問題も出題できます！'
                             ].join('\n');
