@@ -10247,6 +10247,68 @@ ${catalogContext}` : '',
             }
         }
 
+    
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           Manabi Baton 連携ブリッジ（TAMABEN ID ＆ 純集中学習記録）
+           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        const MANABI_BATON_BRIDGE_KEY = 'tamaben_manabi_baton_bridge_v1';
+
+        function syncManabiBatonBridgeData() {
+            let dailyFocus = {};
+            try {
+                dailyFocus = JSON.parse(localStorage.getItem(typeof DS_DAILY_FOCUS_KEY !== 'undefined' ? DS_DAILY_FOCUS_KEY : 'tamaben_ds_daily_focus_v1') || '{}');
+            } catch (_) {}
+
+            const totalFocusSec = Object.values(dailyFocus).reduce((acc, v) => acc + (Number(v) || 0), 0);
+            const activeTid = (typeof tidCurrentProfile !== 'undefined' && tidCurrentProfile && tidCurrentProfile.tamaben_id)
+                ? tidCurrentProfile.tamaben_id
+                : ((typeof userSettings !== 'undefined' && userSettings && userSettings.tamabenId) ? userSettings.tamabenId : '');
+
+            const payload = {
+                updatedAt: new Date().toISOString(),
+                source: 'tamaben_prints',
+                tamabenId: activeTid || '',
+                nickname: (typeof tidCurrentProfile !== 'undefined' && tidCurrentProfile && tidCurrentProfile.nickname) ? tidCurrentProfile.nickname : '',
+                sessionFocusSeconds: (typeof dsFocusSeconds === 'number') ? dsFocusSeconds : 0,
+                totalFocusSeconds: totalFocusSec,
+                totalFocusMinutes: Math.floor(totalFocusSec / 60),
+                dailyFocusSeconds: dailyFocus
+            };
+
+            try {
+                localStorage.setItem(MANABI_BATON_BRIDGE_KEY, JSON.stringify(payload));
+            } catch (_) {}
+            return payload;
+        }
+
+        const _origOpenTamabenService = typeof openTamabenService === 'function' ? openTamabenService : null;
+        openTamabenService = function(serviceCode) {
+            const payload = syncManabiBatonBridgeData();
+            if (serviceCode === 'manabi_baton') {
+                const svc = (typeof TAMABEN_CONNECTED_SERVICES !== 'undefined')
+                    ? TAMABEN_CONNECTED_SERVICES.find(s => s.code === 'manabi_baton')
+                    : null;
+                const baseUrl = (svc && svc.url) ? svc.url : 'https://tamaben.github.io/manabi-baton/';
+                const params = new URLSearchParams();
+                if (payload.tamabenId) params.set('tamaben_id', payload.tamabenId);
+                if (payload.totalFocusMinutes > 0) params.set('focus_min', String(payload.totalFocusMinutes));
+                const qs = params.toString();
+                window.open(qs ? `${baseUrl}?${qs}` : baseUrl, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            if (_origOpenTamabenService) _origOpenTamabenService(serviceCode);
+        };
+
+        const _origRenderMyPageStudyReport = typeof renderMyPageStudyReport === 'function' ? renderMyPageStudyReport : null;
+        renderMyPageStudyReport = function() {
+            syncManabiBatonBridgeData();
+            if (_origRenderMyPageStudyReport) _origRenderMyPageStudyReport();
+        };
+
+        setInterval(() => {
+            try { syncManabiBatonBridgeData(); } catch (_) {}
+        }, 5000);
+
     </script>
 </body>
 </html>
