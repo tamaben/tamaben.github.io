@@ -155,12 +155,13 @@
     <!-- Fonts（教科別正統フォント対応：国語明朝・社会/理科ゴシック・英語欧文・数学数式） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
     
     <!-- Scripts & Libs -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
@@ -10684,26 +10685,50 @@ ${catalogContext}` : '',
         });
 
         window.addEventListener('hashchange', () => { if (typeof consumeAuthCallbackFromUrlIfPresent === 'function') consumeAuthCallbackFromUrlIfPresent(); });
-        window.addEventListener('DOMContentLoaded', async () => {
-            if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
-                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            }
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. まずサイトの見た目・基本UIを即座に描画
             loadSettingsFromStorage();
-            if (typeof consumeAuthCallbackFromUrlIfPresent === 'function') {
-                await consumeAuthCallbackFromUrlIfPresent();
-                if (typeof refreshTamabenIdSession === 'function') await refreshTamabenIdSession();
-            } else if (typeof refreshTamabenIdSession === 'function') {
-                refreshTamabenIdSession();
-            }
             loadStatsFromStorage();
             initCookieConsent();
-            refreshDynamicAiExamples();
-            initAiAudienceProfile();
-            refreshInitialAiGreetingIfUntouched();
-            loadAiCatalog();
-            loadMaterials(false);
-            loadAnnouncements(false);
             if (window.lucide) lucide.createIcons();
+
+            const scheduleIdle = window.requestIdleCallback
+                ? (fn) => window.requestIdleCallback(fn, { timeout: 300 })
+                : (fn) => setTimeout(fn, 60);
+
+            // 2. 見た目の初回描画が完了した後に、各機能・外部通信を段階的に読み込む
+            requestAnimationFrame(() => {
+                setTimeout(async () => {
+                    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+                        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    }
+
+                    // 教材・お知らせデータを並列読み込み
+                    try { loadMaterials(false); } catch (_) {}
+                    try { loadAnnouncements(false); } catch (_) {}
+
+                    // 認証セッション・AI補助機能は見た目の後に読み込み
+                    scheduleIdle(async () => {
+                        try {
+                            if (typeof consumeAuthCallbackFromUrlIfPresent === 'function') {
+                                await consumeAuthCallbackFromUrlIfPresent();
+                            }
+                            if (typeof refreshTamabenIdSession === 'function') {
+                                await refreshTamabenIdSession();
+                            }
+                        } catch (_) {}
+
+                        try {
+                            refreshDynamicAiExamples();
+                            initAiAudienceProfile();
+                            refreshInitialAiGreetingIfUntouched();
+                            loadAiCatalog();
+                        } catch (_) {}
+
+                        if (window.lucide) lucide.createIcons();
+                    });
+                }, 0);
+            });
         });
 
         /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
