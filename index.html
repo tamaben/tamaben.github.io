@@ -9430,37 +9430,60 @@ let isTamabenVoiceGuideEnabled = true;
 
             async request(messages, { allowLocalFallback = true, rawUserQuery = '' } = {}) {
                 const providers = [
-                    { label: 'メインAI', run: () => this.callOpenAiCompatible('pollinations', 'https://text.pollinations.ai/openai', 'openai', messages, 60000, 12000) },
-                    { label: '代理AI①', run: () => this.callOpenAiCompatible('ovh_qwen38', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.8-27B', messages, 90000, 9000) },
-                    { label: '代理AI②', run: () => this.callOpenAiCompatible('llm7_oss', 'https://api.llm7.io/v1/chat/completions', 'gpt-oss:20b', messages, 90000, 9000) },
-                    { label: '代理AI③', run: () => this.callGradioGemma(messages) }
+                    { label: 'メインAI', run: (msgs) => this.callOpenAiCompatible('pollinations', 'https://text.pollinations.ai/openai', 'openai', msgs, 60000, 12000) },
+                    { label: '代理AI①', run: (msgs) => this.callOpenAiCompatible('ovh_qwen38', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', 'Qwen3.8-27B', msgs, 90000, 9000) },
+                    { label: '代理AI②', run: (msgs) => this.callOpenAiCompatible('llm7_oss', 'https://api.llm7.io/v1/chat/completions', 'gpt-oss:20b', msgs, 90000, 9000) },
+                    { label: '代理AI③', run: (msgs) => this.callGradioGemma(msgs) }
                 ];
 
+                const textOnlyMessages = messages.map(m => {
+                    if (Array.isArray(m.content)) {
+                        const textPart = m.content.find(c => c && c.type === 'text');
+                        return { ...m, content: textPart ? textPart.text : '' };
+                    }
+                    return m;
+                });
+                const hasImage = messages.some(m => Array.isArray(m.content));
+
                 for (const p of providers) {
-                    const out = await p.run();
+                    const out = await p.run(messages).catch(() => null);
                     if (out && out.trim()) {
                         this.lastProviderLabel = p.label;
                         return { text: out.trim(), provider: p.label, isLocal: false };
+                    }
+                    if (hasImage) {
+                        const textOut = await p.run(textOnlyMessages).catch(() => null);
+                        if (textOut && textOut.trim()) {
+                            this.lastProviderLabel = p.label;
+                            return { text: textOut.trim(), provider: p.label, isLocal: false };
+                        }
                     }
                 }
 
                 if (allowLocalFallback) {
                     this.lastProviderLabel = 'タマベン内蔵AI（代理）';
-                    const fallbackText = this.localSmartResponder(rawUserQuery || ((messages[messages.length - 1] || {}).content || ''));
+                    const lastContent = (textOnlyMessages[textOnlyMessages.length - 1] || {}).content || '';
+                    const fallbackText = this.localSmartResponder(rawUserQuery || lastContent);
                     return { text: fallbackText, provider: 'タマベン内蔵AI（代理）', isLocal: true };
                 }
                 return { text: '', provider: '', isLocal: false };
             },
 
-            async ask(question, history = []) {
+            async ask(question, history = [], options = {}) {
                 const active = this.getActiveDetailItem();
                 if (active) {
                     await this.inspectPdfContentIfAvailable(active);
                 }
+                const userContent = options && options.imageDataUrl
+                    ? [
+                        { type: 'text', text: question },
+                        { type: 'image_url', image_url: { url: options.imageDataUrl } }
+                    ]
+                    : question;
                 const messages = [
                     { role: 'system', content: this.buildSystemPrompt('chat') },
                     ...history.slice(-12),
-                    { role: 'user', content: question }
+                    { role: 'user', content: userContent }
                 ];
                 return await this.request(messages, { allowLocalFallback: true, rawUserQuery: question });
             },
@@ -10153,23 +10176,76 @@ let isTamabenVoiceGuideEnabled = true;
                 : '回答対象は子どもです。年齢に配慮したわかりやすい言葉で説明し、必要な専門用語は短く補足してください。';
         }
 
-        async function extractEntireMaterialPdfText(item) {
-            if (!item || !item.pdfBasic || item.pdfBasic === '#' || !window.pdfjsLib) return '';
+        async function extractPdfTextFromUrl(url, labelPrefix = '') {
+            if (!url || url === '#' || !window.pdfjsLib) return '';
             try {
                 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                const pdf = await pdfjsLib.getDocument(item.pdfBasic).promise;
+                const pdf = await pdfjsLib.getDocument(url).promise;
                 const pages = [];
                 for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
                     const page = await pdf.getPage(pageNo);
                     const content = await page.getTextContent();
                     const lines = (content.items || []).map(t => t.str || '').filter(Boolean).join(' ');
-                    pages.push(`【${pageNo}ページ】\n${lines}`);
+                    pages.push(`【${labelPrefix}${pageNo}ページ】\n${lines}`);
                 }
-                return pages.join('\n\n').slice(0, 42000);
+                return pages.join('\n\n');
             } catch (e) {
-                console.warn('[Tamaben] full PDF text extraction failed', e);
+                console.warn('[Tamaben] PDF text extraction failed', e);
                 return '';
             }
+        }
+
+        async function extractEntireMaterialPdfText(item, includeAnswers = false) {
+            if (!item) return '';
+            const problemText = await extractPdfTextFromUrl(item.pdfBasic, '問題');
+            let combined = problemText;
+            if (includeAnswers && item.pdfAns && item.pdfAns !== '#') {
+                const ansText = await extractPdfTextFromUrl(item.pdfAns, '模範解答・解説');
+                if (ansText) {
+                    combined = [combined, `【模範解答・解説PDF】\n${ansText}`].filter(Boolean).join('\n\n');
+                }
+            }
+            return combined.slice(0, 42000);
+        }
+
+        function captureCurrentWorksheetForGrading() {
+            try {
+                const dsModal = document.getElementById('digital-solve-modal');
+                const isDsOpen = dsModal && !dsModal.classList.contains('hidden');
+                if (isDsOpen) {
+                    const bgCanvas = document.getElementById('ds-bg-canvas');
+                    const drawCanvas = document.getElementById('ds-draw-canvas');
+                    const slide = (typeof pdfCarouselSlides !== 'undefined' && Array.isArray(pdfCarouselSlides))
+                        ? pdfCarouselSlides[typeof dsCurrentIndex === 'number' ? dsCurrentIndex : 0]
+                        : null;
+                    const strokeList = (typeof dsStrokeHistory !== 'undefined' && dsStrokeHistory.get)
+                        ? (dsStrokeHistory.get(typeof dsCurrentIndex === 'number' ? dsCurrentIndex : 0) || [])
+                        : [];
+                    if (bgCanvas && drawCanvas && bgCanvas.width > 10 && drawCanvas.width > 10) {
+                        const targetW = 960;
+                        const aspect = bgCanvas.height / Math.max(1, bgCanvas.width);
+                        const targetH = Math.max(1, Math.round(targetW * aspect));
+                        const off = document.createElement('canvas');
+                        off.width = targetW;
+                        off.height = targetH;
+                        const octx = off.getContext('2d');
+                        octx.fillStyle = '#ffffff';
+                        octx.fillRect(0, 0, targetW, targetH);
+                        octx.drawImage(bgCanvas, 0, 0, targetW, targetH);
+                        octx.drawImage(drawCanvas, 0, 0, targetW, targetH);
+                        return {
+                            hasImage: true,
+                            dataUrl: off.toDataURL('image/jpeg', 0.85),
+                            pageLabel: slide ? slide.label : 'デジタルで解く 現在のページ',
+                            strokeCount: strokeList.length,
+                            source: 'digital-solve'
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('[Tamaben] captureCurrentWorksheetForGrading failed', e);
+            }
+            return null;
         }
 
         function getMaterialRecommendedGradeInfo(item) {
@@ -10353,29 +10429,44 @@ ${catalogContext}` : '',
             }
             if (wantsGradeNow) {
                 setAiLoadingState(true);
-                const gradingTarget = activeMaterial || matchedMaterial;
+                const dsInfo = (typeof getActiveDsMaterialInfo === 'function') ? getActiveDsMaterialInfo() : null;
+                const dsMatched = (dsInfo && dsInfo.id && Array.isArray(MATERIAL_DATA))
+                    ? MATERIAL_DATA.find(m => String(m.id) === String(dsInfo.id))
+                    : null;
+                const gradingTarget = activeMaterial || dsMatched || matchedMaterial;
+                const worksheetSnap = captureCurrentWorksheetForGrading();
                 let gradingPdfText = '';
                 try {
-                    if (gradingTarget) gradingPdfText = await extractEntireMaterialPdfText(gradingTarget);
+                    if (gradingTarget) gradingPdfText = await extractEntireMaterialPdfText(gradingTarget, true);
                 } catch (_) {}
                 const gradingPrompt = [
-                    '【最優先タスク：採点モード】ユーザーは教材紹介やおすすめを求めていません。絶対に別のプリントを推薦・紹介しないでください。',
-                    startOneByOneAiGradingPrompt(gradingTarget),
-                    gradingTarget ? `対象プリント名：${gradingTarget.title} / ${gradingTarget.grade} / ${gradingTarget.subject}` : '現在開いているプリントを特定できません。対象プリント名または答案の提示を一つだけ尋ねてください。',
-                    gradingPdfText ? `【対象プリント本文】\n${gradingPdfText.slice(0, 18000)}` : 'プリント本文・模範解答が取得できていません。採点を始める前に、対象プリントまたは解答が見える画像・PDFの提示を依頼してください。問題や正解を創作しないでください。',
-                    '最初の返答は採点開始の確認だけにしてください。対象プリントを確認できる場合は問題1だけを提示して解答を尋ねます。確認できない場合は対象プリントの提示を依頼します。'
+                    '【最優先タスク：解いているプリントの採点モード】ユーザーは今解いているプリントを確認して採点してほしいと依頼しています。絶対に別のプリントを推薦・紹介しないでください。',
+                    gradingTarget ? `対象プリント名：${gradingTarget.title} / ${gradingTarget.grade} / ${gradingTarget.subject}` : '現在開いているプリントを特定できません。',
+                    worksheetSnap
+                        ? `【現在解いているプリントの画面・書き込み情報】ページ：${worksheetSnap.pageLabel} / 手書きストローク数：${worksheetSnap.strokeCount}。添付したプリント画像（問題＋手書きの解答）を直接確認してください。`
+                        : 'デジタル演習のキャンバス画像は取得できませんでした。テキストで解答を聞くか、プリントの提示を依頼してください。',
+                    gradingPdfText
+                        ? `【対象プリントの本文・模範解答】\n${gradingPdfText.slice(0, 18000)}`
+                        : 'プリント本文・模範解答PDFが取得できていません。推測で正解を作らず、確認できない部分は正直に伝えてください。',
+                    worksheetSnap && worksheetSnap.strokeCount > 0
+                        ? '添付画像に書き込まれている手書きの解答を1問ずつ読み取り、模範解答と照合して「〇（正解）／×（不正解）／△（惜しい）」・理由・合計点を返してください。薄くて読めない箇所や未解答の問題だけ、無理に推測せず確認してください。'
+                        : (worksheetSnap
+                            ? 'まだプリントに書き込み（手書き解答）が見つからないため、その旨を優しく伝え、プリントに書き込むか問題1の解答を入力してもらうよう案内してください。'
+                            : startOneByOneAiGradingPrompt(gradingTarget))
                 ].filter(Boolean).join('\n\n');
                 try {
-                    const result = await TamabenAI.ask(gradingPrompt, aiChatHistory);
-                    const reply = result?.text || '一問ずつ採点を始めます。まず、問題1のあなたの解答を入力してください。';
+                    const result = await TamabenAI.ask(gradingPrompt, aiChatHistory, {
+                        imageDataUrl: worksheetSnap ? worksheetSnap.dataUrl : null
+                    });
+                    const reply = result?.text || '解いているプリントを確認しました。書き込んだ問題から順に採点します。';
                     setAiLoadingState(false);
-                    appendAiMessageBubble('assistant', reply, question, activeMaterial || matchedMaterial || null);
+                    appendAiMessageBubble('assistant', reply, question, gradingTarget || null);
                     aiChatHistory.push({ role: 'assistant', content: reply });
                     if (aiChatHistory.length > 24) aiChatHistory = aiChatHistory.slice(-24);
                 } catch (e) {
                     setAiLoadingState(false);
-                    const reply = '一問ずつ採点を始めます。まず問題1の解答を入力してください。模範解答を確認できない場合は、解答ページも一緒に提示してください。';
-                    appendAiMessageBubble('assistant', reply, question, activeMaterial || matchedMaterial || null);
+                    const reply = 'プリントの採点準備中に通信エラーが発生しました。問題1の解答を入力していただければ一問ずつ採点します。';
+                    appendAiMessageBubble('assistant', reply, question, gradingTarget || null);
                 }
                 return;
             }
