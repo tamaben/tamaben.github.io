@@ -2887,30 +2887,22 @@
         let tidServiceLinks = [];
         let tidIsSubmitting = false;
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function getSupabaseConfig() {
-            try {
-                const raw = localStorage.getItem('tamaben_id_supabase_cfg_v1');
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        url: (parsed.url || TID_DEFAULT_SB_URL).trim().replace(/\/$/, ''),
-                        anonKey: (parsed.anonKey || TID_DEFAULT_SB_KEY).trim()
-                    };
-                }
-            } catch (_) {}
             return { url: TID_DEFAULT_SB_URL, anonKey: TID_DEFAULT_SB_KEY };
         }
 
         function saveSupabaseLabConfig() {
-            const urlEl = document.getElementById('tid-sb-url');
-            const keyEl = document.getElementById('tid-sb-key');
             const statusEl = document.getElementById('tid-sb-status');
-            const cfg = {
-                url: ((urlEl && urlEl.value) ? urlEl.value : TID_DEFAULT_SB_URL).trim().replace(/\/$/, ''),
-                anonKey: ((keyEl && keyEl.value) ? keyEl.value : TID_DEFAULT_SB_KEY).trim()
-            };
-            try { localStorage.setItem('tamaben_id_supabase_cfg_v1', JSON.stringify(cfg)); } catch (_) {}
-            if (statusEl) statusEl.textContent = `接続先：${cfg.url}`;
+            if (statusEl) statusEl.textContent = `接続先：${TID_DEFAULT_SB_URL}`;
             refreshTamabenIdSession();
         }
 
@@ -3031,7 +3023,7 @@
                 : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-neutral-100 text-ink-muted hover:text-ink transition-all';
         }
 
-        async function computeAgeFromBirthdate(birthdateStr) {
+        function computeAgeFromBirthdate(birthdateStr) {
             if (!birthdateStr) return null;
             const bdDate = new Date(birthdateStr + 'T00:00:00');
             if (isNaN(bdDate.getTime())) return null;
@@ -3347,54 +3339,30 @@
             if (msgEl) msgEl.textContent = 'ログインしています...';
 
             try {
-                let loginEmail = identifier;
-                if (!identifier.includes('@')) {
-                    let resolvedEmail = '';
-                    const rpcArgCandidates = [
-                        { p_tamaben_id: identifier },
-                        { candidate_id: identifier },
-                        { tamaben_id: identifier },
-                        { p_id: identifier }
-                    ];
-                    for (const argsObj of rpcArgCandidates) {
-                        if (resolvedEmail) break;
-                        try {
-                            const resolved = await supabaseRestRequest('/rpc/resolve_email_by_tamaben_id', {
-                                method: 'POST',
-                                body: argsObj
-                            });
-                            if (typeof resolved === 'string' && resolved.trim()) {
-                                resolvedEmail = resolved.trim().toLowerCase();
-                            } else if (Array.isArray(resolved) && resolved[0]) {
-                                const r0 = resolved[0];
-                                resolvedEmail = String(typeof r0 === 'string' ? r0 : (r0.email || r0.resolve_email_by_tamaben_id || '')).trim().toLowerCase();
-                            } else if (resolved && typeof resolved === 'object') {
-                                resolvedEmail = String(resolved.email || resolved.resolve_email_by_tamaben_id || '').trim().toLowerCase();
-                            }
-                        } catch (_) {}
+                let authData;
+                if (identifier.includes('@')) {
+                    authData = await supabaseAuthRequest('/token?grant_type=password', {
+                        method: 'POST',
+                        body: { email: identifier, password }
+                    });
+                } else {
+                    const cfg = getSupabaseConfig();
+                    const fnRes = await fetch(`${cfg.url}/functions/v1/login-with-tamaben-id`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': cfg.anonKey,
+                            'Authorization': `Bearer ${cfg.anonKey}`
+                        },
+                        body: JSON.stringify({ tamaben_id: identifier, password })
+                    });
+                    const fnData = await fnRes.json().catch(() => ({}));
+                    if (!fnRes.ok || !fnData.access_token) {
+                        const fnErr = fnData.msg || fnData.message || fnData.error_description || fnData.error || 'Invalid login credentials';
+                        throw new Error(fnErr);
                     }
-
-                    if (!resolvedEmail) {
-                        try {
-                            const profRows = await supabaseRestRequest(`/profiles?tamaben_id=ilike.${encodeURIComponent(identifier)}&select=email`, {
-                                method: 'GET'
-                            });
-                            if (Array.isArray(profRows) && profRows[0] && profRows[0].email) {
-                                resolvedEmail = String(profRows[0].email).trim().toLowerCase();
-                            }
-                        } catch (_) {}
-                    }
-
-                    if (!resolvedEmail) {
-                        throw new Error('入力されたたまべんIDが見つかりません。メールアドレスでのログインもお試しください。');
-                    }
-                    loginEmail = resolvedEmail;
+                    authData = fnData;
                 }
-
-                const authData = await supabaseAuthRequest('/token?grant_type=password', {
-                    method: 'POST',
-                    body: { email: loginEmail, password }
-                });
 
                 setStoredTidSession({
                     access_token: authData.access_token,
@@ -3509,52 +3477,56 @@
                 return;
             }
 
-            const nextAgeInfo = classifyAgeTier(newBirthdate);
-            tidCurrentProfile.birthdate = newBirthdate;
-            tidCurrentProfile.is_minor = nextAgeInfo.isMinor;
-
-            userSettings.birthdate = newBirthdate;
-            const autoGrade = calculateGradeFromBirthdate(newBirthdate);
-            if (autoGrade) userSettings.grade = autoGrade;
-            saveSettingsToStorage();
-
-            if (tidCurrentProfile.email) {
-                recordEmailAccountEntry(tidCurrentProfile.email, {
-                    tamaben_id: tidCurrentProfile.tamaben_id,
-                    nickname: tidCurrentProfile.nickname || tidCurrentProfile.tamaben_id,
-                    birthdate: newBirthdate,
-                    is_minor: nextAgeInfo.isMinor
-                });
-            }
-
             const token = await getValidAccessToken();
-            if (token) {
-                await supabaseAuthRequest('/user', {
-                    method: 'PUT',
-                    accessToken: token,
-                    body: {
-                        data: {
-                            birthdate: newBirthdate,
-                            is_minor: nextAgeInfo.isMinor,
-                            updated_by_guardian: guardianConfirm
-                        }
-                    }
-                }).catch(() => {});
-
-                const sess = getStoredTidSession();
-                if (sess && sess.user && sess.user.id) {
-                    await supabaseRestRequest(`/profiles?id=eq.${encodeURIComponent(sess.user.id)}`, {
-                        method: 'PATCH',
-                        accessToken: token,
-                        prefer: 'return=representation',
-                        body: { birthdate: newBirthdate, is_minor: nextAgeInfo.isMinor }
-                    }).catch(() => {});
-                }
+            if (!token) {
+                if (msgEl) msgEl.textContent = '※ ログインセッションが見つかりません。';
+                return;
             }
 
-            if (guardEl) guardEl.value = '';
-            if (msgEl) msgEl.textContent = `✓ 保護者が生年月日を ${newBirthdate} に変更しました。`;
-            renderTamabenIdLab();
+            try {
+                const cfg = getSupabaseConfig();
+                const fnRes = await fetch(`${cfg.url}/functions/v1/update-minor-birthdate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': cfg.anonKey,
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        target_tamaben_id: tidCurrentProfile.tamaben_id,
+                        birthdate: newBirthdate,
+                        guardian_confirm: guardianConfirm
+                    })
+                });
+                const fnData = await fnRes.json().catch(() => ({}));
+                if (!fnRes.ok) {
+                    throw new Error(fnData.message || fnData.error || '生年月日の変更に失敗しました。');
+                }
+
+                const nextAgeInfo = classifyAgeTier(newBirthdate);
+                tidCurrentProfile.birthdate = newBirthdate;
+                tidCurrentProfile.is_minor = nextAgeInfo.isMinor;
+
+                userSettings.birthdate = newBirthdate;
+                const autoGrade = calculateGradeFromBirthdate(newBirthdate);
+                if (autoGrade) userSettings.grade = autoGrade;
+                saveSettingsToStorage();
+
+                if (tidCurrentProfile.email) {
+                    recordEmailAccountEntry(tidCurrentProfile.email, {
+                        tamaben_id: tidCurrentProfile.tamaben_id,
+                        nickname: tidCurrentProfile.nickname || tidCurrentProfile.tamaben_id,
+                        birthdate: newBirthdate,
+                        is_minor: nextAgeInfo.isMinor
+                    });
+                }
+
+                if (guardEl) guardEl.value = '';
+                if (msgEl) msgEl.textContent = `✓ 保護者が生年月日を ${newBirthdate} に変更しました。`;
+                renderTamabenIdLab();
+            } catch (err) {
+                if (msgEl) msgEl.textContent = `※ 生年月日の変更に失敗しました：${err && err.message ? err.message : ''}`;
+            }
         }
 
         async function updateManagedChildBirthdate(encodedTargetId) {
@@ -3618,31 +3590,19 @@
 
             tidIsSubmitting = true;
             try {
-                await supabaseRestRequest('/rpc/reserve_my_tamaben_id_on_withdraw', {
-                    method: 'POST',
-                    accessToken: token
-                }).catch(() => {});
-                const sess = getStoredTidSession();
-                const userId = sess && sess.user && sess.user.id;
-                if (userId) {
-                    await supabaseRestRequest(`/service_links?user_id=eq.${encodeURIComponent(userId)}`, {
-                        method: 'DELETE',
-                        accessToken: token
-                    }).catch(() => {});
-                    await supabaseRestRequest(`/profiles?id=eq.${encodeURIComponent(userId)}`, {
-                        method: 'DELETE',
-                        accessToken: token
-                    }).catch(() => {});
-                }
                 const cfg = getSupabaseConfig();
-                await fetch(`${cfg.url}/functions/v1/withdraw-tamaben-id`, {
+                const res = await fetch(`${cfg.url}/functions/v1/withdraw-tamaben-id`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': cfg.anonKey,
                         'Authorization': `Bearer ${token}`
                     }
-                }).catch(() => {});
+                });
+                const resData = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(resData.message || resData.error || '退会処理に失敗しました。');
+                }
 
                 setStoredTidSession(null);
                 tidCurrentProfile = null;
@@ -3670,13 +3630,16 @@
                 notice.className = 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-2';
                 regForm.appendChild(notice);
             }
+            const safeEmail = escapeHtml(email);
+            const safeId = escapeHtml(tamabenId);
+            const safeEncodedEmail = escapeHtml(encodeURIComponent(email));
             notice.innerHTML = `
-                <div class="font-black">メール認証待ち（${email}）</div>
+                <div class="font-black">メール認証待ち（${safeEmail}）</div>
                 <p class="text-[11px] leading-relaxed">
-                    <strong>@${tamabenId}</strong> の登録を完了するには、<strong>${email}</strong> に届いた認証メール内のリンクを開いてください。認証完了後、「ログイン」タブからログインしてください。
+                    <strong>@${safeId}</strong> の登録を完了するには、<strong>${safeEmail}</strong> に届いた認証メール内のリンクを開いてください。認証完了後、「ログイン」タブからログインしてください。
                 </p>
                 <div class="flex items-center gap-2 flex-wrap pt-1">
-                    <button type="button" onclick="resendTamabenVerificationEmail('${encodeURIComponent(email)}')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-bold">
+                    <button type="button" onclick="resendTamabenVerificationEmail('${safeEncodedEmail}')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-[11px] font-bold">
                         認証メールを再送する
                     </button>
                     <button type="button" onclick="switchRegPageTab('login')" class="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white text-[11px] font-bold">
@@ -4026,27 +3989,32 @@
                             managedListEl.innerHTML = '<p class="text-xs text-ink-muted">このメールアドレスに紐づく未成年（子供）たまべんIDはまだありません。「TAMABEN ID 新規登録」からお子様のIDを作成できます。</p>';
                         } else {
                             managedListEl.innerHTML = minorEntries.map(acc => {
-                                const safeId = encodeURIComponent(acc.tamaben_id);
+                                const safeId = escapeHtml(encodeURIComponent(acc.tamaben_id));
+                                const dispId = escapeHtml(acc.tamaben_id);
+                                const dispNick = escapeHtml(acc.nickname || acc.tamaben_id);
+                                const dispBday = escapeHtml(acc.birthdate || '未設定');
+                                const attrBday = escapeHtml(acc.birthdate || '');
+                                const domId = escapeHtml(String(acc.tamaben_id || '').replace(/[^a-z0-9_]/gi, '_'));
                                 return `
                                     <div class="p-4 rounded-2xl bg-canvas border border-[#e2e8f0] space-y-3">
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                             <div>
-                                                <div class="font-mono font-black text-xs sm:text-sm text-ink">@${acc.tamaben_id} <span class="font-sans font-bold text-ink-muted">（${acc.nickname || acc.tamaben_id}）</span></div>
-                                                <div class="text-[11px] text-ink-muted mt-0.5">現在の生年月日: <strong class="font-mono text-ink">${acc.birthdate || '未設定'}</strong></div>
+                                                <div class="font-mono font-black text-xs sm:text-sm text-ink">@${dispId} <span class="font-sans font-bold text-ink-muted">（${dispNick}）</span></div>
+                                                <div class="text-[11px] text-ink-muted mt-0.5">現在の生年月日: <strong class="font-mono text-ink">${dispBday}</strong></div>
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                             <div class="min-w-0 flex flex-col justify-end">
-                                                <label for="managed-bday-input-${acc.tamaben_id}" class="block text-xs font-bold text-ink mb-1.5 leading-snug">新しい生年月日</label>
-                                                <input type="date" id="managed-bday-input-${acc.tamaben_id}" value="${acc.birthdate || ''}" class="block w-full min-w-0 max-w-full box-border h-11 bg-white border border-[#cbd5e1] rounded-xl px-3.5 text-xs sm:text-sm font-mono font-bold text-ink outline-none focus:border-[#0f172a]">
+                                                <label for="managed-bday-input-${domId}" class="block text-xs font-bold text-ink mb-1.5 leading-snug">新しい生年月日</label>
+                                                <input type="date" id="managed-bday-input-${domId}" value="${attrBday}" class="block w-full min-w-0 max-w-full box-border h-11 bg-white border border-[#cbd5e1] rounded-xl px-3.5 text-xs sm:text-sm font-mono font-bold text-ink outline-none focus:border-[#0f172a]">
                                             </div>
                                             <div class="min-w-0 flex flex-col justify-end">
-                                                <label for="managed-guardian-confirm-${acc.tamaben_id}" class="block text-xs font-bold text-ink mb-1.5 leading-snug">保護者確認（保護者名または「保護者確認」と入力）</label>
-                                                <input type="text" id="managed-guardian-confirm-${acc.tamaben_id}" placeholder="例：保護者確認 / 山田花子" class="block w-full min-w-0 max-w-full box-border h-11 bg-white border border-[#cbd5e1] rounded-xl px-3.5 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a]">
+                                                <label for="managed-guardian-confirm-${domId}" class="block text-xs font-bold text-ink mb-1.5 leading-snug">保護者確認（保護者名または「保護者確認」と入力）</label>
+                                                <input type="text" id="managed-guardian-confirm-${domId}" placeholder="例：保護者確認 / 山田花子" class="block w-full min-w-0 max-w-full box-border h-11 bg-white border border-[#cbd5e1] rounded-xl px-3.5 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a]">
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                                            <div id="managed-bday-msg-${acc.tamaben_id}" class="text-[11px] font-bold text-emerald-700"></div>
+                                            <div id="managed-bday-msg-${domId}" class="text-[11px] font-bold text-emerald-700"></div>
                                             <button type="button" onclick="updateManagedChildBirthdate('${safeId}')" class="px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs font-bold transition-colors">
                                                 保護者が生年月日を変更する
                                             </button>
