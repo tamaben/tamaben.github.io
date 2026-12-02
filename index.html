@@ -11399,9 +11399,9 @@ ${catalogContext}` : '',
         });
 
         const _origOpenDigitalSolveMode = typeof openDigitalSolveMode === 'function' ? openDigitalSolveMode : null;
-        openDigitalSolveMode = function() {
+        openDigitalSolveMode = function(...args) {
             markDsActiveEngagement();
-            if (_origOpenDigitalSolveMode) _origOpenDigitalSolveMode();
+            if (_origOpenDigitalSolveMode) _origOpenDigitalSolveMode.apply(this, args);
             dsWasInDigitalSolveScreen = true;
             dsHasAutoSyncedAt15Min = false;
             updateDsFocusUi();
@@ -11409,13 +11409,17 @@ ${catalogContext}` : '',
         };
 
         const _origCloseDigitalSolveMode = typeof closeDigitalSolveMode === 'function' ? closeDigitalSolveMode : null;
-        closeDigitalSolveMode = function() {
+        closeDigitalSolveMode = function(skipConfirm = false, ...args) {
             captureSolvedPrintSnapshotIfStudying(true);
-            dsCountdownRunning = false;
-            closeDsTimerPopover();
-            if (_origCloseDigitalSolveMode) _origCloseDigitalSolveMode();
-            checkAutoSyncWhenLeavingDigitalSolve();
-            updateDsTimerUi();
+            if (skipConfirm) {
+                dsCountdownRunning = false;
+                closeDsTimerPopover();
+            }
+            if (_origCloseDigitalSolveMode) _origCloseDigitalSolveMode.call(this, skipConfirm, ...args);
+            if (skipConfirm) {
+                checkAutoSyncWhenLeavingDigitalSolve();
+                updateDsTimerUi();
+            }
         };
 
         function toggleDsStudyReportModal() {
