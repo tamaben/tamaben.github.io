@@ -167,6 +167,10 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
+      <button id="btn-tamaben-id" onclick="openTamabenIdModal()" class="bg-base border border-border hover:bg-dustyblue-50 hover:border-dustyblue-300 text-text font-bold px-3 py-2 rounded-full text-xs transition-all active:scale-95 flex items-center gap-1.5 shadow-sm" title="TAMABEN ID 連携">
+        <span id="tid-header-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        <span id="tid-header-label">TAMABEN ID</span>
+      </button>
       <button id="btn-sound-toggle" onclick="toggleMute()" class="bg-base border border-border hover:bg-slate-200 text-subtext font-bold p-2.5 rounded-full transition-transform active:scale-95 flex items-center justify-center" title="サウンド切り替え">
         <svg id="icon-unmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         <svg id="icon-muted" class="hidden text-dustyrose-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
@@ -649,9 +653,13 @@
               <span>覚えた！</span>
             </label>
           </div>
-          <div class="text-xs font-bold text-dustyblue-100 mb-4 shrink-0" id="study-subinfo-label">県庁所在地: <span id="study-capital" class="text-surface"></span></div>
+          <div class="text-xs font-bold text-dustyblue-100 mb-3 shrink-0" id="study-subinfo-label">県庁所在地: <span id="study-capital" class="text-surface"></span></div>
           
           <div class="overflow-y-auto no-scrollbar pb-6 flex flex-col gap-2">
+            <div id="study-srs-wrap" class="bg-dustyblue-700/50 border border-dustyblue-400/30 px-4 py-2.5 rounded-2xl flex items-center justify-between text-[11px] font-bold">
+              <span id="study-srs-status">習熟度: 未学習</span>
+              <span id="study-srs-next" class="text-dustyblue-200"></span>
+            </div>
             <div class="bg-surface/20 p-4 rounded-3xl">
               <div class="text-dustyblue-200 text-[10px] font-bold mb-1" id="detail-card-1-label">名物・ご当地グルメ</div>
               <div class="font-bold text-sm leading-snug text-surface" id="study-food"></div>
@@ -670,10 +678,40 @@
                 <div class="font-bold text-sm leading-snug text-surface" id="study-hardread"></div>
               </div>
             </div>
+            <div id="study-geo-extra-wrap" class="flex flex-col gap-2">
+              <div class="bg-surface/20 p-4 rounded-3xl">
+                <div class="text-dustyblue-200 text-[10px] font-bold mb-1">気候・自然地形</div>
+                <div class="font-bold text-xs leading-relaxed text-surface" id="study-climate-topo"></div>
+              </div>
+              <div class="bg-surface/20 p-4 rounded-3xl">
+                <div class="text-dustyblue-200 text-[10px] font-bold mb-1">主な産業・農水産物</div>
+                <div class="font-bold text-xs leading-relaxed text-surface" id="study-industry"></div>
+              </div>
+              <div class="bg-surface/20 p-4 rounded-3xl border border-dustyyellow-300/40">
+                <div class="text-dustyyellow-200 text-[10px] font-black mb-1">定期テスト・入試頻出ポイント</div>
+                <div class="font-bold text-xs leading-relaxed text-surface" id="study-exam-point"></div>
+              </div>
+              <div class="bg-surface/20 p-4 rounded-3xl">
+                <div class="text-dustyblue-200 text-[10px] font-bold mb-1.5">隣接する都道府県（タップで移動）</div>
+                <div class="flex flex-wrap gap-1.5" id="study-adjacent-chips"></div>
+              </div>
+            </div>
             <div class="bg-surface/20 p-4 rounded-3xl">
               <div class="text-dustyblue-200 text-[10px] font-bold mb-1">豆知識・特色</div>
               <div class="font-medium text-xs leading-relaxed text-surface" id="study-trivia"></div>
             </div>
+          </div>
+        </div>
+        <!-- 検索＆フィルターバー -->
+        <div id="study-filter-bar" class="px-4 pt-3 pb-2 border-b border-border bg-base/40 shrink-0 flex flex-col gap-2">
+          <div class="relative">
+            <input type="text" id="study-search-input" oninput="renderStudyList()" placeholder="県名・県庁所在地・旧国名・名物で検索..." class="w-full bg-surface border border-border rounded-2xl pl-9 pr-3 py-2 text-xs font-bold text-text outline-none focus:border-dustyblue-500">
+            <svg class="w-4 h-4 text-subtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" id="study-filter-all" onclick="setStudyFilter('all')" class="px-3 py-1 rounded-full text-[10px] font-black bg-dustyblue-500 text-surface shrink-0 transition-all">すべて</button>
+            <button type="button" id="study-filter-unlearned" onclick="setStudyFilter('unlearned')" class="px-3 py-1 rounded-full text-[10px] font-black bg-surface border border-border text-subtext shrink-0 transition-all">未習得のみ</button>
+            <button type="button" id="study-filter-weak" onclick="setStudyFilter('weak')" class="px-3 py-1 rounded-full text-[10px] font-black bg-surface border border-border text-subtext shrink-0 transition-all">ニガテ・復習</button>
           </div>
         </div>
         <!-- リスト -->
@@ -760,6 +798,14 @@
             <p id="quiz-hint-text" class="text-xs font-bold text-text ml-5"></p>
           </div>
           <div id="quiz-hint-space" class="mb-4 h-[60px] shrink-0"></div>
+
+          <div id="quiz-explanation" class="hidden mb-2 p-3 bg-dustyblue-50 border border-dustyblue-200 rounded-2xl shrink-0 animate-fade-in">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="quiz-exp-title" class="text-[11px] font-black text-dustyblue-600">ワンポイント解説</span>
+              <button type="button" onclick="advanceQuizQuestionNow()" class="px-2.5 py-1 rounded-full bg-dustyblue-500 text-surface text-[10px] font-black active:scale-95 transition-transform">次へ &rarr;</button>
+            </div>
+            <p id="quiz-exp-body" class="text-[11px] font-bold text-text leading-snug"></p>
+          </div>
 
           <div id="quiz-options" class="grid grid-cols-1 gap-2 mt-auto pb-2 shrink-0">
             <!-- 選択肢 -->
@@ -1159,6 +1205,103 @@
     </div>
   </div>
 
+  <!-- TAMABEN ID 連携モーダル -->
+  <div id="tamaben-id-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-surface border border-border rounded-3xl shadow-xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-border bg-base/60 shrink-0">
+        <div>
+          <span class="text-[10px] font-black text-dustyblue-500 tracking-widest uppercase">TAMABEN ID</span>
+          <h3 class="text-base font-black text-text">タマベンID 学習連携</h3>
+        </div>
+        <button type="button" onclick="closeTamabenIdModal()" class="p-2 rounded-full hover:bg-slate-200 text-subtext active:scale-90 transition-transform">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto no-scrollbar flex flex-col gap-4">
+        <!-- 未ログイン状態 -->
+        <div id="tid-modal-auth-view" class="flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-1.5 bg-base p-1 rounded-2xl border border-border">
+            <button type="button" id="tid-tab-login" onclick="switchGeoTidTab('login')" class="py-2 rounded-xl text-xs font-black bg-surface text-text shadow-sm transition-all">ログイン</button>
+            <button type="button" id="tid-tab-register" onclick="switchGeoTidTab('register')" class="py-2 rounded-xl text-xs font-bold text-subtext hover:text-text transition-all">新規登録</button>
+          </div>
+
+          <!-- ログインフォーム -->
+          <div id="tid-panel-login" class="flex flex-col gap-3">
+            <div>
+              <label for="geo-tid-login-id" class="block text-[11px] font-black text-text mb-1">TAMABEN ID または メールアドレス</label>
+              <input type="text" id="geo-tid-login-id" autocapitalize="none" spellcheck="false" placeholder="@tama_ben_01 または example@mail.com" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2.5 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <div>
+              <label for="geo-tid-login-pass" class="block text-[11px] font-black text-text mb-1">パスワード</label>
+              <input type="password" id="geo-tid-login-pass" placeholder="パスワードを入力" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2.5 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <p id="geo-tid-login-msg" class="text-[11px] font-bold text-dustyrose-600 min-h-[1rem]"></p>
+            <button type="button" onclick="geoLoginTamabenId()" class="w-full py-3 rounded-2xl bg-dustyblue-500 hover:bg-dustyblue-600 text-surface font-black text-xs shadow-sm active:scale-95 transition-all">
+              ログインして学習データを同期する
+            </button>
+          </div>
+
+          <!-- 新規登録フォーム -->
+          <div id="tid-panel-register" class="hidden flex-col gap-2.5">
+            <div>
+              <label for="geo-tid-reg-id" class="block text-[11px] font-black text-text mb-1">希望する TAMABEN ID（半角英小文字・数字・_）</label>
+              <input type="text" id="geo-tid-reg-id" autocapitalize="none" spellcheck="false" placeholder="tama_geo_01" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <div>
+              <label for="geo-tid-reg-nick" class="block text-[11px] font-black text-text mb-1">表示名（ニックネーム）</label>
+              <input type="text" id="geo-tid-reg-nick" placeholder="タマベン太郎" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <div>
+              <label for="geo-tid-reg-email" class="block text-[11px] font-black text-text mb-1">メールアドレス</label>
+              <input type="email" id="geo-tid-reg-email" placeholder="example@mail.com" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <div>
+              <label for="geo-tid-reg-pass" class="block text-[11px] font-black text-text mb-1">パスワード（6文字以上）</label>
+              <input type="password" id="geo-tid-reg-pass" placeholder="6文字以上" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <div>
+              <label for="geo-tid-reg-bday" class="block text-[11px] font-black text-text mb-1">生年月日</label>
+              <input type="date" id="geo-tid-reg-bday" class="w-full bg-base border border-border rounded-2xl px-3.5 py-2 text-xs font-bold text-text outline-none focus:border-dustyblue-500 focus:bg-surface">
+            </div>
+            <p id="geo-tid-reg-msg" class="text-[11px] font-bold text-dustyrose-600 min-h-[1rem]"></p>
+            <button type="button" onclick="geoRegisterTamabenId()" class="w-full py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-surface font-black text-xs shadow-sm active:scale-95 transition-all">
+              TAMABEN ID を作成する
+            </button>
+          </div>
+        </div>
+
+        <!-- ログイン済み状態 -->
+        <div id="tid-modal-profile-view" class="hidden flex-col gap-3">
+          <div class="p-4 rounded-2xl bg-dustyblue-50 border border-dustyblue-200 flex items-center justify-between">
+            <div>
+              <div id="geo-tid-active-id" class="font-mono font-black text-sm text-dustyblue-600">@tamaben</div>
+              <div id="geo-tid-active-nick" class="text-xs font-bold text-text mt-0.5">表示名</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-sage-100 text-sage-700 text-[10px] font-black">連携中</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-base border border-border flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-text">学習データ クラウド同期</span>
+              <span id="geo-tid-sync-status" class="text-[10px] font-bold text-subtext">未同期</span>
+            </div>
+            <p class="text-[10px] font-bold text-subtext leading-relaxed">
+              レベル・XP・覚えた47都道府県・ニガテ県・SRS間隔反復データを TAMABEN ID にバックアップして、他の端末からも引き継げます。
+            </p>
+            <button type="button" onclick="syncGeoProgressToCloud(true)" class="w-full py-2.5 rounded-xl bg-dustyblue-500 hover:bg-dustyblue-600 text-surface font-black text-xs active:scale-95 transition-all">
+              今すぐクラウドと同期する
+            </button>
+          </div>
+
+          <button type="button" onclick="geoLogoutTamabenId()" class="w-full py-2.5 rounded-xl bg-dustyrose-50 hover:bg-dustyrose-100 border border-dustyrose-200 text-dustyrose-700 font-black text-xs active:scale-95 transition-all">
+            ログアウト
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const REGIONS = ['北海道', '東北', '関東', '中部', '近畿', '中国', '四国', '九州・沖縄'];
 
@@ -1366,6 +1509,8 @@
 
     function startWorldDictionary() {
       switchView('study');
+      const filterBar = document.getElementById('study-filter-bar');
+      if (filterBar) filterBar.classList.add('hidden');
       highlightWorldCountry(null);
       const container = document.getElementById('study-list-container');
       container.innerHTML = ''; 
@@ -1397,7 +1542,7 @@
 
       document.getElementById('study-region').textContent = `${wc.region}地方 (GMT ${wc.gmt >= 0 ? '+' + wc.gmt : wc.gmt})`;
       document.getElementById('study-name').textContent = wc.name;
-      document.getElementById('study-subinfo-label').innerHTML = `首都: <span id="study-capital" class="text-surface">${wc.capital}</span>`;
+      document.getElementById('study-subinfo-label').innerHTML = `首都: <span id="study-capital" class="text-surface">${escapeHtml(wc.capital)}</span>`;
       document.getElementById('detail-card-1-label').textContent = "主な名物料理・特産";
       document.getElementById('study-food').textContent = wc.food;
       document.getElementById('detail-card-2-label').textContent = "有名な世界遺産・観光名所";
@@ -1408,6 +1553,8 @@
       document.getElementById('study-hardread').textContent = wc.hardRead;
       document.getElementById('study-trivia').textContent = wc.trivia;
       document.getElementById('chk-learned-wrap').classList.add('hidden');
+      document.getElementById('study-srs-wrap')?.classList.add('hidden');
+      document.getElementById('study-geo-extra-wrap')?.classList.add('hidden');
 
       const detail = document.getElementById('study-detail');
       detail.classList.remove('translate-y-full');
@@ -2030,41 +2177,114 @@
       updateWeaknessUI();
     }
 
+    function getSrsData() {
+      try {
+        const raw = localStorage.getItem('geo_srs_data');
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveSrsData(srs) {
+      try { localStorage.setItem('geo_srs_data', JSON.stringify(srs)); } catch (_) {}
+    }
+
+    function updateSrs(prefId, isCorrect) {
+      if (!prefId) return;
+      const srs = getSrsData();
+      const now = Date.now();
+      const cur = srs[prefId] || { streak: 0, intervalDays: 0, nextReviewAt: 0, correctCount: 0, wrongCount: 0 };
+      if (isCorrect) {
+        cur.streak = (cur.streak || 0) + 1;
+        cur.correctCount = (cur.correctCount || 0) + 1;
+        const days = cur.streak === 1 ? 1 : (cur.streak === 2 ? 3 : (cur.streak === 3 ? 7 : (cur.streak === 4 ? 14 : 30)));
+        cur.intervalDays = days;
+        cur.nextReviewAt = now + days * 24 * 60 * 60 * 1000;
+      } else {
+        cur.streak = 0;
+        cur.wrongCount = (cur.wrongCount || 0) + 1;
+        cur.intervalDays = 0;
+        cur.nextReviewAt = now + 10 * 60 * 1000;
+      }
+      cur.lastReviewedAt = now;
+      srs[prefId] = cur;
+      saveSrsData(srs);
+    }
+
+    function getDueReviewPrefs() {
+      const srs = getSrsData();
+      const now = Date.now();
+      return Object.entries(srs)
+        .filter(([, v]) => v && v.nextReviewAt && v.nextReviewAt <= now)
+        .map(([id]) => id);
+    }
+
+    function getSrsLabel(prefId) {
+      const srs = getSrsData()[prefId];
+      if (!srs) return { text: '習熟度: 未学習', next: 'クイズで記録されます' };
+      const streak = srs.streak || 0;
+      const total = (srs.correctCount || 0) + (srs.wrongCount || 0);
+      const rate = total > 0 ? Math.round(((srs.correctCount || 0) / total) * 100) : 0;
+      const levelStr = streak >= 4 ? 'マスター' : (streak >= 2 ? '定着中' : (streak === 1 ? '学習中' : '要復習'));
+      const diffMs = (srs.nextReviewAt || 0) - Date.now();
+      const nextStr = diffMs <= 0 ? '復習タイミングです' : (diffMs < 86400000 ? 'まもなく復習' : `次回: 約${Math.ceil(diffMs / 86400000)}日後`);
+      return { text: `習熟度: ${levelStr}（正答率 ${rate}%）`, next: nextStr };
+    }
+
     function updateWeaknessUI() {
       const counts = getWrongCounts();
-      let totalWeakCount = 0;
+      const dueIds = getDueReviewPrefs();
+      const weakSet = new Set(dueIds);
+      let weakOnlyCount = 0;
       for (const [prefId, val] of Object.entries(counts)) {
-        if (val > 0) totalWeakCount++;
+        if (val > 0) {
+          weakOnlyCount++;
+          weakSet.add(prefId);
+        }
       }
+      const totalTargetCount = weakSet.size;
       const badge = document.getElementById('weakness-badge-count');
       const desc = document.getElementById('weakness-banner-desc');
-      if (badge) badge.textContent = totalWeakCount;
-      if (totalWeakCount > 0) {
-        if (desc) desc.textContent = `現在、ニガテ登録された都道府県が ${totalWeakCount} 箇所あります`;
-      } else {
-        if (desc) desc.textContent = "苦手な県はありません！素晴らしいです！";
-        if (badge) badge.textContent = "完璧";
+      if (badge) badge.textContent = totalTargetCount > 0 ? totalTargetCount : '最適';
+      if (desc) {
+        if (weakOnlyCount > 0 && dueIds.length > 0) {
+          desc.textContent = `ニガテ ${weakOnlyCount}件・忘却曲線による復習時期 ${dueIds.length}件を優先出題`;
+        } else if (weakOnlyCount > 0) {
+          desc.textContent = `現在、ニガテ登録された都道府県が ${weakOnlyCount} 箇所あります`;
+        } else if (dueIds.length > 0) {
+          desc.textContent = `忘却曲線に基づく復習タイミングの県が ${dueIds.length} 箇所あります`;
+        } else {
+          desc.textContent = "未習得・復習に最適な問題セットを自動で作成します";
+        }
       }
     }
 
     function startWeaknessQuiz() {
       const counts = getWrongCounts();
-      let weakPrefs = [];
-      for (const [prefId, val] of Object.entries(counts)) {
-        if (val > 0) {
-          const pObj = PREFECTURES.find(x => x.id === prefId);
-          if (pObj) weakPrefs.push({ pref: pObj, weight: val });
-        }
+      const srs = getSrsData();
+      const learned = getLearnedPrefs();
+      const now = Date.now();
+
+      const scoredPrefs = PREFECTURES.map(p => {
+        const wrong = counts[p.id] || 0;
+        const s = srs[p.id];
+        const isDue = s && s.nextReviewAt && s.nextReviewAt <= now ? 1 : 0;
+        const isUnlearned = !learned.includes(p.id) && !s ? 1 : 0;
+        const priority = wrong * 10 + isDue * 6 + isUnlearned * 2;
+        return { pref: p, priority };
+      }).filter(item => item.priority > 0);
+
+      let selected = [];
+      if (scoredPrefs.length > 0) {
+        scoredPrefs.sort((a, b) => b.priority - a.priority || Math.random() - 0.5);
+        selected = scoredPrefs.slice(0, 12).map(item => item.pref);
+      } else {
+        selected = [...PREFECTURES].sort(() => Math.random() - 0.5).slice(0, 10);
       }
-      if (weakPrefs.length === 0) {
-        SoundManager.playCorrect();
-        Confetti.start();
-        alert("現在、苦手な都道府県はありません。総合テストに挑戦してみましょう！");
-        return;
-      }
-      weakPrefs.sort((a, b) => b.weight - a.weight);
+
       qState.mode = 'test'; qState.format = 'map2name'; qState.score = 0; qState.currentQ = 1; qState.mistakes = []; qState.streak = 0;
-      qState.remaining = weakPrefs.slice(0, 12).map(item => item.pref).sort(() => Math.random() - 0.5);
+      qState.remaining = selected.sort(() => Math.random() - 0.5);
       qState.totalQ = qState.remaining.length;
       switchView('quiz-play');
       document.getElementById('quiz-total-count').textContent = qState.totalQ;
@@ -2175,12 +2395,109 @@
       }
     }
 
+    const PREF_GEO_DETAILS = {
+      hokkaido: { climate: '北海道の気候（梅雨がなく冬は寒冷） / 石狩平野・十勝平野・石狩川', industry: '酪農・畑作（じゃがいも・小麦・てんさい全国1位）・水産業', exam: '日本の食料基地。輪作や大規模機械化農業が頻出！' },
+      aomori: { climate: '日本海側〜太平洋側の気候 / 奥羽山脈・津軽平野・八甲田山', industry: 'りんご（全国1位）・ほたて・にんにく・原子力発電関連', exam: '津軽平野のりんご栽培と、冬は雪・夏はやませに注意。' },
+      iwate: { climate: '太平洋側の気候（やませの影響） / 北上高地・三陸海岸（リアス海岸）', industry: '南部鉄器・わかめ/かき養殖・自動車関連工業', exam: '三陸海岸のリアス海岸と「やませ」による冷害対策が頻出！' },
+      miyagi: { climate: '太平洋側の気候 / 仙台平野・北上川・蔵王連峰', industry: 'ひとめぼれ/ササニシキ（稲作）・遠洋/沿岸漁業（気仙沼・石巻）', exam: '東北最大の都市「仙台」は地方中枢都市（支店経済都市）。' },
+      akita: { climate: '日本海側の気候（冬の降雪が多い） / 秋田平野・八郎潟・出羽山地', industry: 'あきたこまち（稲作）・秋田杉・比内地鶏', exam: '八郎潟の干拓地「大潟村」での大規模稲作がテスト頻出！' },
+      yamagata: { climate: '日本海側の気候 / 山形盆地・庄内平野・最上川', industry: 'さくらんぼ/西洋なし（全国1位）・米沢牛・電子部品', exam: '盆地特有の昼夜の寒暖差を活かした果樹栽培（さくらんぼ）。' },
+      fukushima: { climate: '太平洋側・中央高地・日本海側の3気候 / 阿武隈高地・会津盆地・猪苗代湖', industry: 'もも（全国上位）・再生可能エネルギー・電子部品', exam: '東北最南端で3番目に広い面積。会津盆地の伝統工芸も出題。' },
+      ibaraki: { climate: '太平洋側の気候 / 関東平野・利根川・霞ヶ浦', industry: 'メロン/れんこん/ピーマン（全国1位）・鹿島臨海工業地域', exam: '鹿島臨海工業地域（掘り込み式港湾・鉄鋼/石油化学）と筑波研究学園都市。' },
+      tochigi: { climate: '太平洋側の気候（内陸・雷が多い） / 関東平野北部・那須連山', industry: 'いちご（とちおとめ全国1位）・自動車/精密機械（北関東工業地域）', exam: '海なし県の1つ。日光の社寺・足尾銅山（歴史）も要チェック。' },
+      gumma: { climate: '太平洋側の気候（冬のからっ風） / 利根川上流・赤城山・浅間山', industry: 'キャベツ（嬬恋村：高冷地農業）・こんにゃくいも（全国1位）・輸送用機械', exam: '高原野菜（抑制栽培）と「富岡製糸場と絹産業遺産群」が頻出！' },
+      saitama: { climate: '太平洋側の気候 / 関東平野・荒川・利根川', industry: 'ねぎ/ほうれんそう・東京大都市圏のベッドタウン・印刷/輸送機械', exam: '近郊農業が盛ん。川越（小江戸）や見沼代用水もチェック。' },
+      chiba: { climate: '太平洋側の気候（黒潮の影響で温暖） / 房総半島・九十九里浜・利根川', industry: '落花生/なし/ねぎ（全国1位）・京葉工業地域・成田国際空港', exam: '京葉工業地域は鉄鋼・石油化学が中心。近郊農業も非常に盛ん。' },
+      tokyo: { climate: '太平洋側の気候（ヒートアイランド現象） / 関東平野・多摩川', industry: '出版/印刷・情報通信・金融・商業（日本の政治経済の中心）', exam: '昼間人口が夜間人口を大きく上回る「ドーナツ化現象」に注意。' },
+      kanagawa: { climate: '太平洋側の気候 / 相模川・箱根・三浦半島', industry: '京浜工業地帯（自動車・電気機械・化学）・横浜港', exam: '京浜工業地帯は川崎・横浜を中心に中小工場から先端産業まで集積。' },
+      niigata: { climate: '日本海側の気候（豪雪地帯） / 越後平野・信濃川（日本一長い川）', industry: 'コシヒカリ（稲作全国1位）・金属洋食器（燕・三条）', exam: '信濃川下流の越後平野は「日本一の米どころ」。地場産業の燕・三条も頻出！' },
+      toyama: { climate: '日本海側の気候 / 富山平野・黒部川・立山連峰（北アルプス）', industry: 'チューリップ球根・医薬品（富山の売薬）・アルミ建材', exam: '扇状地が発達し、黒部ダムなどの水力発電と豊富できれいな水を利用。' },
+      ishikawa: { climate: '日本海側の気候 / 金沢平野・能登半島・白山', industry: '伝統工芸（輪島塗・九谷焼・加賀友禅）・建設機械', exam: '加賀百万石の城下町「金沢」の伝統工芸と北陸新幹線の開通効果。' },
+      fukui: { climate: '日本海側の気候 / 福井平野・若狭湾（リアス海岸）', industry: '眼鏡フレーム（鯖江市：全国シェア9割超）・繊維・越前がに', exam: '鯖江市の地場産業（めがね）と若狭湾のリアス海岸がポイント。' },
+      yamanashi: { climate: '中央高地の気候（盆地気候） / 甲府盆地・富士山', industry: 'ぶどう/もも（全国1位）・扇状地の果樹園・ロボット産業', exam: '甲府盆地の扇状地（水はけが良い）を利用した果樹栽培が頻出！' },
+      nagano: { climate: '中央高地の気候 / 飛騨・木曽・赤石山脈（日本アルプス）・松本盆地', industry: 'レタス（野辺山原：高冷地農業）・りんご・精密機械（諏訪）', exam: '夏の涼しさを活かした「抑制栽培（レタス等）」と8県に接する最多隣接県！' },
+      gifu: { climate: '中央高地〜太平洋側の気候 / 飛騨高地・濃尾平野・木曽三川', industry: '美濃和紙・陶磁器（美濃焼）・航空機部品', exam: '木曽三川（木曽・長良・揖斐川）下流の「輪中（わじゅう）」が超頻出！' },
+      shizuoka: { climate: '太平洋側の気候（温暖・多雨） / 富士山・牧之原台地・浜名湖', industry: '緑茶/みかん（全国上位）・東海工業地域（楽器・自動車・製紙）', exam: '牧之原台地の茶畑、富士市・富士宮市の製紙業、浜松の楽器・バイク！' },
+      aichi: { climate: '太平洋側の気候 / 濃尾平野・木曽川・渥美半島', industry: '自動車（中京工業地帯：工業製品出荷額全国1位）・電照菊', exam: '「中京工業地帯」は輸送用機械（自動車）の割合が圧倒的で出荷額日本一！' },
+      mie: { climate: '太平洋側の気候（南東部は多雨） / 伊勢平野・志摩半島（リアス海岸）', industry: '真珠養殖（英虞湾）・伊勢茶・四日市ぜんそく（歴史）', exam: '四日市の石油化学コンビナートと志摩半島のリアス海岸・真珠養殖。' },
+      shiga: { climate: '日本海側〜太平洋側の移行気候 / 琵琶湖（日本最大の湖）・近江盆地', industry: '近江米・機械/電子部品（内陸工業団地）', exam: '琵琶湖は日本最大の湖で、淀川水系を通じて京阪神の水源！' },
+      kyoto: { climate: '日本海側・内陸の気候 / 京都盆地・天橋立', industry: '西陣織/清水焼（伝統工芸）・精密機械/ゲーム（任天堂等）・宇治茶', exam: '平安京以来の古都。京都盆地の伝統産業とハイテク産業の両立。' },
+      osaka: { climate: '瀬戸内の気候 / 大阪平野・淀川・大阪湾', industry: '阪神工業地帯（中小企業・電気機械・金属・商業）', exam: '関西の経済中心。大阪城や堺の刃物、東大阪の中小工場群も重要。' },
+      hyogo: { climate: '日本海側〜瀬戸内の気候 / 播磨平野・淡路島・六甲山', industry: '神戸港（貿易）・播磨臨海工業地域（鉄鋼）・たまねぎ（淡路島）', exam: '日本海と瀬戸内海の両方に面し、阪神・淡路大震災からの復興も出題。' },
+      nara: { climate: '内陸（盆地）の気候 / 奈良盆地・紀伊山地', industry: '奈良筆/墨・靴下生産（全国1位）・柿', exam: '海なし県の1つ。平城京や法隆寺など世界遺産と伝統文化が豊富。' },
+      wakayama: { climate: '太平洋側の気候（温暖多雨） / 紀伊山地・紀の川', industry: 'みかん/うめ/かき（全国1位）・石油精製', exam: '有田みかん・紀州南高梅など温暖な気候を活かした果樹栽培が日本一！' },
+      tottori: { climate: '日本海側の気候 / 鳥取砂丘・大山', industry: '二十世紀なし・らっきょう・かに', exam: '日本最小の人口の県。鳥取砂丘の地形と砂丘農業（らっきょう・長いも）。' },
+      shimane: { climate: '日本海側の気候 / 中国山地・宍道湖・隠岐諸島', industry: 'しじみ（宍道湖）・石見銀山（世界遺産）・出雲大社', exam: '出雲大社・石見銀山・汽水湖の宍道湖（しじみ）が頻出ポイント。' },
+      okayama: { climate: '瀬戸内の気候（晴天が多く温暖） / 岡山平野・吉備高原', industry: '白桃/マスカット（全国上位）・水島臨海工業地域（石油化学/鉄鋼）', exam: '「晴れの国」＝瀬戸内の気候。倉敷（水島）の重化学工業と児島湾の干拓。' },
+      hiroshima: { climate: '瀬戸内の気候〜日本海側の気候 / 中国山地・広島平野・太田川', industry: 'かき養殖/レモン（全国1位）・自動車（マツダ）・造船', exam: '中国地方最大の地方中枢都市。太田川の三角州と瀬戸内工業地域。' },
+      yamaguchi: { climate: '瀬戸内〜日本海側の気候 / 秋吉台（カルスト地形）・関門海峡', industry: 'セメント/化学工業（瀬戸内側）・ふぐ（下関）', exam: '秋吉台のカルスト地形（石灰岩）と鍾乳洞（秋芳洞）はテスト定番！' },
+      tokushima: { climate: '太平洋側〜瀬戸内の気候 / 吉野川・四国山地', industry: 'すだち（全国1位）・阿波藍・LED関連', exam: '吉野川（四国三郎）下流の肥沃な平野と「なると金時」などの農業。' },
+      kagawa: { climate: '瀬戸内の気候（日本で最も降水量が少ない地域） / 讃岐平野', industry: 'オリーブ（小豆島）・讃岐うどん（小麦）・ため池（満濃池）', exam: '雨が少ないため「ため池」が多く、香川用水で水不足を解消！' },
+      ehime: { climate: '瀬戸内の気候 / 宇和海（リアス海岸）・石鎚山', industry: 'みかん/いよかん（全国上位）・今治タオル・養殖漁業（まだい）', exam: '段々畑のみかん栽培と、宇和海のリアス海岸を活かした真珠・まだい養殖。' },
+      kochi: { climate: '太平洋側の気候（高温多雨） / 高知平野・四万十川・四国山地', industry: 'なす/ピーマン（促成栽培）・かつおの一本釣り', exam: '黒潮の温暖な気候とビニールハウスを使った「促成栽培」が超頻出！' },
+      fukuoka: { climate: '日本海側〜瀬戸内の気候 / 筑紫平野・筑後川', industry: '北九州工業地域（鉄鋼/自動車/ロボット）・あまおう・商業', exam: '九州の政治経済の中心。かつての八幡製鉄所（北九州工業地帯）も重要。' },
+      saga: { climate: '日本海側の気候 / 佐賀平野・筑紫平野・有明海', industry: 'のり養殖（有明海：全国1位）・有田焼/伊万里焼', exam: '有明海の大きな干満の差を活かした「のり養殖」と伝統陶磁器。' },
+      nagasaki: { climate: '東シナ海・温暖な海洋性気候 / リアス海岸・五島列島/対馬', industry: '造船業・水産物（あじ/さば）・じゃがいも', exam: '島と海岸線の長さが全国トップクラス。江戸時代の出島（鎖国）も重要。' },
+      kumamoto: { climate: '内陸〜有明海側の気候 / 阿蘇山（カルデラ）・熊本平野・球磨川', industry: 'トマト/すいか（全国1位）・半導体関連（TSMC等）・畜産', exam: '阿蘇山の巨大なカルデラと、豊富な地下水を利用した半導体産業の集積！' },
+      oita: { climate: '瀬戸内の気候〜太平洋側の気候 / 九重連山・別府湾', industry: 'しいたけ/かぼす（全国1位）・地熱発電・大分臨海工業地域', exam: '温泉湧出量日本一。地熱発電や豊後水道の「関あじ・関さば」も有名。' },
+      miyazaki: { climate: '太平洋側の気候（温暖多雨） / 宮崎平野・九州山地', industry: '促成栽培（きゅうり/ピーマン）・肉用牛/ブロイラー（畜産）・焼酎', exam: '高知県と並ぶ「促成栽培」の代表地域＋南九州の盛んな畜産業！' },
+      kagoshima: { climate: '太平洋側・亜熱帯〜温帯の気候 / シラス台地・桜島・屋久島', industry: 'さつまいも/黒豚（全国1位）・茶・宇宙ロケット基地（種子島）', exam: '火山灰が積もった水はけの良い「シラス台地」での畑作・畜産が超頻出！' },
+      okinawa: { climate: '南西諸島の気候（亜熱帯・台風が多い） / 琉球諸島・サンゴ礁', industry: '観光業・さとうきび/パイナップル/ゴーヤー・基地関連', exam: '日本で唯一の亜熱帯気候。さとうきび栽培と琉球王国の歴史も要確認。' }
+    };
+
+    let currentStudyFilter = 'all';
+
+    function setStudyFilter(filterType) {
+      currentStudyFilter = filterType;
+      ['all', 'unlearned', 'weak'].forEach(t => {
+        const btn = document.getElementById(`study-filter-${t}`);
+        if (!btn) return;
+        if (t === filterType) {
+          btn.className = "px-3 py-1 rounded-full text-[10px] font-black bg-dustyblue-500 text-surface shrink-0 transition-all";
+        } else {
+          btn.className = "px-3 py-1 rounded-full text-[10px] font-black bg-surface border border-border text-subtext shrink-0 transition-all";
+        }
+      });
+      renderStudyList();
+    }
+
     function initStudyMode() {
       highlightMap(null, 'normal', false);
+      const filterBar = document.getElementById('study-filter-bar');
+      if (filterBar) filterBar.classList.remove('hidden');
+      const searchEl = document.getElementById('study-search-input');
+      if (searchEl) searchEl.value = '';
+      setStudyFilter('all');
+    }
+
+    function renderStudyList() {
       const container = document.getElementById('study-list-container');
-      container.innerHTML = ''; 
+      if (!container) return;
+      container.innerHTML = '';
+
+      const q = (document.getElementById('study-search-input')?.value || '').trim().toLowerCase();
+      const learned = getLearnedPrefs();
+      const wrongCounts = getWrongCounts();
+      const dueIds = getDueReviewPrefs();
+
+      let totalMatched = 0;
 
       REGIONS.forEach(region => {
+        const items = PREFECTURES.filter(p => {
+          if (p.region !== region) return false;
+          if (currentStudyFilter === 'unlearned' && learned.includes(p.id)) return false;
+          if (currentStudyFilter === 'weak' && !(wrongCounts[p.id] > 0 || dueIds.includes(p.id))) return false;
+          if (q) {
+            const detail = PREF_GEO_DETAILS[p.id] || {};
+            const hay = `${p.name} ${p.capital} ${p.oldProv} ${p.food} ${p.tourism} ${p.hardRead} ${detail.topo || ''} ${detail.industry || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (items.length === 0) return;
+        totalMatched += items.length;
+
         const title = document.createElement('div');
         title.className = "text-[11px] font-bold text-subtext mt-5 mb-2 pl-3 border-l-4 border-dustyblue-500 rounded-full";
         title.textContent = region + '地方';
@@ -2189,15 +2506,21 @@
         const grid = document.createElement('div');
         grid.className = "grid grid-cols-2 lg:grid-cols-3 gap-2";
 
-        PREFECTURES.filter(p => p.region === region).forEach(p => {
+        items.forEach(p => {
+          const isDone = learned.includes(p.id);
+          const isWeak = (wrongCounts[p.id] || 0) > 0 || dueIds.includes(p.id);
           const btn = document.createElement('button');
-          btn.className = "bg-surface border border-border py-3 rounded-2xl text-sm font-bold text-text hover:bg-dustyblue-50 hover:border-dustyblue-400 hover:text-dustyblue-600 transition-colors shadow-sm active:scale-95";
-          btn.textContent = p.name;
+          btn.className = `bg-surface border py-3 px-2.5 rounded-2xl text-sm font-bold text-text hover:bg-dustyblue-50 hover:border-dustyblue-400 hover:text-dustyblue-600 transition-colors shadow-sm active:scale-95 flex items-center justify-between gap-1 ${isDone ? 'border-sage-300 bg-sage-50/40' : 'border-border'}`;
+          btn.innerHTML = `<span class="truncate">${escapeHtml(p.name)}</span><span class="flex items-center gap-1 shrink-0">${isWeak ? '<span class="w-2 h-2 rounded-full bg-dustyrose-500" title="要復習"></span>' : ''}${isDone ? '<span class="text-[10px] font-black text-sage-600">✓</span>' : ''}</span>`;
           btn.onclick = () => showStudyDetail(p, 'study');
           grid.appendChild(btn);
         });
         container.appendChild(grid);
       });
+
+      if (totalMatched === 0) {
+        container.innerHTML = '<div class="py-12 text-center text-xs font-bold text-subtext">条件に一致する都道府県がありません。</div>';
+      }
     }
 
     function showStudyDetail(pref, backView = 'study') {
@@ -2207,7 +2530,7 @@
       
       document.getElementById('study-region').textContent = pref.region + '地方';
       document.getElementById('study-name').textContent = pref.name;
-      document.getElementById('study-subinfo-label').innerHTML = `県庁所在地: <span id="study-capital" class="text-surface">${pref.capital}</span>`;
+      document.getElementById('study-subinfo-label').innerHTML = `県庁所在地: <span id="study-capital" class="text-surface">${escapeHtml(pref.capital)}</span>`;
       document.getElementById('detail-card-1-label').textContent = "名物・ご当地グルメ";
       document.getElementById('study-food').textContent = pref.food;
       document.getElementById('detail-card-2-label').textContent = "観光地・名所";
@@ -2217,6 +2540,42 @@
       document.getElementById('detail-card-4-label').textContent = "難読地名";
       document.getElementById('study-hardread').textContent = pref.hardRead;
       document.getElementById('study-trivia').textContent = pref.trivia;
+
+      // 詳細地理情報＆SRS＆隣接県チップ
+      const geo = PREF_GEO_DETAILS[pref.id] || {};
+      const srsInfo = getSrsLabel(pref.id);
+      const srsWrap = document.getElementById('study-srs-wrap');
+      const extraWrap = document.getElementById('study-geo-extra-wrap');
+      if (srsWrap) {
+        srsWrap.classList.remove('hidden');
+        document.getElementById('study-srs-status').textContent = srsInfo.text;
+        document.getElementById('study-srs-next').textContent = srsInfo.next;
+      }
+      if (extraWrap) {
+        extraWrap.classList.remove('hidden');
+        document.getElementById('study-climate-topo').textContent = geo.climate || '—';
+        document.getElementById('study-industry').textContent = geo.industry || '—';
+        document.getElementById('study-exam-point').textContent = geo.exam || '—';
+        const adjWrap = document.getElementById('study-adjacent-chips');
+        if (adjWrap) {
+          adjWrap.innerHTML = '';
+          const adjIds = BORDERS[pref.id] || [];
+          if (adjIds.length === 0) {
+            adjWrap.innerHTML = '<span class="text-[11px] font-bold text-dustyblue-100">海を隔てて他県と離れています（隣接県なし）</span>';
+          } else {
+            adjIds.forEach(adjId => {
+              const adjPref = PREFECTURES.find(x => x.id === adjId);
+              if (!adjPref) return;
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'px-2.5 py-1 rounded-full bg-dustyblue-700/70 hover:bg-dustyblue-800 text-surface text-[11px] font-black transition-all active:scale-95 border border-dustyblue-400/30';
+              chip.textContent = adjPref.name;
+              chip.onclick = () => showStudyDetail(adjPref, backView);
+              adjWrap.appendChild(chip);
+            });
+          }
+        }
+      }
       
       document.getElementById('chk-learned-wrap').classList.remove('hidden');
       document.getElementById('chk-learned').checked = isLearned(pref.id);
@@ -2366,7 +2725,24 @@
       nextQuestion();
     }
 
+    let quizAdvanceTimer = null;
+
+    function advanceQuizQuestionNow() {
+      if (quizAdvanceTimer) {
+        clearTimeout(quizAdvanceTimer);
+        quizAdvanceTimer = null;
+      }
+      qState.currentQ++;
+      nextQuestion();
+    }
+
     function nextQuestion() {
+      if (quizAdvanceTimer) {
+        clearTimeout(quizAdvanceTimer);
+        quizAdvanceTimer = null;
+      }
+      const expBox = document.getElementById('quiz-explanation');
+      if (expBox) expBox.classList.add('hidden');
       if (qState.currentQ > qState.totalQ) {
         showQuizResult();
         return;
@@ -2756,12 +3132,18 @@
         }
         if (qState.currentPref && qState.currentPref.id) {
           updateWrongCount(qState.currentPref.id, -1);
+          if (PREFECTURES.some(x => x.id === qState.currentPref.id)) {
+            updateSrs(qState.currentPref.id, true);
+          }
         }
       } else {
         qState.streak = 0; 
         if (qState.currentPref && qState.currentPref.id) {
           qState.mistakes.push(qState.currentPref);
           updateWrongCount(qState.currentPref.id, 1);
+          if (PREFECTURES.some(x => x.id === qState.currentPref.id)) {
+            updateSrs(qState.currentPref.id, false);
+          }
         }
         SoundManager.playIncorrect();
         const playArea = document.getElementById('view-quiz-play');
@@ -2770,10 +3152,27 @@
           setTimeout(() => playArea.classList.remove('animate-shake'), 400);
         }
       }
-      setTimeout(() => {
-        qState.currentQ++;
-        nextQuestion();
-      }, 1100);
+
+      const expBox = document.getElementById('quiz-explanation');
+      const expTitle = document.getElementById('quiz-exp-title');
+      const expBody = document.getElementById('quiz-exp-body');
+      let hasExp = false;
+      if (expBox && expTitle && expBody && qState.currentPref && qState.currentPref.id) {
+        const prefObj = PREFECTURES.find(x => x.id === qState.currentPref.id);
+        const geo = PREF_GEO_DETAILS[qState.currentPref.id];
+        if (prefObj && geo) {
+          expTitle.textContent = isCorrect
+            ? `✓ ${prefObj.name}（${prefObj.capital}）のポイント`
+            : `× 正解は「${correctAns}」｜${prefObj.name}のポイント`;
+          expBody.textContent = `${geo.exam}（${geo.industry}）`;
+          expBox.classList.remove('hidden');
+          hasExp = true;
+        }
+      }
+
+      quizAdvanceTimer = setTimeout(() => {
+        advanceQuizQuestionNow();
+      }, hasExp ? 2200 : 1100);
     }
 
     function showQuizResult() {
@@ -2785,6 +3184,9 @@
       document.getElementById('result-score').textContent = qState.score;
       document.getElementById('result-max').textContent = `/${qState.totalQ}`;
       addXP(50);
+      if (typeof syncGeoProgressToCloud === 'function' && geoTidProfile) {
+        syncGeoProgressToCloud(false);
+      }
       const isNewHighScore = saveHighScore(qState.mode, qState.score);
       const resLabel = document.getElementById('result-label');
       if (isNewHighScore) {
@@ -3176,7 +3578,8 @@
       if (type === 'hide_seek') {
         document.getElementById('party-icon').innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-sage-600"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
         document.getElementById('party-title').textContent = "地図でかくれんぼ！";
-        document.getElementById('party-rule-text').innerHTML = "日本各地に隠れたマスコットを、表示されるヒントを頼りに探し出す協力・対戦型探索ゲームです。} else if (type === 'loc_hunter') {
+        document.getElementById('party-rule-text').innerHTML = "日本各地に隠れたマスコットを、表示されるヒントを頼りに探し出す協力・対戦型探索ゲームです。";
+      } else if (type === 'loc_hunter') {
         document.getElementById('party-icon').innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-dustyblue-600"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`;
         document.getElementById('party-title').textContent = "ロケーションハンター";
         document.getElementById('party-rule-text').innerHTML = "旧国名、難読地名、詳細雑学などを含む高度なロケーション調査データを読み解き、地図上をピンポイントで射抜く推理ゲームです。";
@@ -4495,6 +4898,416 @@
     }
 
     // ========================================================
+    // ================== TAMABEN ID 連携 =====================
+    // ========================================================
+    const TID_DEFAULT_SB_URL = 'https://bxelllpezbkbeaacawtj.supabase.co';
+    const TID_DEFAULT_SB_KEY = 'sb_publishable_WAXuRTnqNJ61aoB5LOYMHQ_wZk2eY0b';
+    const TID_SESSION_KEY = 'tamaben_id_session_v1';
+    let geoTidProfile = null;
+    let geoTidSubmitting = false;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getGeoStoredSession() {
+      try {
+        const raw = localStorage.getItem(TID_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setGeoStoredSession(session) {
+      try {
+        if (session && session.access_token) {
+          localStorage.setItem(TID_SESSION_KEY, JSON.stringify({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token || '',
+            expires_at: session.expires_at || 0,
+            user: session.user || null
+          }));
+        } else {
+          localStorage.removeItem(TID_SESSION_KEY);
+        }
+      } catch (_) {}
+    }
+
+    async function geoSupabaseAuth(path, { method = 'POST', body = null, accessToken = null } = {}) {
+      const res = await fetch(`${TID_DEFAULT_SB_URL}/auth/v1${path}`, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': TID_DEFAULT_SB_KEY,
+          'Authorization': `Bearer ${accessToken || TID_DEFAULT_SB_KEY}`
+        },
+        body: body ? JSON.stringify(body) : null
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.msg || data.message || data.error_description || data.error || '認証に失敗しました。');
+      }
+      return data;
+    }
+
+    async function geoSupabaseRest(path, { method = 'GET', body = null, accessToken = null, prefer = null } = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': TID_DEFAULT_SB_KEY,
+        'Authorization': `Bearer ${accessToken || TID_DEFAULT_SB_KEY}`
+      };
+      if (prefer) headers['Prefer'] = prefer;
+      const res = await fetch(`${TID_DEFAULT_SB_URL}/rest/v1${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error((data && (data.message || data.msg || data.error)) || '通信に失敗しました。');
+      }
+      return data;
+    }
+
+    async function getGeoValidAccessToken() {
+      const sess = getGeoStoredSession();
+      if (!sess || !sess.access_token) return null;
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (sess.expires_at && sess.expires_at - 30 < nowSec && sess.refresh_token) {
+        try {
+          const refreshed = await geoSupabaseAuth('/token?grant_type=refresh_token', {
+            method: 'POST',
+            body: { refresh_token: sess.refresh_token }
+          });
+          const merged = {
+            access_token: refreshed.access_token,
+            refresh_token: refreshed.refresh_token || sess.refresh_token,
+            expires_at: refreshed.expires_at || (nowSec + 3600),
+            user: refreshed.user || sess.user
+          };
+          setGeoStoredSession(merged);
+          return merged.access_token;
+        } catch (_) {
+          setGeoStoredSession(null);
+          return null;
+        }
+      }
+      return sess.access_token;
+    }
+
+    function openTamabenIdModal() {
+      const modal = document.getElementById('tamaben-id-modal');
+      if (modal) modal.classList.remove('hidden');
+      renderGeoTidUI();
+    }
+
+    function closeTamabenIdModal() {
+      const modal = document.getElementById('tamaben-id-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchGeoTidTab(tab) {
+      const isLogin = tab === 'login';
+      const pLogin = document.getElementById('tid-panel-login');
+      const pReg = document.getElementById('tid-panel-register');
+      const tLogin = document.getElementById('tid-tab-login');
+      const tReg = document.getElementById('tid-tab-register');
+      if (!pLogin || !pReg || !tLogin || !tReg) return;
+      pLogin.classList.toggle('hidden', !isLogin);
+      pLogin.classList.toggle('flex', isLogin);
+      pReg.classList.toggle('hidden', isLogin);
+      pReg.classList.toggle('flex', !isLogin);
+      tLogin.className = isLogin
+        ? 'py-2 rounded-xl text-xs font-black bg-surface text-text shadow-sm transition-all'
+        : 'py-2 rounded-xl text-xs font-bold text-subtext hover:text-text transition-all';
+      tReg.className = !isLogin
+        ? 'py-2 rounded-xl text-xs font-black bg-surface text-text shadow-sm transition-all'
+        : 'py-2 rounded-xl text-xs font-bold text-subtext hover:text-text transition-all';
+    }
+
+    function renderGeoTidUI() {
+      const dot = document.getElementById('tid-header-dot');
+      const label = document.getElementById('tid-header-label');
+      const authView = document.getElementById('tid-modal-auth-view');
+      const profView = document.getElementById('tid-modal-profile-view');
+      const activeIdEl = document.getElementById('geo-tid-active-id');
+      const activeNickEl = document.getElementById('geo-tid-active-nick');
+
+      if (geoTidProfile && geoTidProfile.tamaben_id) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sage-500';
+        if (label) label.textContent = `@${geoTidProfile.tamaben_id}`;
+        if (authView) authView.classList.add('hidden');
+        if (profView) {
+          profView.classList.remove('hidden');
+          profView.classList.add('flex');
+        }
+        if (activeIdEl) activeIdEl.textContent = `@${geoTidProfile.tamaben_id}`;
+        if (activeNickEl) activeNickEl.textContent = geoTidProfile.nickname || geoTidProfile.tamaben_id;
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        if (label) label.textContent = 'TAMABEN ID';
+        if (authView) authView.classList.remove('hidden');
+        if (profView) {
+          profView.classList.add('hidden');
+          profView.classList.remove('flex');
+        }
+      }
+    }
+
+    async function initGeoTamabenId() {
+      const token = await getGeoValidAccessToken();
+      if (!token) {
+        geoTidProfile = null;
+        renderGeoTidUI();
+        return;
+      }
+      try {
+        const userObj = await geoSupabaseAuth('/user', { method: 'GET', accessToken: token });
+        const sess = getGeoStoredSession() || {};
+        setGeoStoredSession({ ...sess, user: userObj });
+
+        let profileRow = null;
+        try {
+          const rows = await geoSupabaseRest(`/profiles?id=eq.${encodeURIComponent(userObj.id)}&select=id,tamaben_id,nickname`, {
+            method: 'GET',
+            accessToken: token
+          });
+          profileRow = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        } catch (_) {}
+
+        const meta = userObj.user_metadata || {};
+        const fallbackId = String(meta.tamaben_id || (userObj.email || '').split('@')[0] || 'user').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+        geoTidProfile = {
+          id: userObj.id,
+          tamaben_id: (profileRow && profileRow.tamaben_id) || fallbackId,
+          nickname: (profileRow && profileRow.nickname) || meta.nickname || fallbackId
+        };
+
+        await geoSupabaseRest('/service_links', {
+          method: 'POST',
+          accessToken: token,
+          prefer: 'resolution=ignore-duplicates',
+          body: { user_id: userObj.id, service_code: 'geo_learning' }
+        }).catch(() => {});
+
+        if (meta.geo_progress) {
+          mergeCloudGeoProgress(meta.geo_progress);
+        }
+        renderGeoTidUI();
+      } catch (_) {
+        setGeoStoredSession(null);
+        geoTidProfile = null;
+        renderGeoTidUI();
+      }
+    }
+
+    function mergeCloudGeoProgress(cloud) {
+      if (!cloud || typeof cloud !== 'object') return;
+      try {
+        if (cloud.stats) {
+          const localStats = getPlayerStats();
+          const cLv = Number(cloud.stats.level) || 1;
+          const cXp = Number(cloud.stats.xp) || 0;
+          if (cLv > localStats.level || (cLv === localStats.level && cXp > localStats.xp)) {
+            localStorage.setItem('geo_player_stats', JSON.stringify({ level: cLv, xp: cXp }));
+          }
+        }
+        if (Array.isArray(cloud.learned)) {
+          const mergedLearned = Array.from(new Set([...getLearnedPrefs(), ...cloud.learned]));
+          localStorage.setItem('geo_learned_prefs', JSON.stringify(mergedLearned));
+        }
+        if (cloud.wrongCounts && typeof cloud.wrongCounts === 'object') {
+          const localWrong = getWrongCounts();
+          const mergedWrong = { ...cloud.wrongCounts, ...localWrong };
+          localStorage.setItem('geo_wrong_counts', JSON.stringify(mergedWrong));
+        }
+        if (cloud.srs && typeof cloud.srs === 'object') {
+          const localSrs = getSrsData();
+          const mergedSrs = { ...cloud.srs };
+          Object.entries(localSrs).forEach(([k, v]) => {
+            if (!mergedSrs[k] || (v.lastReviewedAt || 0) >= (mergedSrs[k].lastReviewedAt || 0)) {
+              mergedSrs[k] = v;
+            }
+          });
+          saveSrsData(mergedSrs);
+        }
+        updateUIFromStorage();
+      } catch (_) {}
+    }
+
+    async function syncGeoProgressToCloud(showFeedback = false) {
+      const statusEl = document.getElementById('geo-tid-sync-status');
+      const token = await getGeoValidAccessToken();
+      if (!token) {
+        if (statusEl) statusEl.textContent = '未ログイン';
+        return;
+      }
+      if (statusEl) statusEl.textContent = '同期中...';
+      try {
+        const payload = {
+          stats: getPlayerStats(),
+          learned: getLearnedPrefs(),
+          wrongCounts: getWrongCounts(),
+          srs: getSrsData(),
+          updatedAt: Date.now()
+        };
+        await geoSupabaseAuth('/user', {
+          method: 'PUT',
+          accessToken: token,
+          body: { data: { geo_progress: payload } }
+        });
+        if (statusEl) statusEl.textContent = '✓ 同期完了';
+        if (showFeedback) SoundManager.playCorrect();
+      } catch (_) {
+        if (statusEl) statusEl.textContent = '同期エラー';
+      }
+    }
+
+    async function geoLoginTamabenId() {
+      if (geoTidSubmitting) return;
+      const ident = (document.getElementById('geo-tid-login-id')?.value || '').trim().replace(/^@+/, '').toLowerCase();
+      const password = document.getElementById('geo-tid-login-pass')?.value || '';
+      const msgEl = document.getElementById('geo-tid-login-msg');
+      if (!ident || !password) {
+        if (msgEl) msgEl.textContent = '※ ID（またはメール）とパスワードを入力してください。';
+        return;
+      }
+      geoTidSubmitting = true;
+      if (msgEl) msgEl.textContent = 'ログインしています...';
+      try {
+        let authData;
+        if (ident.includes('@')) {
+          authData = await geoSupabaseAuth('/token?grant_type=password', {
+            method: 'POST',
+            body: { email: ident, password }
+          });
+        } else {
+          const fnRes = await fetch(`${TID_DEFAULT_SB_URL}/functions/v1/login-with-tamaben-id`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': TID_DEFAULT_SB_KEY,
+              'Authorization': `Bearer ${TID_DEFAULT_SB_KEY}`
+            },
+            body: JSON.stringify({ tamaben_id: ident, password })
+          });
+          const fnData = await fnRes.json().catch(() => ({}));
+          if (!fnRes.ok || !fnData.access_token) {
+            throw new Error(fnData.msg || fnData.message || fnData.error || 'ログインに失敗しました。メールアドレスでのログインもお試しください。');
+          }
+          authData = fnData;
+        }
+        setGeoStoredSession({
+          access_token: authData.access_token,
+          refresh_token: authData.refresh_token || '',
+          expires_at: authData.expires_at || (Math.floor(Date.now() / 1000) + 3600),
+          user: authData.user || null
+        });
+        if (msgEl) msgEl.textContent = '';
+        await initGeoTamabenId();
+        await syncGeoProgressToCloud(false);
+        SoundManager.playCorrect();
+      } catch (err) {
+        if (msgEl) msgEl.textContent = `※ ${err && err.message ? err.message : 'ログインに失敗しました。'}`;
+      } finally {
+        geoTidSubmitting = false;
+      }
+    }
+
+    async function geoRegisterTamabenId() {
+      if (geoTidSubmitting) return;
+      const rawId = (document.getElementById('geo-tid-reg-id')?.value || '').trim().replace(/^@+/, '').toLowerCase();
+      const nickname = (document.getElementById('geo-tid-reg-nick')?.value || '').trim();
+      const email = (document.getElementById('geo-tid-reg-email')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('geo-tid-reg-pass')?.value || '';
+      const birthdate = document.getElementById('geo-tid-reg-bday')?.value || '';
+      const msgEl = document.getElementById('geo-tid-reg-msg');
+
+      if (!/^[a-z0-9_]{3,20}$/.test(rawId)) {
+        if (msgEl) msgEl.textContent = '※ IDは半角英小文字・数字・_（3〜20文字）で入力してください。';
+        return;
+      }
+      if (!nickname || nickname.length > 40) {
+        if (msgEl) msgEl.textContent = '※ 表示名は1〜40文字で入力してください。';
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (msgEl) msgEl.textContent = '※ 有効なメールアドレスを入力してください。';
+        return;
+      }
+      if (password.length < 6) {
+        if (msgEl) msgEl.textContent = '※ パスワードは6文字以上で入力してください。';
+        return;
+      }
+      if (!birthdate) {
+        if (msgEl) msgEl.textContent = '※ 生年月日を入力してください。';
+        return;
+      }
+
+      const bd = new Date(birthdate + 'T00:00:00');
+      const now = new Date();
+      let age = now.getFullYear() - bd.getFullYear();
+      const mDiff = now.getMonth() - bd.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && now.getDate() < bd.getDate())) age -= 1;
+      const isMinor = age < 18;
+
+      geoTidSubmitting = true;
+      if (msgEl) msgEl.textContent = 'アカウントを作成しています...';
+      try {
+        const available = await geoSupabaseRest('/rpc/is_tamaben_id_available', {
+          method: 'POST',
+          body: { candidate_id: rawId }
+        }).catch(() => true);
+        if (available === false) {
+          throw new Error('このTAMABEN IDは使用中または予約期間中です。');
+        }
+        const res = await geoSupabaseAuth('/signup', {
+          method: 'POST',
+          body: {
+            email,
+            password,
+            data: { tamaben_id: rawId, nickname, birthdate, is_minor: isMinor }
+          }
+        });
+        const token = res.access_token || (res.session && res.session.access_token) || null;
+        if (!token) {
+          if (msgEl) msgEl.textContent = `✓ ${email} に認証メールを送信しました。メール内のリンクを開いて認証後、ログインしてください。`;
+          return;
+        }
+        setGeoStoredSession({
+          access_token: token,
+          refresh_token: res.refresh_token || '',
+          expires_at: res.expires_at || (Math.floor(Date.now() / 1000) + 3600),
+          user: res.user || null
+        });
+        await initGeoTamabenId();
+        await syncGeoProgressToCloud(false);
+        if (msgEl) msgEl.textContent = '';
+      } catch (err) {
+        if (msgEl) msgEl.textContent = `※ ${err && err.message ? err.message : '登録に失敗しました。'}`;
+      } finally {
+        geoTidSubmitting = false;
+      }
+    }
+
+    async function geoLogoutTamabenId() {
+      const token = await getGeoValidAccessToken();
+      if (token) {
+        await geoSupabaseAuth('/logout', { method: 'POST', accessToken: token }).catch(() => {});
+      }
+      setGeoStoredSession(null);
+      geoTidProfile = null;
+      renderGeoTidUI();
+    }
+
+    // ========================================================
     // ================== アプリ初期起動処理 ==================
     // ========================================================
     function runInit() {
@@ -4538,6 +5351,11 @@
           resetMapScale();
         } catch (err) {
           console.warn("マップスケールのリセットに失敗しました:", err);
+        }
+        try {
+          initGeoTamabenId();
+        } catch (err) {
+          console.warn("TAMABEN ID 初期化に失敗しました:", err);
         }
         
         // すべての準備またはタイムアウトが完了したら、確実にカバーを外す
