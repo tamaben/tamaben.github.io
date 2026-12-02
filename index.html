@@ -515,56 +515,29 @@
         }
 
 
-        /* デジタル演習画面：タマベンAIが右下から心地よく現れる */
-        @keyframes aiSproutIn {
-            0% { opacity: 0; transform: translate3d(34px, 42px, 0) scale(.72); clip-path: inset(45% 0 0 45% round 999px); }
-            62% { opacity: 1; transform: translate3d(-3px, -3px, 0) scale(1.035); clip-path: inset(0 0 0 0 round 999px); }
-            82% { transform: translate3d(1px, 1px, 0) scale(.99); }
-            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0 round 999px); }
-        }
-        .ai-sprout-button { transform-origin: bottom right; will-change: transform, opacity; }
-        .ai-sprout-button.is-sprouting { animation: aiSproutIn 720ms cubic-bezier(.2,.85,.25,1) both; }
-        .ai-sprout-button:not(.is-sprouting) { transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease, background-color 220ms ease; }
-        .ai-sprout-button:hover { transform: translateY(-2px) scale(1.025); box-shadow: 0 14px 28px rgba(15,23,42,.22); }
-        .ai-sprout-button:active { transform: scale(.96); }
+        /* 学習サポートボタン・パネル：教材らしい落ち着いた表示 */
+        .ai-sprout-button { transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+        .ai-sprout-button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15,23,42,.16); }
+        .ai-sprout-button:active { transform: scale(.97); }
 
-        /* タマベンAIパネル：起動ボタンを起点に、Apple風の自然な拡張で展開 */
         #ai-slide-drawer {
-            transform-origin: var(--ai-origin-x, 100%) var(--ai-origin-y, 100%);
-            transform: scale(.08);
+            transform-origin: bottom right;
+            transform: translateY(10px);
             opacity: 0;
-            clip-path: inset(48% 0 0 48% round 28px);
             visibility: hidden;
-            transition: none !important;
-            will-change: transform, opacity, clip-path;
+            transition: transform 200ms ease, opacity 200ms ease, visibility 200ms ease;
         }
-        #ai-slide-drawer.ai-drawer-opening {
-            visibility: visible;
-            animation: aiDrawerBloom 620ms cubic-bezier(.2,.82,.2,1) both;
-        }
+        #ai-slide-drawer.ai-drawer-opening,
         #ai-slide-drawer.ai-drawer-open {
             visibility: visible;
-            transform: scale(1);
+            transform: translateY(0);
             opacity: 1;
-            clip-path: inset(0 0 0 0 round 16px);
         }
         #ai-slide-drawer.ai-drawer-closing {
-            visibility: visible;
-            animation: aiDrawerFold 360ms cubic-bezier(.4,0,1,1) both;
+            visibility: hidden;
+            transform: translateY(10px);
+            opacity: 0;
             pointer-events: none;
-        }
-        @keyframes aiDrawerBloom {
-            0% { opacity: 0; transform: scale(.08); clip-path: inset(48% 0 0 48% round 28px); filter: blur(3px); }
-            58% { opacity: 1; transform: scale(1.025); clip-path: inset(0 0 0 0 round 16px); filter: blur(0); }
-            78% { transform: scale(.992); }
-            100% { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 16px); filter: blur(0); }
-        }
-        @keyframes aiDrawerFold {
-            0% { opacity: 1; transform: scale(1); clip-path: inset(0 0 0 0 round 16px); }
-            100% { opacity: 0; transform: scale(.08); clip-path: inset(48% 0 0 48% round 28px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            #ai-slide-drawer.ai-drawer-opening, #ai-slide-drawer.ai-drawer-closing { animation-duration: 1ms; }
         }
 
         /* タマベンAI：教科別専用テキストフォント（PDF形式ではなくチャット内正統テキスト表示） */
@@ -1777,7 +1750,7 @@
 
                 <div class="space-y-2 pt-2">
                     <div class="flex items-center justify-between">
-                        <div class="text-xs font-black text-ink">各プリントの学習時間（AI判定・落書き除外）</div>
+                        <div class="text-xs font-black text-ink">各プリントの学習時間（学習判定・落書き除外）</div>
                         <span class="text-[10px] text-ink-muted">問題解答・学習操作のみ計測</span>
                     </div>
                     <div class="rounded-2xl border border-[#e2e8f0] overflow-hidden">
@@ -1786,7 +1759,7 @@
                                 <tr class="bg-canvas border-b border-[#e2e8f0] text-ink">
                                     <th class="py-2.5 px-3.5 font-black">プリント名</th>
                                     <th class="py-2.5 px-3.5 font-black">学習時間</th>
-                                    <th class="py-2.5 px-3.5 font-black">AI判定</th>
+                                    <th class="py-2.5 px-3.5 font-black">学習判定</th>
                                 </tr>
                             </thead>
                             <tbody id="mypage-material-study-table-body" class="divide-y divide-neutral-100"></tbody>
@@ -1796,7 +1769,7 @@
 
                 <div class="space-y-2.5 pt-2">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="text-xs font-black text-ink">解いたプリントの記録写真（AI判定・落書き除外）</div>
+                        <div class="text-xs font-black text-ink">解いたプリントの記録写真（学習判定・落書き除外）</div>
                         <span class="text-[10px] text-ink-muted">「勉強中」とAI確認された解答スナップショット</span>
                     </div>
                     <div id="mypage-solved-photos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -2066,7 +2039,7 @@
 
     <!-- 右下スライド呼び出し：タマベンAI トリガー＆ドロワー -->
     <button type="button" id="ai-fab-trigger" onclick="toggleAiSlideDrawer(this)" aria-label="タマベンAIを開く" class="fixed right-0 bottom-20 md:bottom-6 z-[78] flex items-center gap-1.5 bg-[#0f172a] hover:bg-[#334155] text-white pl-3.5 pr-3 py-2.5 rounded-l-2xl shadow-lg border border-r-0 border-[#e2e8f0] transition-all duration-200 hover:pr-4 active:scale-95 cursor-pointer">
-        <i data-lucide="bot" class="w-3.5 h-3.5 shrink-0"></i>
+        <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0"></i>
         <span class="text-xs font-bold tracking-tight whitespace-nowrap">タマベンAI</span>
         <i data-lucide="chevron-left" class="w-3.5 h-3.5 opacity-75 shrink-0"></i>
     </button>
@@ -2077,7 +2050,7 @@
         <div class="px-4 py-3 border-b border-[#e2e8f0] bg-white flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="w-6 h-6 rounded-lg bg-[#0f172a] text-white flex items-center justify-center shrink-0">
-                    <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                 </span>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
@@ -2377,10 +2350,10 @@
 
     <!-- 全画面「デジタルで解く」モード（Apple Pencil・ピンチ拡大縮小対応） -->
     <div id="digital-solve-modal" class="fixed inset-0 z-[130] hidden bg-[#f8fafc] flex flex-col select-none overflow-hidden" style="touch-action: none;">
-        <!-- デジタルで解く画面専用：右下のタマベンAIボタン -->
-        <button type="button" onclick="openAiFromDigitalSolve(this)" aria-label="タマベンAIを開く" class="ai-sprout-button fixed right-4 bottom-16 sm:right-6 sm:bottom-6 z-[145] flex items-center gap-2 rounded-full bg-[#0f172a] hover:bg-[#334155] text-white px-4 py-3 shadow-xl border border-white/20">
-            <i data-lucide="bot" class="w-4 h-4"></i>
-            <span class="text-xs font-bold whitespace-nowrap">タマベンAI</span>
+        <!-- デジタルで解く画面専用：右下の質問・解説ボタン -->
+        <button type="button" onclick="openAiFromDigitalSolve(this)" aria-label="質問・解説を開く" class="ai-sprout-button fixed right-3 bottom-14 sm:right-5 sm:bottom-14 z-[145] flex items-center gap-1.5 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white px-3.5 py-2.5 shadow-md border border-[#334155]">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span class="text-xs font-bold whitespace-nowrap">質問・解説</span>
         </button>
         <!-- 上部シンプルツールバー（スクロール不要の1段・狭い画面のみ2段構成） -->
         <div class="bg-white/95 backdrop-blur-xs text-[#0f172a] border-b border-[#e2e8f0] px-2.5 sm:px-4 py-1.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-1.5 z-30 shrink-0">
@@ -2393,8 +2366,8 @@
                 <span id="ds-title" class="hidden lg:inline-block text-xs font-bold text-[#0f172a] truncate max-w-[140px]">プリント演習</span>
             </div>
 
-            <!-- 中央：シンプルペンツール（1行にすっきり収まるコンパクト配置） -->
-            <div class="order-3 md:order-2 w-full md:w-auto flex items-center justify-between md:justify-center gap-1">
+            <!-- 中央：シンプルペンツール（狭い画面でも切れないコンパクト配置） -->
+            <div class="order-3 md:order-2 w-full md:w-auto flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-center gap-1">
                 <div class="flex items-center gap-1">
                     <button type="button" onclick="setDsTool('black')" id="ds-tool-black" class="ds-tool-btn !min-h-[30px] !px-2 !py-1 text-[11px] inline-flex items-center gap-1 shrink-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#0f172a]"></span>黒
@@ -2550,7 +2523,7 @@
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="font-black text-xs text-[#0f172a]">各プリントの学習時間</span>
-                            <span id="ds-current-doodle-status" class="text-[10px] font-bold text-slate-600">落書き除外AI判定：有効</span>
+                            <span id="ds-current-doodle-status" class="text-[10px] font-bold text-slate-600">落書き除外学習判定：有効</span>
                         </div>
                         <div class="rounded-2xl border border-slate-200 overflow-hidden">
                             <table class="w-full text-left border-collapse text-xs">
@@ -2558,7 +2531,7 @@
                                     <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
                                         <th class="py-2.5 px-3.5 font-black">プリント名</th>
                                         <th class="py-2.5 px-3.5 font-black">学習時間</th>
-                                        <th class="py-2.5 px-3.5 font-black">AI判定</th>
+                                        <th class="py-2.5 px-3.5 font-black">学習判定</th>
                                     </tr>
                                 </thead>
                                 <tbody id="ds-material-study-table-body" class="divide-y divide-slate-100"></tbody>
@@ -2585,12 +2558,12 @@
                 <canvas id="ds-draw-canvas" class="absolute inset-0 w-full h-full z-20 cursor-crosshair" style="touch-action: none;"></canvas>
             </div>
 
-            <!-- スマホ・タブレット用 右下コンパクトズーム操作 -->
-            <div class="md:hidden absolute bottom-14 right-3 z-30 flex items-center gap-1 bg-[#f8fafc]/90 border border-neutral-700 rounded-xl p-1 shadow-lg">
-                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 text-[#0f172a] rounded-md border border-[#64748b] bg-white active:scale-90"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
-                <span id="ds-zoom-label-mobile" class="text-[10.5px] font-mono font-bold text-[#0f172a] px-1">100%</span>
-                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 text-[#0f172a] rounded-md border border-[#64748b] bg-white active:scale-90"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 text-[10px] font-bold text-[#0f172a] border-l border-[#64748b]">リセット</button>
+            <!-- スマホ・タブレット用 左下コンパクトズーム操作 -->
+            <div class="md:hidden absolute bottom-3 left-3 z-30 flex items-center gap-1 bg-white/95 border border-[#cbd5e1] rounded-xl p-1 shadow-md">
+                <button type="button" onclick="adjustDsZoom(-0.25)" class="p-1.5 text-[#0f172a] rounded-lg border border-[#cbd5e1] bg-[#f8fafc] active:scale-95" aria-label="縮小"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+                <span id="ds-zoom-label-mobile" class="text-[10.5px] font-mono font-bold text-[#0f172a] px-1 min-w-[40px] text-center">100%</span>
+                <button type="button" onclick="adjustDsZoom(0.25)" class="p-1.5 text-[#0f172a] rounded-lg border border-[#cbd5e1] bg-[#f8fafc] active:scale-95" aria-label="拡大"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+                <button type="button" onclick="resetDsTransform()" class="px-2 py-1 text-[10px] font-bold text-[#0f172a] border-l border-[#e2e8f0]">100%</button>
             </div>
         </div>
 
@@ -2614,7 +2587,7 @@
                         </div>
                         <div>
                             <h3 class="text-base font-black leading-snug">学習計測を終了しますか？</h3>
-                            <p class="text-[11px] text-slate-500 font-medium">書き込みは自動保存・AI判定済み記録を保持します</p>
+                            <p class="text-[11px] text-slate-500 font-medium">書き込みは自動保存・学習判定済み記録を保持します</p>
                         </div>
                     </div>
                     <button type="button" id="ds-close-modal-x-btn" onclick="event.stopPropagation(); cancelCloseDigitalSolveMode();" aria-label="戻る" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
@@ -7360,7 +7333,7 @@
         }
 
         function setDsZoomAroundPoint(nextZoom, clientX, clientY) {
-            let clampedZoom = Math.max(0.8, Math.min(3.5, nextZoom));
+            let clampedZoom = Math.max(0.8, Math.min(5.0, nextZoom));
             if (Math.abs(clampedZoom - 1) < 0.04) clampedZoom = 1;
             const vc = getDsViewportCenter();
             const px = Number.isFinite(clientX) ? clientX : vc.x;
@@ -7527,7 +7500,7 @@
                 const pts = [...dsPointers.values()];
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 const dist = Math.max(10, Math.hypot(dx, dy));
-                let nextZoom = Math.max(0.8, Math.min(3.5, dsGesture.zoom * (dist / dsGesture.distance)));
+                let nextZoom = Math.max(0.8, Math.min(5.0, dsGesture.zoom * (dist / dsGesture.distance)));
                 if (Math.abs(nextZoom - 1) < 0.04) nextZoom = 1;
                 const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
                 const vc = getDsViewportCenter();
@@ -8347,9 +8320,84 @@ ${probText.slice(0, 380)}`);
             };
         }
 
+        let tamabenAudioUnlocked = false;
+        let tamabenChimeAudioEl = null;
+
+        function buildChimeWavUrl(freq = 880, durationSec = 0.35) {
+            const sampleRate = 22050;
+            const numSamples = Math.floor(sampleRate * durationSec);
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+            const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+            for (let i = 0; i < numSamples; i++) {
+                const t = i / sampleRate;
+                const env = Math.exp(-t * 8);
+                const s = Math.sin(2 * Math.PI * freq * t) * 0.45 * env;
+                view.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.floor(s * 32767))), true);
+            }
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+
+        function unlockMannerModeAudio() {
+            if ('audioSession' in navigator) {
+                try { navigator.audioSession.type = 'playback'; } catch (_) {}
+            }
+            if (tamabenAudioUnlocked) return;
+            tamabenAudioUnlocked = true;
+            try {
+                if (!tamabenChimeAudioEl) {
+                    tamabenChimeAudioEl = new Audio();
+                    tamabenChimeAudioEl.setAttribute('playsinline', '');
+                    tamabenChimeAudioEl.preload = 'auto';
+                    tamabenChimeAudioEl.src = buildChimeWavUrl(880, 0.4);
+                }
+                tamabenChimeAudioEl.volume = 0.001;
+                const p = tamabenChimeAudioEl.play();
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        tamabenChimeAudioEl.pause();
+                        tamabenChimeAudioEl.currentTime = 0;
+                        tamabenChimeAudioEl.volume = 1.0;
+                    }).catch(() => { tamabenChimeAudioEl.volume = 1.0; });
+                }
+            } catch (_) {}
+        }
+
+        function playMannerModeChime() {
+            unlockMannerModeAudio();
+            try {
+                if (!tamabenChimeAudioEl) {
+                    tamabenChimeAudioEl = new Audio(buildChimeWavUrl(880, 0.4));
+                    tamabenChimeAudioEl.setAttribute('playsinline', '');
+                }
+                tamabenChimeAudioEl.volume = 1.0;
+                tamabenChimeAudioEl.currentTime = 0;
+                tamabenChimeAudioEl.play().catch(() => {});
+            } catch (_) {}
+        }
+
+        ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, unlockMannerModeAudio, { once: true, passive: true });
+        });
+
 let isTamabenVoiceGuideEnabled = true;
 
         function toggleTamabenVoiceGuide() {
+            unlockMannerModeAudio();
             isTamabenVoiceGuideEnabled = !isTamabenVoiceGuideEnabled;
             if (!isTamabenVoiceGuideEnabled && window.speechSynthesis) {
                 window.speechSynthesis.cancel();
@@ -8376,6 +8424,7 @@ let isTamabenVoiceGuideEnabled = true;
         }
 
         function speakTamabenGuide(text, onEndCallback = null) {
+            unlockMannerModeAudio();
             if (!isTamabenVoiceGuideEnabled || !('speechSynthesis' in window)) {
                 if (typeof onEndCallback === 'function') setTimeout(onEndCallback, 300);
                 return;
@@ -11236,6 +11285,9 @@ ${catalogContext}` : '',
                 if (dsCountdownRemainingSec <= 0) {
                     dsCountdownRemainingSec = 0;
                     dsCountdownRunning = false;
+                    if (typeof playMannerModeChime === 'function') {
+                        playMannerModeChime();
+                    }
                     if (typeof showCookieToast === 'function') {
                         showCookieToast('⏰ タイマーの時間になりました！');
                     }
