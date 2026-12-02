@@ -1457,7 +1457,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="space-y-1.5">
                                     <label for="regpage-email" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
-                                        メールアドレス <span class="text-[10px] font-medium text-slate-500 ml-1">1アカウント1つ</span>
+                                        メールアドレス <span class="text-[10px] font-medium text-slate-500 ml-1">1メアド最大5ID</span>
                                     </label>
                                     <input type="email" id="regpage-email" inputmode="email" placeholder="example@mail.com" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
                                 </div>
@@ -1467,6 +1467,22 @@
                                         パスワード <span class="text-[10px] font-medium text-slate-500 ml-1">6文字以上</span>
                                     </label>
                                     <input type="password" id="regpage-password" placeholder="6文字以上のパスワード" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="space-y-1.5">
+                                    <label for="regpage-birthdate" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
+                                        生年月日 <span class="text-[10px] font-bold text-rose-600 ml-1">※変更不可・2重確認</span>
+                                    </label>
+                                    <input type="date" id="regpage-birthdate" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <label for="regpage-birthdate-confirm" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
+                                        生年月日（確認用・再入力）
+                                    </label>
+                                    <input type="date" id="regpage-birthdate-confirm" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
                                 </div>
                             </div>
 
@@ -1605,12 +1621,22 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-ink mb-1.5">メールアドレス（1アカウントにつき1つ）</label>
+                                <label class="block text-xs font-bold text-ink mb-1.5">メールアドレス（1メアドにつき最大5ID・18歳以上のみ複数作成可）</label>
                                 <input type="email" id="tid-input-email" placeholder="example@mail.com" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-ink mb-1.5">パスワード（6文字以上）</label>
                                 <input type="password" id="tid-input-password" placeholder="6文字以上" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1.5">生年月日（登録後変更不可・2重確認）</label>
+                                <input type="date" id="tid-input-birthdate" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-ink mb-1.5">生年月日（確認用・再入力）</label>
+                                <input type="date" id="tid-input-birthdate-confirm" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white">
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-3 flex-wrap pt-1">
@@ -2452,6 +2478,59 @@
                 <span>本日の純集中時間（サボり除外）</span>
                 <span id="ds-focus-total-today" class="font-mono font-black text-[#0f172a]">00:00</span>
             </div>
+
+            <button type="button" onclick="toggleDsStudyReportModal()" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] text-xs font-black flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                <span>学習記録を表・グラフで見る</span>
+            </button>
+        </div>
+
+        <!-- デジタルで解く：学習記録の表＆グラフ表示モーダル -->
+        <div id="ds-study-report-modal" class="hidden fixed inset-0 z-[165] bg-[#0f172a]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+            <div class="bg-white border-2 border-[#0f172a] rounded-3xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-[#0f172a]">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-[#0f172a]"></i>
+                        <h3 class="text-sm sm:text-base font-black">デジタルで解く 学習記録（表・グラフ）</h3>
+                    </div>
+                    <button type="button" onclick="closeDsStudyReportModal()" class="px-3 py-1 rounded-lg bg-[#0f172a] text-white text-xs font-bold">閉じる</button>
+                </div>
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-500 block">今回の純集中時間（サボり除外）</span>
+                            <span id="ds-report-session-focus" class="text-2xl font-mono font-black text-[#0f172a]">00:00</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-500 block">累計学習時間（分）</span>
+                            <span id="ds-report-total-minutes" class="text-2xl font-mono font-black text-[#0f172a]">0分</span>
+                        </div>
+                    </div>
+
+                    <!-- グラフ（直近7日間の集中分数バーグラフ） -->
+                    <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-black text-xs text-[#0f172a]">直近7日間の集中時間グラフ（分）</span>
+                            <span class="text-[10px] text-slate-500">サボり・無操作時間を除いた純集中時間</span>
+                        </div>
+                        <div id="ds-study-chart-container" class="w-full overflow-x-auto"></div>
+                    </div>
+
+                    <!-- 表（日付・集中時間・学習ログ） -->
+                    <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                                    <th class="py-2.5 px-3.5 font-black">日付</th>
+                                    <th class="py-2.5 px-3.5 font-black">純集中時間</th>
+                                    <th class="py-2.5 px-3.5 font-black">状態</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ds-study-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- プリント用紙ビューポート（画面いっぱい表示・拡大縮小＆ペン描画エリア） -->
@@ -2882,12 +2961,16 @@
             const nickInput = document.getElementById('tid-input-nickname');
             const emailInput = document.getElementById('tid-input-email');
             const passInput = document.getElementById('tid-input-password');
+            const birthInput = document.getElementById('tid-input-birthdate');
+            const birthConfInput = document.getElementById('tid-input-birthdate-confirm');
             const msgEl = document.getElementById('tid-feedback-msg');
 
             const rawId = (idInput ? idInput.value : '').trim().replace(/^@+/, '').toLowerCase();
             const nickname = (nickInput ? nickInput.value : '').trim();
             const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
             const password = passInput ? passInput.value : '';
+            const birthdate = birthInput ? birthInput.value : '';
+            const birthdateConfirm = birthConfInput ? birthConfInput.value : '';
 
             if (!/^[a-z0-9_]{3,20}$/.test(rawId)) {
                 if (msgEl) msgEl.textContent = '※ TAMABEN IDは半角英小文字・数字・_（3〜20文字）で入力してください。';
@@ -2903,6 +2986,40 @@
             }
             if (password.length < 6) {
                 if (msgEl) msgEl.textContent = '※ パスワードは6文字以上で入力してください。';
+                return;
+            }
+            if (!birthdate || !birthdateConfirm) {
+                if (msgEl) msgEl.textContent = '※ 生年月日と確認用の生年月日（2重確認）の両方を入力してください。';
+                return;
+            }
+            if (birthdate !== birthdateConfirm) {
+                if (msgEl) msgEl.textContent = '※ 1回目の生年月日と確認用の生年月日が一致しません（2重確認エラー）。';
+                return;
+            }
+
+            // 年齢計算（18歳以上か判定）
+            const bdDate = new Date(birthdate);
+            const nowDate = new Date();
+            let ageYears = nowDate.getFullYear() - bdDate.getFullYear();
+            const mDiff = nowDate.getMonth() - bdDate.getMonth();
+            if (mDiff < 0 || (mDiff === 0 && nowDate.getDate() < bdDate.getDate())) {
+                ageYears -= 1;
+            }
+            const isAdult18Plus = ageYears >= 18;
+
+            // 同一メールアドレスで作成済みのTAMABEN ID履歴を確認（最大5個・複数作成は18歳以上のみ）
+            let emailIdRegistry = {};
+            try {
+                emailIdRegistry = JSON.parse(localStorage.getItem('tamaben_email_id_registry_v1') || '{}');
+            } catch (_) {}
+            const existingForEmail = Array.isArray(emailIdRegistry[email]) ? emailIdRegistry[email] : [];
+
+            if (existingForEmail.length >= 5) {
+                if (msgEl) msgEl.textContent = '※ 1つのメールアドレスで作成できるTAMABEN IDは最大5個までです。';
+                return;
+            }
+            if (existingForEmail.length >= 1 && !isAdult18Plus) {
+                if (msgEl) msgEl.textContent = '※ 同じメールアドレスで複数のTAMABEN IDを作成できるのは、保護者の18歳以上（登録した変更不可の生年月日基準）のみです。';
                 return;
             }
 
@@ -2926,9 +3043,20 @@
                     body: {
                         email,
                         password,
-                        data: { tamaben_id: rawId, nickname }
+                        data: { tamaben_id: rawId, nickname, birthdate, birthdate_locked: true }
                     }
                 });
+
+                try {
+                    if (!existingForEmail.includes(rawId)) {
+                        emailIdRegistry[email] = [...existingForEmail, rawId];
+                        localStorage.setItem('tamaben_email_id_registry_v1', JSON.stringify(emailIdRegistry));
+                    }
+                    if (!userSettings.birthdate) {
+                        userSettings.birthdate = birthdate;
+                        saveSettingsToStorage();
+                    }
+                } catch (_) {}
 
                 const token = signUpRes.access_token || (signUpRes.session && signUpRes.session.access_token) || null;
                 const userId = (signUpRes.user && signUpRes.user.id) || (signUpRes.session && signUpRes.session.user && signUpRes.session.user.id) || null;
@@ -2938,6 +3066,7 @@
                         email,
                         tamaben_id: rawId,
                         nickname,
+                        birthdate,
                         sentAt: Date.now()
                     }));
                 } catch (_) {}
@@ -2985,7 +3114,7 @@
                 const m = String(err && err.message || '');
                 if (msgEl) {
                     if (m.includes('already registered') || m.includes('User already registered')) {
-                        msgEl.textContent = '※ このメールアドレスはすでに登録されています（1アカウント1メール）。';
+                        msgEl.textContent = '※ このメールアドレスはすでに登録されています（1メアド最大5ID・18歳以上のみ複数作成可）。';
                     } else if (m.includes('profiles_tamaben_id_key') || m.includes('duplicate key')) {
                         msgEl.textContent = '※ このTAMABEN IDはすでに使用されています。';
                     } else {
@@ -3569,16 +3698,23 @@
             const passSrc = document.getElementById('regpage-password');
             const msgOut = document.getElementById('regpage-reg-msg');
 
+            const bSrc = document.getElementById('regpage-birthdate');
+            const bConfSrc = document.getElementById('regpage-birthdate-confirm');
+
             const tId = document.getElementById('tid-input-id');
             const tNick = document.getElementById('tid-input-nickname');
             const tEmail = document.getElementById('tid-input-email');
             const tPass = document.getElementById('tid-input-password');
+            const tBirth = document.getElementById('tid-input-birthdate');
+            const tBirthConf = document.getElementById('tid-input-birthdate-confirm');
             const tMsg = document.getElementById('tid-feedback-msg');
 
             if (tId && idSrc) tId.value = idSrc.value;
             if (tNick && nickSrc) tNick.value = nickSrc.value;
             if (tEmail && emailSrc) tEmail.value = emailSrc.value;
             if (tPass && passSrc) tPass.value = passSrc.value;
+            if (tBirth && bSrc) tBirth.value = bSrc.value;
+            if (tBirthConf && bConfSrc) tBirthConf.value = bConfSrc.value;
 
             await registerTamabenId();
             if (msgOut && tMsg) msgOut.textContent = tMsg.textContent;
@@ -9664,24 +9800,19 @@ ${catalogContext}` : '',
         const TAMABEN_CONNECTED_SERVICES = [
             {
                 code: 'tamaben_prints',
-                name: 'タマベン 学習プリント',
+                name: 'タマベンプリント',
                 desc: '無料学習プリント・解答解説・デジタル演習＆集中時間記録',
                 url: '#home',
-                isInternalHash: true
+                isInternalHash: true,
+                unavailable: false
             },
             {
                 code: 'manabi_baton',
                 name: 'Manabi Baton',
-                desc: '学習のバトン・進捗共有＆学習記録連携サービス',
+                desc: '学習のバトン・進捗共有＆学習記録連携サービス（現在連携できません）',
                 url: 'https://tamaben.github.io/manabi-baton/',
-                isInternalHash: false
-            },
-            {
-                code: 'tamaben_ai',
-                name: 'タマベンAI',
-                desc: 'わからない問題の解説・確認問題作成・学習サポート',
-                url: '#ai',
-                isInternalHash: true
+                isInternalHash: false,
+                unavailable: true
             }
         ];
 
@@ -9692,25 +9823,32 @@ ${catalogContext}` : '',
             linkedCodes.add('tamaben_prints');
 
             dirEl.innerHTML = TAMABEN_CONNECTED_SERVICES.map(svc => {
-                const isLinked = linkedCodes.has(svc.code);
+                const isUnavailable = !!svc.unavailable;
+                const isLinked = !isUnavailable && linkedCodes.has(svc.code);
                 return `
-                    <div class="p-3.5 rounded-xl bg-canvas border border-[#e2e8f0] flex flex-col justify-between gap-2.5">
+                    <div class="p-3.5 rounded-xl bg-canvas border border-[#e2e8f0] flex flex-col justify-between gap-2.5 ${isUnavailable ? 'opacity-75' : ''}">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="text-xs font-black text-ink">${svc.name}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isLinked ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-neutral-200 text-ink-muted'}">
-                                    ${isLinked ? '連携済み' : '未連携'}
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isUnavailable ? 'bg-amber-100 text-amber-900 border border-amber-200' : (isLinked ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-neutral-200 text-ink-muted')}">
+                                    ${isUnavailable ? '現在連携不可' : (isLinked ? '連携済み' : '未連携')}
                                 </span>
                             </div>
                             <p class="text-[11px] text-ink-muted leading-relaxed">${svc.desc}</p>
                         </div>
                         <div class="flex items-center gap-2 pt-1">
-                            <button type="button" onclick="toggleTamabenServiceLink('${svc.code}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold ${isLinked ? 'bg-white border border-[#cbd5e1] text-ink hover:bg-neutral-50' : 'bg-[#0f172a] hover:bg-[#334155] text-white'} transition-colors">
-                                ${isLinked ? '連携を解除' : 'TAMABEN ID で連携'}
-                            </button>
-                            <button type="button" onclick="openTamabenService('${svc.code}')" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] hover:bg-neutral-50 text-[11px] font-bold text-ink transition-colors">
-                                開く &rarr;
-                            </button>
+                            ${isUnavailable ? `
+                                <span class="px-3 py-1.5 rounded-lg bg-neutral-200 text-neutral-600 text-[11px] font-bold cursor-not-allowed">
+                                    現在連携できません
+                                </span>
+                            ` : `
+                                <button type="button" onclick="toggleTamabenServiceLink('${svc.code}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold ${isLinked ? 'bg-white border border-[#cbd5e1] text-ink hover:bg-neutral-50' : 'bg-[#0f172a] hover:bg-[#334155] text-white'} transition-colors">
+                                    ${isLinked ? '連携を解除' : 'TAMABEN ID で連携'}
+                                </button>
+                                <button type="button" onclick="openTamabenService('${svc.code}')" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] hover:bg-neutral-50 text-[11px] font-bold text-ink transition-colors">
+                                    開く &rarr;
+                                </button>
+                            `}
                         </div>
                     </div>
                 `;
@@ -9718,7 +9856,7 @@ ${catalogContext}` : '',
         }
 
         async function toggleTamabenServiceLink(serviceCode) {
-            if (!serviceCode || serviceCode === 'tamaben_prints') return;
+            if (!serviceCode || serviceCode === 'tamaben_prints' || serviceCode === 'manabi_baton') return;
             const syncMsg = document.getElementById('tid-service-sync-msg');
             const exists = (tidServiceLinks || []).some(l => l.service_code === serviceCode);
 
@@ -9758,7 +9896,7 @@ ${catalogContext}` : '',
 
         function openTamabenService(serviceCode) {
             const svc = TAMABEN_CONNECTED_SERVICES.find(s => s.code === serviceCode);
-            if (!svc) return;
+            if (!svc || svc.unavailable) return;
             if (svc.isInternalHash) {
                 navigate(svc.url);
                 return;
@@ -9888,6 +10026,7 @@ ${catalogContext}` : '',
         setInterval(() => {
             if (isDsActivelyFocusing()) {
                 dsFocusSeconds += 1;
+                recordDailyDsFocusSecond();
                 if (typeof userStats !== 'undefined' && userStats) {
                     userStats.learningSeconds = (userStats.learningSeconds || 0) + 1;
                     if (dsFocusSeconds % 10 === 0 && typeof saveStatsToStorage === 'function') {
@@ -9926,6 +10065,83 @@ ${catalogContext}` : '',
             if (_origCloseDigitalSolveMode) _origCloseDigitalSolveMode();
             updateDsTimerUi();
         };
+
+    
+        const DS_DAILY_FOCUS_KEY = 'tamaben_ds_daily_focus_v1';
+
+        function recordDailyDsFocusSecond() {
+            const todayKey = (new Date()).toISOString().split('T')[0];
+            let store = {};
+            try { store = JSON.parse(localStorage.getItem(DS_DAILY_FOCUS_KEY) || '{}'); } catch (_) {}
+            store[todayKey] = (Number(store[todayKey]) || 0) + 1;
+            try { localStorage.setItem(DS_DAILY_FOCUS_KEY, JSON.stringify(store)); } catch (_) {}
+        }
+
+        function toggleDsStudyReportModal() {
+            const modal = document.getElementById('ds-study-report-modal');
+            if (!modal) return;
+            const willOpen = modal.classList.contains('hidden');
+            modal.classList.toggle('hidden', !willOpen);
+            if (willOpen) renderDsStudyReportChartAndTable();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeDsStudyReportModal() {
+            const modal = document.getElementById('ds-study-report-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function renderDsStudyReportChartAndTable() {
+            let store = {};
+            try { store = JSON.parse(localStorage.getItem(DS_DAILY_FOCUS_KEY) || '{}'); } catch (_) {}
+            const todayKey = (new Date()).toISOString().split('T')[0];
+            if (!store[todayKey] && dsFocusSeconds > 0) store[todayKey] = dsFocusSeconds;
+
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = d.toISOString().split('T')[0];
+                const sec = Number(store[key]) || 0;
+                const mins = Number((sec / 60).toFixed(1));
+                days.push({ date: key.slice(5), fullDate: key, sec, mins });
+            }
+
+            const sessionEl = document.getElementById('ds-report-session-focus');
+            const totalMinEl = document.getElementById('ds-report-total-minutes');
+            if (sessionEl) sessionEl.textContent = formatMmSs(dsFocusSeconds);
+            const allSec = Object.values(store).reduce((acc, v) => acc + (Number(v) || 0), 0);
+            if (totalMinEl) totalMinEl.textContent = `${Math.floor(allSec / 60)}分`;
+
+            const chartBox = document.getElementById('ds-study-chart-container');
+            if (chartBox) {
+                const maxMins = Math.max(5, ...days.map(d => d.mins));
+                const bars = days.map(d => {
+                    const pct = Math.max(4, Math.min(100, Math.round((d.mins / maxMins) * 100)));
+                    return `
+                        <div class="flex-1 flex flex-col items-center gap-1.5 min-w-[38px]">
+                            <span class="text-[10px] font-mono font-bold text-[#0f172a]">${d.mins}m</span>
+                            <div class="w-full h-28 bg-slate-100 rounded-lg flex items-end overflow-hidden p-1">
+                                <div class="w-full bg-[#0f172a] rounded-md transition-all" style="height: ${pct}%"></div>
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-600">${d.date}</span>
+                        </div>
+                    `;
+                }).join('');
+                chartBox.innerHTML = `<div class="flex items-end gap-2 pt-2">${bars}</div>`;
+            }
+
+            const tbody = document.getElementById('ds-study-table-body');
+            if (tbody) {
+                tbody.innerHTML = [...days].reverse().map(d => `
+                    <tr>
+                        <td class="py-2.5 px-3.5 font-mono font-bold text-[#0f172a]">${d.fullDate}</td>
+                        <td class="py-2.5 px-3.5 font-mono font-black text-[#0f172a]">${formatMmSs(d.sec)}</td>
+                        <td class="py-2.5 px-3.5 text-slate-600">${d.sec > 0 ? '集中記録あり（サボり除外済み）' : '記録なし'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
 
     </script>
 </body>
