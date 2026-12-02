@@ -2581,6 +2581,7 @@
         <div id="ds-viewport" class="relative flex-grow w-full h-full overflow-hidden flex items-center justify-center bg-[#f8fafc]">
             <div id="ds-stage" class="relative bg-white shadow-2xl origin-center transition-transform duration-75 ease-out" style="width: 1px; aspect-ratio: 1 / 1.414;">
                 <canvas id="ds-bg-canvas" class="w-full h-full block pointer-events-none"></canvas>
+                <svg id="ds-vector-pen-svg" viewBox="0 0 2100 2970" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full z-15 pointer-events-none"></svg>
                 <canvas id="ds-draw-canvas" class="absolute inset-0 w-full h-full z-20 cursor-crosshair" style="touch-action: none;"></canvas>
             </div>
 
@@ -2604,8 +2605,8 @@
         </div>
 
         <!-- 閉じる前の学習計測終了／他のプリント選択ポップアップ -->
-        <div id="ds-close-confirm-modal" class="hidden fixed inset-0 z-[170] bg-[#0f172a]/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) cancelCloseDigitalSolveMode();">
-            <div class="bg-white border-2 border-[#0f172a] rounded-2xl shadow-2xl w-full max-w-sm p-5 sm:p-6 text-[#0f172a] space-y-4">
+        <div id="ds-close-confirm-modal" class="hidden fixed inset-0 z-[220] bg-[#0f172a]/50 flex items-center justify-center p-4" style="touch-action: auto; pointer-events: auto;" onclick="if(event.target===this) cancelCloseDigitalSolveMode();">
+            <div class="bg-white border-2 border-[#0f172a] rounded-2xl shadow-2xl w-full max-w-sm p-5 sm:p-6 text-[#0f172a] space-y-4" style="touch-action: auto; pointer-events: auto;">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-xl bg-[#0f172a] text-white flex items-center justify-center shrink-0">
@@ -2616,17 +2617,17 @@
                             <p class="text-[11px] text-slate-500 font-medium">書き込みは自動保存・AI判定済み記録を保持します</p>
                         </div>
                     </div>
-                    <button type="button" onclick="cancelCloseDigitalSolveMode()" aria-label="戻る" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
+                    <button type="button" id="ds-close-modal-x-btn" onclick="event.stopPropagation(); cancelCloseDigitalSolveMode();" aria-label="戻る" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
                     この時点で学習計測を終了するか、別のプリントに切り替えて学習を続けるかを選んでください。
                 </p>
                 <div class="flex flex-col gap-2 pt-1">
-                    <button type="button" onclick="finishStudyMeasurementAndClose()" class="w-full py-3 px-4 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-black transition-all active:scale-[0.99] flex items-center justify-center gap-1.5">
+                    <button type="button" id="ds-finish-measurement-btn" onclick="event.stopPropagation(); finishStudyMeasurementAndClose();" class="w-full py-3 px-4 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-black transition-all active:scale-[0.99] flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="square-check" class="w-4 h-4"></i>
                         <span>この時点で学習計測を終了</span>
                     </button>
-                    <button type="button" onclick="switchToOtherPrintFromCloseModal()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 border-2 border-[#0f172a] text-xs sm:text-sm font-black text-[#0f172a] transition-all active:scale-[0.99] flex items-center justify-center gap-1.5">
+                    <button type="button" id="ds-other-print-btn" onclick="event.stopPropagation(); switchToOtherPrintFromCloseModal();" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 border-2 border-[#0f172a] text-xs sm:text-sm font-black text-[#0f172a] transition-all active:scale-[0.99] flex items-center justify-center gap-1.5 cursor-pointer">
                         <i data-lucide="files" class="w-4 h-4"></i>
                         <span>他のプリントをする</span>
                     </button>
@@ -5135,11 +5136,14 @@
                 if (!canvas) return;
                 const pdf = await pdfjsLib.getDocument(url).promise;
                 const page = await pdf.getPage(1);
-                const viewport = page.getViewport({ scale: 1.5 });
-                const context = canvas.getContext('2d');
-                canvas.height = viewport.height;
-                canvas.width = viewport.width;
-                await page.render({ canvasContext: context, viewport: viewport }).promise;
+                const dprScale = Math.min(Math.max(window.devicePixelRatio || 1, 1.5) * 1.35, 3.0);
+                const viewport = page.getViewport({ scale: dprScale });
+                const context = canvas.getContext('2d', { alpha: false });
+                context.imageSmoothingEnabled = true;
+                context.imageSmoothingQuality = 'high';
+                canvas.height = Math.round(viewport.height);
+                canvas.width = Math.round(viewport.width);
+                await page.render({ canvasContext: context, viewport: viewport, intent: 'print' }).promise;
                 const loader = canvas.parentElement.querySelector('.pdf-loading');
                 if(loader) loader.remove();
             } catch (error) {
@@ -5533,12 +5537,16 @@
                     (async () => {
                         try {
                             const page = await slide.pdfDoc.getPage(slide.pageNum);
-                            const viewport = page.getViewport({ scale: 2.0 });
+                            const dprScale = Math.min(Math.max(window.devicePixelRatio || 1, 2) * 1.5, 4.0);
+                            const viewport = page.getViewport({ scale: dprScale });
                             const canvas = document.getElementById(canvasId);
                             if (canvas) {
-                                canvas.height = viewport.height;
-                                canvas.width = viewport.width;
-                                await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                                canvas.height = Math.round(viewport.height);
+                                canvas.width = Math.round(viewport.width);
+                                const pctx = canvas.getContext('2d', { alpha: false });
+                                pctx.imageSmoothingEnabled = true;
+                                pctx.imageSmoothingQuality = 'high';
+                                await page.render({ canvasContext: pctx, viewport: viewport, intent: 'print' }).promise;
                                 const loader = canvas.parentElement.querySelector('.pdf-loading');
                                 if (loader) loader.remove();
                             }
@@ -7061,6 +7069,7 @@
                 if (confirmModal) {
                     confirmModal.classList.remove('hidden');
                     if (window.lucide) lucide.createIcons();
+                    if (typeof bindCloseConfirmButtonsDirectly === 'function') bindCloseConfirmButtonsDirectly();
                     return;
                 }
             }
@@ -7104,6 +7113,28 @@
         function confirmCloseDigitalSolveMode() {
             finishStudyMeasurementAndClose();
         }
+
+        (function bindCloseConfirmButtonsDirectly() {
+            const bind = (id, fn) => {
+                const el = document.getElementById(id);
+                if (!el || el.dataset.boundDirect) return;
+                el.dataset.boundDirect = '1';
+                el.addEventListener('pointerup', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    fn();
+                });
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    fn();
+                });
+            };
+            bind('ds-finish-measurement-btn', finishStudyMeasurementAndClose);
+            bind('ds-other-print-btn', switchToOtherPrintFromCloseModal);
+            bind('ds-close-modal-x-btn', cancelCloseDigitalSolveMode);
+        })();
+
 
         // 用紙サイズは端末画面ではなく、教材表示タブ（ds-viewport）の実寸から算出する。
         function fitDsStageToViewport() {
@@ -7570,7 +7601,21 @@
             const st = dsActiveStroke.style;
             ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             ctx.globalCompositeOperation = st.composite || 'source-over'; ctx.strokeStyle = st.color; ctx.lineWidth = st.width;
-            ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke(); ctx.restore();
+            const ptsArr = dsActiveStroke.points;
+            ctx.beginPath();
+            if (ptsArr.length >= 2) {
+                const pBefore = ptsArr[ptsArr.length - 2];
+                const midPrevX = (pBefore.x + prev.x) / 2;
+                const midPrevY = (pBefore.y + prev.y) / 2;
+                const midCurX = (prev.x + pt.x) / 2;
+                const midCurY = (prev.y + pt.y) / 2;
+                ctx.moveTo(midPrevX, midPrevY);
+                ctx.quadraticCurveTo(prev.x, prev.y, midCurX, midCurY);
+            } else {
+                ctx.moveTo(prev.x, prev.y);
+                ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke(); ctx.restore();
             recordDsWritingTimeTick();
             dsActiveStroke.points.push(pt);
         }
@@ -7641,16 +7686,46 @@
             }
         }
 
+        function traceSmoothStrokePath(ctx, points) {
+            if (!Array.isArray(points) || points.length === 0) return;
+            if (points.length === 1) {
+                ctx.moveTo(points[0].x, points[0].y);
+                return;
+            }
+            ctx.moveTo(points[0].x, points[0].y);
+            if (points.length === 2) {
+                ctx.lineTo(points[1].x, points[1].y);
+                return;
+            }
+            for (let i = 1; i < points.length - 1; i++) {
+                const midX = (points[i].x + points[i + 1].x) / 2;
+                const midY = (points[i].y + points[i + 1].y) / 2;
+                ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+            }
+            const last = points[points.length - 1];
+            ctx.lineTo(last.x, last.y);
+        }
+
         function redrawDsStrokes(strokes) {
             const canvas = document.getElementById('ds-draw-canvas');
             if (!canvas) return;
-            const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             (strokes || []).forEach(stroke => {
                 if (!stroke.points.length) return;
                 const st = stroke.style; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
                 ctx.globalCompositeOperation = st.composite || 'source-over'; ctx.strokeStyle = st.color; ctx.lineWidth = st.width;
-                if (stroke.points.length === 1) { const p = stroke.points[0]; ctx.beginPath(); ctx.arc(p.x,p.y,st.width/2,0,Math.PI*2); ctx.fillStyle=st.color; ctx.fill(); }
-                else { ctx.beginPath(); ctx.moveTo(stroke.points[0].x, stroke.points[0].y); stroke.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); }
+                if (stroke.points.length === 1) {
+                    const p = stroke.points[0];
+                    ctx.beginPath(); ctx.arc(p.x, p.y, st.width / 2, 0, Math.PI * 2);
+                    ctx.fillStyle = st.color; ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    traceSmoothStrokePath(ctx, stroke.points);
+                    ctx.stroke();
+                }
                 ctx.restore();
             });
         }
