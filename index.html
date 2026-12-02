@@ -2602,6 +2602,37 @@
                 <span class="text-[10px] text-neutral-500 ml-1">2本指で左右にスライドしてページ移動</span>
             </div>
         </div>
+
+        <!-- 閉じる前の学習計測終了／他のプリント選択ポップアップ -->
+        <div id="ds-close-confirm-modal" class="hidden fixed inset-0 z-[170] bg-[#0f172a]/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) cancelCloseDigitalSolveMode();">
+            <div class="bg-white border-2 border-[#0f172a] rounded-2xl shadow-2xl w-full max-w-sm p-5 sm:p-6 text-[#0f172a] space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-[#0f172a] text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black leading-snug">学習計測を終了しますか？</h3>
+                            <p class="text-[11px] text-slate-500 font-medium">書き込みは自動保存・AI判定済み記録を保持します</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cancelCloseDigitalSolveMode()" aria-label="戻る" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    この時点で学習計測を終了するか、別のプリントに切り替えて学習を続けるかを選んでください。
+                </p>
+                <div class="flex flex-col gap-2 pt-1">
+                    <button type="button" onclick="finishStudyMeasurementAndClose()" class="w-full py-3 px-4 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-black transition-all active:scale-[0.99] flex items-center justify-center gap-1.5">
+                        <i data-lucide="square-check" class="w-4 h-4"></i>
+                        <span>この時点で学習計測を終了</span>
+                    </button>
+                    <button type="button" onclick="switchToOtherPrintFromCloseModal()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 border-2 border-[#0f172a] text-xs sm:text-sm font-black text-[#0f172a] transition-all active:scale-[0.99] flex items-center justify-center gap-1.5">
+                        <i data-lucide="files" class="w-4 h-4"></i>
+                        <span>他のプリントをする</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- スクリプト -->
@@ -6916,6 +6947,7 @@
         const DS_PENCIL_FINGER_LOCK_MS = 5000;
         const DS_FINGER_DRAW_HOLD_MS = 280;
         let dsGesture = null;
+        let dsPalmAnchorId = null;
         let dsStrokeHistory = new Map();
         let dsRedoHistory = new Map();
         let dsActiveStroke = null;
@@ -6994,6 +7026,7 @@
             dsCurrentIndex = Math.max(0, Math.min(pdfCarouselCurrentIndex || 0, pdfCarouselSlides.length - 1));
             const savedSession = loadDsSession();
             if (savedSession) dsCurrentIndex = Math.max(0, Math.min(savedSession.currentIndex || 0, pdfCarouselSlides.length - 1));
+            dsMeasurementEnded = false;
             dsZoom = 1; dsPanX = 0; dsPanY = 0;
             modal.classList.remove('hidden');
             const aiFab = modal.querySelector('.ai-sprout-button');
@@ -7020,12 +7053,56 @@
             });
         }
 
-        function closeDigitalSolveMode() {
+        let dsMeasurementEnded = false;
+
+        function closeDigitalSolveMode(skipConfirm = false) {
+            if (!skipConfirm) {
+                const confirmModal = document.getElementById('ds-close-confirm-modal');
+                if (confirmModal) {
+                    confirmModal.classList.remove('hidden');
+                    if (window.lucide) lucide.createIcons();
+                    return;
+                }
+            }
+            const confirmModal = document.getElementById('ds-close-confirm-modal');
+            if (confirmModal) confirmModal.classList.add('hidden');
             const modal = document.getElementById('digital-solve-modal');
             if (modal) modal.classList.add('hidden');
             document.body.style.overflow = document.body.dataset.dsPreviousOverflow || '';
-            dsPointers.clear(); dsPointer = null; dsGesture = null; dsGestureTap = null; dsActiveStroke = null;
+            dsPointers.clear(); dsPointer = null; dsGesture = null; dsGestureTap = null; dsActiveStroke = null; dsPalmAnchorId = null;
             saveDsSession();
+        }
+
+        function cancelCloseDigitalSolveMode() {
+            const confirmModal = document.getElementById('ds-close-confirm-modal');
+            if (confirmModal) confirmModal.classList.add('hidden');
+        }
+
+        function finishStudyMeasurementAndClose() {
+            dsMeasurementEnded = true;
+            dsCountdownRunning = false;
+            if (typeof captureSolvedPrintSnapshotIfStudying === 'function') {
+                captureSolvedPrintSnapshotIfStudying(true);
+            }
+            if (typeof syncFocusToManabiBatonIfLinked === 'function') {
+                syncFocusToManabiBatonIfLinked({ reason: 'finish_measurement' });
+            }
+            closeDigitalSolveMode(true);
+            if (typeof updateDsFocusUi === 'function') updateDsFocusUi();
+            if (typeof updateDsTimerUi === 'function') updateDsTimerUi();
+            if (typeof showCookieToast === 'function') showCookieToast('✓ 学習計測を終了しました');
+        }
+
+        function switchToOtherPrintFromCloseModal() {
+            dsMeasurementEnded = false;
+            closeDigitalSolveMode(true);
+            if (typeof navigate === 'function') {
+                navigate('#home');
+            }
+        }
+
+        function confirmCloseDigitalSolveMode() {
+            finishStudyMeasurementAndClose();
         }
 
         // 用紙サイズは端末画面ではなく、教材表示タブ（ds-viewport）の実寸から算出する。
@@ -7299,19 +7376,78 @@
             applyDsTransform();
         }
 
+        function isDsEdgeAnchorTouch(clientX, clientY) {
+            const vw = window.innerWidth || document.documentElement.clientWidth || 1;
+            const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+            // 画面の右下・左下（手のひらや小指・薬指の付け根を置いて支える領域）を判定
+            const inBottomZone = clientY >= vh * 0.62;
+            const inLeftOrRightCorner = clientX <= vw * 0.34 || clientX >= vw * 0.66;
+            return inBottomZone && inLeftOrRightCorner;
+        }
+
         function dsPointerDown(e) {
             const canvas = e.currentTarget;
             const now = performance.now();
             e.preventDefault();
-            dsPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, startX: e.clientX, startY: e.clientY, downAt: now });
+            dsPointers.set(e.pointerId, {
+                id: e.pointerId,
+                x: e.clientX,
+                y: e.clientY,
+                type: e.pointerType,
+                startX: e.clientX,
+                startY: e.clientY,
+                downAt: now,
+                isEdgeAnchor: e.pointerType === 'touch' && isDsEdgeAnchorTouch(e.clientX, e.clientY)
+            });
             try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             if (dsGestureTap) dsGestureTap.maxPointers = Math.max(dsGestureTap.maxPointers, dsPointers.size);
+
             if (dsPointers.size >= 2) {
-                // 2本指以上のマルチタッチ開始時は、単指描画をキャンセルしてピンチ拡大縮小・移動に切り替える
+                const pts = [...dsPointers.values()];
+                // ケースA: すでに描画中（またはこれから書く）で、別の指が右下・左下に置かれている場合
+                // → 右下・左下の指を「支え指（パームアンカー）」として無視し、スマホ用ペンや書き指でそのまま書けるようにする
+                const edgeCandidates = pts.filter(p => p.isEdgeAnchor || (p.type === 'touch' && Math.hypot(p.x - p.startX, p.y - p.startY) < 10 && isDsEdgeAnchorTouch(p.x, p.y)));
+                const activeDrawers = pts.filter(p => !edgeCandidates.includes(p));
+
+                if (edgeCandidates.length >= 1 && activeDrawers.length === 1) {
+                    dsPalmAnchorId = edgeCandidates[0].id;
+                    const drawer = activeDrawers[0];
+                    if (!dsActiveStroke) {
+                        const r = canvas.getBoundingClientRect();
+                        const startPt = {
+                            x: (drawer.startX - r.left) * canvas.width / r.width,
+                            y: (drawer.startY - r.top) * canvas.height / r.height
+                        };
+                        const curPt = {
+                            x: (drawer.x - r.left) * canvas.width / r.width,
+                            y: (drawer.y - r.top) * canvas.height / r.height
+                        };
+                        dsActiveStroke = {
+                            pointerId: drawer.id,
+                            points: [startPt],
+                            style: getDsStrokeStyle(getDsDrawScaleFactor())
+                        };
+                        if (Math.hypot(curPt.x - startPt.x, curPt.y - startPt.y) > 0.5) {
+                            const ctx = canvas.getContext('2d');
+                            const st = dsActiveStroke.style;
+                            ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                            ctx.globalCompositeOperation = st.composite || 'source-over';
+                            ctx.strokeStyle = st.color; ctx.lineWidth = st.width;
+                            ctx.beginPath(); ctx.moveTo(startPt.x, startPt.y); ctx.lineTo(curPt.x, curPt.y); ctx.stroke();
+                            ctx.restore();
+                            dsActiveStroke.points.push(curPt);
+                        }
+                    }
+                    dsPendingTouchStroke = null;
+                    dsGesture = null;
+                    return;
+                }
+
+                // ケースB: 通常の2本指マルチタッチ（ピンチ拡大縮小・2本指移動・スワイプ）
+                dsPalmAnchorId = null;
                 dsPendingTouchStroke = null;
                 dsActiveStroke = null;
                 restoreDsStrokes();
-                const pts = [...dsPointers.values()];
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
                 dsGesture = {
@@ -7330,6 +7466,7 @@
                 };
                 return;
             }
+
             // Apple Pencilで操作した直後5秒間は、誤タッチによる1本指描画のみ抑制する（2本指ピンチズームは常に許可）
             if (e.pointerType === 'touch' && now - dsPencilLastUsedAt < DS_PENCIL_FINGER_LOCK_MS) {
                 dsPointers.delete(e.pointerId);
@@ -7340,15 +7477,12 @@
             // Apple Pencil / mouseは即時描画
             if (e.pointerType === 'pen') dsPencilLastUsedAt = now;
             if (e.pointerType === 'touch') {
-                // スマホ・タブレットの指入力：2本指目がすぐ触れる猶予を持ちつつ、長押し移動で描画、拡大中の1本指ドラッグでは用紙スクロール（パン）も快適に行える
+                // 指・スマホ用タッチペン入力：少し動いたらすぐ描画開始（2本指同時タッチ時は上でピンチ操作へ自動切替）
                 dsPendingTouchStroke = {
                     pointerId: e.pointerId,
                     start: dsPoint(e),
                     startClientX: e.clientX,
                     startClientY: e.clientY,
-                    startPanX: dsPanX,
-                    startPanY: dsPanY,
-                    mode: null, // 'draw' | 'pan'
                     style: getDsStrokeStyle(getDsDrawScaleFactor()),
                     startedAt: now
                 };
@@ -7356,7 +7490,7 @@
                 return;
             }
             const pt = dsPoint(e);
-            dsActiveStroke = { points: [pt], style: getDsStrokeStyle(getDsDrawScaleFactor()) };
+            dsActiveStroke = { pointerId: e.pointerId, points: [pt], style: getDsStrokeStyle(getDsDrawScaleFactor()) };
         }
 
         function getDsDrawScaleFactor() {
@@ -7384,7 +7518,13 @@
                 if (dsGesture) dsGesture.moved = true;
             }
             dsPointers.set(e.pointerId, { ...oldPointer, x: e.clientX, y: e.clientY, type: e.pointerType });
-            if (dsPointers.size >= 2 && dsGesture) {
+
+            // 右下・左下に支え指（パームアンカー）が置かれている場合は、その指の微動を無視し、書き指・スマホ用ペンのみ描画する
+            if (dsPalmAnchorId !== null) {
+                if (e.pointerId === dsPalmAnchorId) return;
+            }
+
+            if (dsPointers.size >= 2 && dsGesture && dsPalmAnchorId === null) {
                 const pts = [...dsPointers.values()];
                 const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
                 const dist = Math.max(10, Math.hypot(dx, dy));
@@ -7405,50 +7545,60 @@
                 applyDsTransform(true);
                 return;
             }
+
             if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
-                if (dsPointers.size > 1) { dsPendingTouchStroke = null; return; }
+                if (dsPointers.size > 1 && dsPalmAnchorId === null) { dsPendingTouchStroke = null; return; }
                 const moveScreenDist = Math.hypot(e.clientX - dsPendingTouchStroke.startClientX, e.clientY - dsPendingTouchStroke.startClientY);
-                const held = performance.now() - dsPendingTouchStroke.startedAt >= DS_FINGER_DRAW_HOLD_MS;
-
-                if (dsPendingTouchStroke.mode === 'pan') {
-                    const clamped = clampDsPan(
-                        dsZoom,
-                        dsPendingTouchStroke.startPanX + (e.clientX - dsPendingTouchStroke.startClientX),
-                        dsPendingTouchStroke.startPanY + (e.clientY - dsPendingTouchStroke.startClientY)
-                    );
-                    dsPanX = clamped.panX;
-                    dsPanY = clamped.panY;
-                    applyDsTransform();
-                    return;
-                }
-
-                // Apple Pencil未検出（指で書く時）は、指1本でのパン移動を行わず2本指以上での操作に限定する
-                if (moveScreenDist >= 7) {
-                    if (held) {
-                        dsPendingTouchStroke.mode = 'draw';
-                        dsActiveStroke = { points: [dsPendingTouchStroke.start], style: dsPendingTouchStroke.style };
-                        dsPendingTouchStroke = null;
-                    }
-                    return;
+                // 少し動かした時点で即座に描画を開始（長押し不要でスマホペン・指でも書きやすい）
+                if (moveScreenDist >= 4) {
+                    dsActiveStroke = {
+                        pointerId: e.pointerId,
+                        points: [dsPendingTouchStroke.start],
+                        style: dsPendingTouchStroke.style
+                    };
+                    dsPendingTouchStroke = null;
                 } else {
                     return;
                 }
             }
+
             if (!dsActiveStroke) return;
+            if (dsActiveStroke.pointerId !== undefined && dsActiveStroke.pointerId !== e.pointerId) return;
+
             const canvas = e.currentTarget, ctx = canvas.getContext('2d'), pt = dsPoint(e);
             const prev = dsActiveStroke.points[dsActiveStroke.points.length - 1];
             const st = dsActiveStroke.style;
             ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             ctx.globalCompositeOperation = st.composite || 'source-over'; ctx.strokeStyle = st.color; ctx.lineWidth = st.width;
             ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke(); ctx.restore();
+            recordDsWritingTimeTick();
             dsActiveStroke.points.push(pt);
         }
 
         function dsPointerUp(e) {
             const released = dsPointers.get(e.pointerId);
             if (!released) return;
-            const multiGesture = dsPointers.size >= 2 || (dsGesture && dsGesture.maxPointers >= 2);
-            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) dsPendingTouchStroke = null;
+
+            // 支え指（パームアンカー）が離れた場合
+            if (e.pointerId === dsPalmAnchorId) {
+                dsPalmAnchorId = null;
+                dsPointers.delete(e.pointerId);
+                return;
+            }
+
+            const multiGesture = (dsPointers.size >= 2 || (dsGesture && dsGesture.maxPointers >= 2)) && dsPalmAnchorId === null;
+            if (dsPendingTouchStroke && dsPendingTouchStroke.pointerId === e.pointerId) {
+                // タップ（点を打つ操作：句読点や小数点など）も1本指なら記録する
+                if (!multiGesture && dsPointers.size === 1) {
+                    dsActiveStroke = {
+                        pointerId: e.pointerId,
+                        points: [dsPendingTouchStroke.start],
+                        style: dsPendingTouchStroke.style
+                    };
+                }
+                dsPendingTouchStroke = null;
+            }
+
             if (!multiGesture && dsActiveStroke && dsActiveStroke.points.length) {
                 const list = dsStrokeHistory.get(dsCurrentIndex) || [];
                 const st = dsActiveStroke.style;
@@ -7456,7 +7606,7 @@
                     const canvas = document.getElementById('ds-draw-canvas');
                     const ctx = canvas.getContext('2d'); const pt = dsActiveStroke.points[0];
                     ctx.save(); ctx.globalCompositeOperation = st.composite || 'source-over';
-                    ctx.fillStyle = st.color; ctx.beginPath(); ctx.arc(pt.x, p.y, st.width/2, 0, Math.PI*2); ctx.fill(); ctx.restore();
+                    ctx.fillStyle = st.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, st.width/2, 0, Math.PI*2); ctx.fill(); ctx.restore();
                 }
                 list.push(dsActiveStroke); dsStrokeHistory.set(dsCurrentIndex, list);
                 dsRedoHistory.set(dsCurrentIndex, []);
@@ -10585,11 +10735,25 @@ ${catalogContext}` : '',
             } catch (_) {}
         }
 
-        // ストローク形状・折り返し・密集度から「落書き」か「問題解答・学習筆記」かをAI判定
+        let dsActiveWritingMs = 0;
+        let dsLastWritingTickAt = 0;
+
+        // 実際に書いている時間（ペン・指の描画時間）を加算
+        function recordDsWritingTimeTick() {
+            const now = Date.now();
+            if (dsLastWritingTickAt > 0 && (now - dsLastWritingTickAt) <= 1500) {
+                dsActiveWritingMs += (now - dsLastWritingTickAt);
+            } else {
+                dsActiveWritingMs += 150;
+            }
+            dsLastWritingTickAt = now;
+        }
+
+        // ストローク形状・折り返し・密集度・描画量から「書かれている内容」をAI判別
         function analyzeStrokeForDoodleAI(stroke) {
             const pts = Array.isArray(stroke && stroke.points) ? stroke.points : [];
             if (pts.length < 3) {
-                return { isDoodle: false, reason: '問題を解いている筆記としてAI確認' };
+                return { isDoodle: false, category: 'answer_mark', reason: '解答記号・点や短い筆記（勉強扱い）' };
             }
 
             let pathLen = 0;
@@ -10630,20 +10794,70 @@ ${catalogContext}` : '',
             const inkDensity = pathLen / Math.sqrt(area);
 
             if (pts.length >= 28 && windingRatio > 6.5 && angleReversals >= 6) {
-                return { isDoodle: true, reason: '落書き（反復・ぐるぐる描画）をAI検知・除外' };
+                return { isDoodle: true, category: 'scribble_loop', reason: '落書き（反復・ぐるぐる描画）をAI検知 → 勉強しない判定' };
             }
             if (pts.length >= 45 && inkDensity > 14 && angleReversals >= 8) {
-                return { isDoodle: true, reason: '落書き（密集塗りつぶし・なぐり描き）をAI検知・除外' };
+                return { isDoodle: true, category: 'scribble_fill', reason: '落書き（密集塗りつぶし・なぐり描き）をAI検知 → 勉強しない判定' };
             }
-            return { isDoodle: false, reason: '問題を解いている筆記としてAI確認' };
+            return { isDoodle: false, category: 'study_writing', reason: '文字・数式・解答メモなどの学習筆記をAI確認 → 勉強する判定' };
         }
 
-        // 「無操作」「問題を解いている」「離脱中」「休憩中」「勉強中（落書き除外）」を統合判定
+        // 画面に書かれている内容全体をAIが検査し、「勉強する」か「勉強しない」かを判別
+        function inspectCanvasContentWithAI(strokesList) {
+            const strokes = Array.isArray(strokesList) ? strokesList : [];
+            const writingSec = (dsActiveWritingMs / 1000).toFixed(1);
+            if (strokes.length === 0) {
+                return {
+                    isStudyContent: true,
+                    hasStrokes: false,
+                    writingSec,
+                    summaryText: `書かれた時間 ${writingSec}秒（未記入・問題確認中）`
+                };
+            }
+
+            let doodleCount = 0;
+            let studyCount = 0;
+            let lastReason = '';
+            strokes.forEach((st) => {
+                const res = analyzeStrokeForDoodleAI(st);
+                lastReason = res.reason;
+                if (res.isDoodle) doodleCount += 1;
+                else studyCount += 1;
+            });
+
+            const doodleRatio = doodleCount / strokes.length;
+            const isStudyContent = doodleRatio < 0.5;
+            return {
+                isStudyContent,
+                hasStrokes: true,
+                writingSec,
+                doodleCount,
+                studyCount,
+                summaryText: isStudyContent
+                    ? `書かれた時間 ${writingSec}秒・AI判別「学習筆記（${studyCount}画）」→ 勉強する`
+                    : `書かれた時間 ${writingSec}秒・AI判別「落書き多数（${doodleCount}/${strokes.length}画）」→ 勉強しない`
+            };
+        }
+
+        // 1. 書いている時間・書かれている時間を確認 → 2. AIが画面を見て内容を判別 → 3. 勉強するかしないかを判別
         function evaluateDsStudyStateAI() {
             const modal = document.getElementById('digital-solve-modal');
             const modalOpen = !!(modal && !modal.classList.contains('hidden'));
             const elapsedMs = Date.now() - dsLastActiveAt;
             const list = dsStrokeHistory.get(dsCurrentIndex) || [];
+            const contentCheck = inspectCanvasContentWithAI(list);
+
+            if (dsMeasurementEnded) {
+                dsStrokeAssessment = {
+                    stateCode: 'ended',
+                    stateLabel: '計測終了',
+                    isStudying: false,
+                    isDoodle: false,
+                    reason: `学習計測終了済み（${contentCheck.summaryText}）`,
+                    verifiedAt: Date.now()
+                };
+                return dsStrokeAssessment;
+            }
 
             if (!modalOpen || document.hidden) {
                 dsStrokeAssessment = {
@@ -10651,7 +10865,7 @@ ${catalogContext}` : '',
                     stateLabel: '離脱中',
                     isStudying: false,
                     isDoodle: false,
-                    reason: '画面を離れているため計測停止中',
+                    reason: `画面を離れているため計測停止中（${contentCheck.summaryText}）`,
                     verifiedAt: Date.now()
                 };
                 return dsStrokeAssessment;
@@ -10663,7 +10877,7 @@ ${catalogContext}` : '',
                     stateLabel: '休憩中',
                     isStudying: false,
                     isDoodle: false,
-                    reason: '一定時間操作がないため休憩中として一時停止',
+                    reason: `一定時間操作がないため休憩中（${contentCheck.summaryText}）`,
                     verifiedAt: Date.now()
                 };
                 return dsStrokeAssessment;
@@ -10675,47 +10889,32 @@ ${catalogContext}` : '',
                     stateLabel: '無操作',
                     isStudying: false,
                     isDoodle: false,
-                    reason: '無操作のため計測停止中',
+                    reason: `無操作のため計測停止中（${contentCheck.summaryText}）`,
                     verifiedAt: Date.now()
                 };
                 return dsStrokeAssessment;
             }
 
-            // 操作中：落書き判定を実行
-            let doodleCount = 0;
-            let lastDoodleReason = '';
-            list.forEach((stroke) => {
-                const res = analyzeStrokeForDoodleAI(stroke);
-                if (res.isDoodle) {
-                    doodleCount += 1;
-                    lastDoodleReason = res.reason;
-                }
-            });
-
-            const latestStroke = list.length > 0 ? list[list.length - 1] : null;
-            const latestRes = latestStroke ? analyzeStrokeForDoodleAI(latestStroke) : { isDoodle: false, reason: '問題解答中' };
-            const isDoodle = !!(latestStroke && (latestRes.isDoodle || (doodleCount > 0 && doodleCount >= Math.ceil(list.length * 0.5))));
-
-            if (isDoodle) {
+            // AIが画面を見て書いた内容から「勉強しない（落書き）」と判別した場合
+            if (!contentCheck.isStudyContent) {
                 dsStrokeAssessment = {
                     stateCode: 'doodle_excluded',
-                    stateLabel: '落書き除外中',
+                    stateLabel: '勉強しない（落書き除外）',
                     isStudying: false,
                     isDoodle: true,
-                    reason: lastDoodleReason || latestRes.reason || '落書きとAI判定されたため計測除外',
+                    reason: contentCheck.summaryText,
                     verifiedAt: Date.now()
                 };
                 return dsStrokeAssessment;
             }
 
-            // 実際に問題を解いている・学習操作中の「勉強中」
-            const hasWriting = list.length > 0;
+            // AIが画面を見て「勉強する」と判別した場合
             dsStrokeAssessment = {
                 stateCode: 'solving_study',
-                stateLabel: hasWriting ? '問題を解いている（勉強中）' : '勉強中',
+                stateLabel: contentCheck.hasStrokes ? '勉強する（解答中）' : '勉強する',
                 isStudying: true,
                 isDoodle: false,
-                reason: hasWriting ? 'AIが問題解答・学習中と確認（落書きなし）' : 'AIがプリント学習中と確認',
+                reason: contentCheck.summaryText,
                 verifiedAt: Date.now()
             };
             return dsStrokeAssessment;
