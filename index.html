@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -210,6 +210,26 @@
         window.addEventListener('load', function() {
             setTimeout(function() { window.ensurePdfJsLoaded(); }, 3200);
         }, { once: true });
+        (function() {
+            function inDsViewport(target) {
+                return target && typeof target.closest === 'function' && !!target.closest('#ds-viewport');
+            }
+            ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(evt) {
+                document.addEventListener(evt, function(e) {
+                    if (!inDsViewport(e.target)) e.preventDefault();
+                }, { passive: false });
+            });
+            document.addEventListener('touchmove', function(e) {
+                if (e.touches && e.touches.length > 1 && !inDsViewport(e.target)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            document.addEventListener('wheel', function(e) {
+                if ((e.ctrlKey || e.metaKey) && !inDsViewport(e.target)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        })();
     </script>
 
     <style>
@@ -223,6 +243,8 @@
         html, body {
             max-width: 100%;
             overflow-x: clip;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
         }
 
         body { 
@@ -1858,6 +1880,18 @@
                     <div id="mypage-solved-photos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                 </div>
                 </div>
+            </div>
+
+            <!-- タマベン 連携サービス一覧 -->
+            <div class="bg-white border border-[#e2e8f0] rounded-2xl p-6 sm:p-8 shadow-sm mb-10 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-ink">タマベン 連携サービス</h3>
+                        <p class="text-[11px] text-ink-muted">TAMABEN ID で Manabi Baton・タマベンプリント・タマベンAI・タマノート（Beta）などと連携できます。</p>
+                    </div>
+                    <span id="tid-service-sync-msg" class="text-[11px] font-bold text-ink-muted"></span>
+                </div>
+                <div id="tid-services-directory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
 
             <!-- おすすめ教材 -->
@@ -7845,6 +7879,9 @@
                 list.push(dsActiveStroke); dsStrokeHistory.set(dsCurrentIndex, list);
                 dsRedoHistory.set(dsCurrentIndex, []);
                 saveDsSession();
+                if (typeof onDsStrokeFinishedInspectAI === 'function') {
+                    onDsStrokeFinishedInspectAI(dsActiveStroke);
+                }
             }
             dsActiveStroke = null;
             dsPointers.delete(e.pointerId);
@@ -10985,6 +11022,13 @@ ${catalogContext}` : '',
            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
         const TAMABEN_CONNECTED_SERVICES = [
             {
+                code: 'manabi_baton',
+                name: 'Manabi Baton',
+                desc: '学習のバトン・進捗共有＆学習記録を確認できるサービス',
+                url: 'https://manabi-tamaben.vercel.app/',
+                isInternalHash: false
+            },
+            {
                 code: 'tamaben_prints',
                 name: 'タマベンプリント',
                 desc: '無料学習プリント・解答解説・デジタル演習＆集中時間記録',
@@ -10992,10 +11036,18 @@ ${catalogContext}` : '',
                 isInternalHash: true
             },
             {
-                code: 'manabi_baton',
-                name: 'Manabi Baton',
-                desc: '学習のバトン・進捗共有＆学習記録を確認できるサービス',
-                url: 'https://manabi-tamaben.vercel.app/',
+                code: 'tamaben_ai',
+                name: 'タマベンAI',
+                desc: '質問解説・類題作成・学習内容の自動解析AIアシスタント',
+                url: '#ai',
+                isInternalAction: 'ai'
+            },
+            {
+                code: 'tamanote',
+                name: 'タマノート',
+                badge: 'ベータ版',
+                desc: 'タマベンAI搭載ノート＆カメラでプリントをスキャンしてデジタルで解ける別サイトアプリ（ベータ版）',
+                url: 'https://tamanote-tamaben.vercel.app/',
                 isInternalHash: false
             }
         ];
@@ -11012,7 +11064,10 @@ ${catalogContext}` : '',
                     <div class="p-3.5 rounded-xl bg-canvas border border-[#e2e8f0] flex flex-col justify-between gap-2.5">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="text-xs font-black text-ink">${svc.name}</span>
+                                <span class="text-xs font-black text-ink inline-flex items-center gap-1.5">
+                                    <span>${svc.name}</span>
+                                    ${svc.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0f172a] text-white">${svc.badge}</span>` : ''}
+                                </span>
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isLinked ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-neutral-200 text-ink-muted'}">
                                     ${isLinked ? '連携済み' : '未連携'}
                                 </span>
@@ -11091,10 +11146,41 @@ ${catalogContext}` : '',
             const tamabenId = (typeof tidCurrentProfile !== 'undefined' && tidCurrentProfile && tidCurrentProfile.tamaben_id)
                 ? tidCurrentProfile.tamaben_id
                 : (typeof userSettings !== 'undefined' && userSettings.tamabenId ? userSettings.tamabenId : '');
+
+            let matList = [];
+            try {
+                const matStore = (typeof getMaterialStudyStore === 'function') ? getMaterialStudyStore() : {};
+                matList = Object.values(matStore || {}).sort((a, b) => (b.lastStudiedAt || '').localeCompare(a.lastStudiedAt || '')).slice(0, 20);
+            } catch (_) {}
+
+            let solvedPrints = [];
+            try {
+                const photoStore = (typeof getSolvedPhotosStore === 'function') ? getSolvedPhotosStore() : {};
+                solvedPrints = Object.values(photoStore || {})
+                    .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
+                    .slice(0, 8)
+                    .map(p => ({
+                        id: p.id,
+                        title: p.title || 'タマベンプリント',
+                        grade: p.grade || '',
+                        subject: p.subject || '',
+                        pageIndex: p.pageIndex || 0,
+                        pageCount: p.pageCount || (p.pages ? Object.keys(p.pages).length : 1),
+                        pages: p.pages || (p.imageDataUrl ? { [p.pageIndex || 0]: p.imageDataUrl } : {}),
+                        imageDataUrl: p.imageDataUrl || '',
+                        aiStatus: p.aiStatus || 'AI確認済み',
+                        aiContentSummary: p.aiContentSummary || `${p.grade ? p.grade + ' ' : ''}${p.subject || '学習'}プリント演習`,
+                        seriousnessScore: typeof p.seriousnessScore === 'number' ? p.seriousnessScore : 90,
+                        updatedAt: p.updatedAt || new Date().toISOString()
+                    }));
+            } catch (_) {}
+
             const bridgePayload = {
                 tamabenId,
                 totalFocusMinutes: Math.floor(totalSec / 60),
                 dailyFocusSeconds: cleanDaily,
+                materials: matList,
+                solvedPrints,
                 syncedAt: new Date().toISOString()
             };
             try {
@@ -11108,9 +11194,24 @@ ${catalogContext}` : '',
                 ? TAMABEN_CONNECTED_SERVICES.find(s => s.code === serviceCode)
                 : null;
             if (!svc) return;
+            if (svc.isInternalAction === 'ai') {
+                if (typeof toggleAiDrawer === 'function') toggleAiDrawer(true);
+                return;
+            }
+            if (svc.isInternalAction === 'tamanote') {
+                if (typeof openTamaNoteBeta === 'function') openTamaNoteBeta();
+                return;
+            }
+            if (svc.isInternalAction === 'coming_soon') {
+                if (typeof showCookieToast === 'function') showCookieToast('ManabiNow（マナビナウ）は近日公開予定です');
+                return;
+            }
             if (svc.isInternalHash) {
                 navigate(svc.url);
                 return;
+            }
+            if (serviceCode === 'manabi_baton' && typeof captureSolvedPrintSnapshotIfStudying === 'function') {
+                captureSolvedPrintSnapshotIfStudying(true);
             }
             const payload = syncManabiBatonBridgeData();
 
@@ -11134,7 +11235,14 @@ ${catalogContext}` : '',
             let targetUrl = qs ? `${baseUrl}?${qs}` : baseUrl;
             if (serviceCode === 'manabi_baton') {
                 try {
-                    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+                    let encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+                    if (encoded.length > 90000) {
+                        const slimPayload = {
+                            ...payload,
+                            solvedPrints: (payload.solvedPrints || []).slice(0, 3)
+                        };
+                        encoded = btoa(unescape(encodeURIComponent(JSON.stringify(slimPayload))));
+                    }
                     targetUrl += `#mb_sync=${encodeURIComponent(encoded)}`;
                 } catch (_) {}
             }
@@ -11310,26 +11418,122 @@ ${catalogContext}` : '',
 
             let doodleCount = 0;
             let studyCount = 0;
-            let lastReason = '';
             strokes.forEach((st) => {
                 const res = analyzeStrokeForDoodleAI(st);
-                lastReason = res.reason;
                 if (res.isDoodle) doodleCount += 1;
                 else studyCount += 1;
             });
 
             const doodleRatio = doodleCount / strokes.length;
-            const isStudyContent = doodleRatio < 0.5;
+            const isStudyContent = doodleRatio < 0.5 && !(strokes.length >= 1 && analyzeStrokeForDoodleAI(strokes[strokes.length - 1]).isDoodle && doodleRatio >= 0.35);
+            const seriousnessScore = Math.max(5, Math.min(99, Math.round((1 - doodleRatio) * 85 + Math.min(14, studyCount * 1.5))));
             return {
                 isStudyContent,
                 hasStrokes: true,
                 writingSec,
                 doodleCount,
                 studyCount,
+                seriousnessScore,
                 summaryText: isStudyContent
-                    ? `書かれた時間 ${writingSec}秒・AI判別「学習筆記（${studyCount}画）」→ 勉強する`
-                    : `書かれた時間 ${writingSec}秒・AI判別「落書き多数（${doodleCount}/${strokes.length}画）」→ 勉強しない`
+                    ? `本気度 ${seriousnessScore}%・AI画像検査「学習筆記（${studyCount}画）」→ 勉強する`
+                    : `本気度 ${seriousnessScore}%・AI画像検査「落書き検知（${doodleCount}/${strokes.length}画）」→ 書いている時間を除外`
             };
+        }
+
+        function inspectDrawnImagePerStrokeAI(latestStroke) {
+            const geom = analyzeStrokeForDoodleAI(latestStroke);
+            let pixelDoodle = false;
+            try {
+                const drawCanvas = document.getElementById('ds-draw-canvas');
+                const pts = (latestStroke && Array.isArray(latestStroke.points)) ? latestStroke.points : [];
+                if (drawCanvas && pts.length >= 20) {
+                    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                    pts.forEach(p => {
+                        if (p.x < minX) minX = p.x;
+                        if (p.y < minY) minY = p.y;
+                        if (p.x > maxX) maxX = p.x;
+                        if (p.y > maxY) maxY = p.y;
+                    });
+                    const w = maxX - minX;
+                    const h = maxY - minY;
+                    const areaRatio = (w * h) / Math.max(1, drawCanvas.width * drawCanvas.height);
+                    if (areaRatio > 0.28 && geom.category !== 'study_writing') {
+                        pixelDoodle = true;
+                    }
+                    // Canvas pixel sampling in bounding box for dense scribble fill
+                    if (!pixelDoodle && w > 40 && h > 40 && pts.length >= 35) {
+                        const ctx = drawCanvas.getContext('2d', { willReadFrequently: true });
+                        const sx = Math.max(0, Math.floor(minX));
+                        const sy = Math.max(0, Math.floor(minY));
+                        const sw = Math.min(drawCanvas.width - sx, Math.max(1, Math.ceil(w)));
+                        const sh = Math.min(drawCanvas.height - sy, Math.max(1, Math.ceil(h)));
+                        if (sw > 10 && sh > 10 && sw * sh <= 400000) {
+                            const imgData = ctx.getImageData(sx, sy, sw, sh).data;
+                            let inked = 0;
+                            for (let i = 3; i < imgData.length; i += 16) {
+                                if (imgData[i] > 40) inked += 1;
+                            }
+                            const sampleTotal = Math.max(1, Math.floor(imgData.length / 16));
+                            const fillRatio = inked / sampleTotal;
+                            if (fillRatio > 0.32) pixelDoodle = true;
+                        }
+                    }
+                }
+            } catch (_) {}
+            return {
+                isDoodle: geom.isDoodle || pixelDoodle,
+                reason: pixelDoodle ? 'AI画像検査：塗りつぶし・大きな落書きを検知' : geom.reason
+            };
+        }
+
+        function subtractDoodleTimeSeconds(secToSubtract) {
+            const sub = Math.max(0, Math.round(Number(secToSubtract) || 0));
+            if (sub <= 0) return;
+            if (typeof dsFocusSeconds === 'number') dsFocusSeconds = Math.max(0, dsFocusSeconds - sub);
+            if (typeof dsContinuousStudySeconds === 'number') dsContinuousStudySeconds = Math.max(0, dsContinuousStudySeconds - sub);
+            try {
+                const todayKey = (new Date()).toISOString().split('T')[0];
+                const store = JSON.parse(localStorage.getItem(DS_DAILY_FOCUS_KEY) || '{}') || {};
+                if (store[todayKey]) {
+                    store[todayKey] = Math.max(0, Number(store[todayKey]) - sub);
+                    localStorage.setItem(DS_DAILY_FOCUS_KEY, JSON.stringify(store));
+                }
+            } catch (_) {}
+            try {
+                const info = getActiveDsMaterialInfo();
+                if (info && info.id) {
+                    const matStore = getMaterialStudyStore();
+                    if (matStore[info.id]) {
+                        matStore[info.id].seconds = Math.max(0, (Number(matStore[info.id].seconds) || 0) - sub);
+                        saveMaterialStudyStore(matStore);
+                    }
+                }
+            } catch (_) {}
+        }
+
+        let dsLastStrokeCheckAt = Date.now();
+        function onDsStrokeFinishedInspectAI(latestStroke) {
+            const now = Date.now();
+            const strokeElapsedSec = Math.min(15, Math.max(1, Math.round((now - dsLastStrokeCheckAt) / 1000)));
+            dsLastStrokeCheckAt = now;
+
+            const perStroke = inspectDrawnImagePerStrokeAI(latestStroke);
+            if (perStroke.isDoodle) {
+                subtractDoodleTimeSeconds(strokeElapsedSec);
+                dsStrokeAssessment = {
+                    stateCode: 'doodle_excluded',
+                    stateLabel: '落書き検知（時間除外）',
+                    isStudying: false,
+                    isDoodle: true,
+                    reason: `${perStroke.reason} → 筆記時間 ${strokeElapsedSec}秒を無しにしました`,
+                    verifiedAt: now
+                };
+                updateDsFocusUi();
+                return;
+            }
+            evaluateDsStudyStateAI();
+            updateDsFocusUi();
+            captureSolvedPrintSnapshotIfStudying(false);
         }
 
         // 1. 書いている時間・書かれている時間を確認 → 2. AIが画面を見て内容を判別 → 3. 勉強するかしないかを判別
@@ -11395,6 +11599,7 @@ ${catalogContext}` : '',
                     stateLabel: '勉強しない（落書き除外）',
                     isStudying: false,
                     isDoodle: true,
+                    seriousnessScore: contentCheck.seriousnessScore || 15,
                     reason: contentCheck.summaryText,
                     verifiedAt: Date.now()
                 };
@@ -11404,9 +11609,10 @@ ${catalogContext}` : '',
             // AIが画面を見て「勉強する」と判別した場合
             dsStrokeAssessment = {
                 stateCode: 'solving_study',
-                stateLabel: contentCheck.hasStrokes ? '勉強する（解答中）' : '勉強する',
+                stateLabel: contentCheck.hasStrokes ? `本気で勉強中（${contentCheck.seriousnessScore || 90}%）` : '勉強中',
                 isStudying: true,
                 isDoodle: false,
+                seriousnessScore: contentCheck.seriousnessScore || 88,
                 reason: contentCheck.summaryText,
                 verifiedAt: Date.now()
             };
@@ -11428,17 +11634,17 @@ ${catalogContext}` : '',
             const aiState = evaluateDsStudyStateAI();
             if (!aiState.isStudying || aiState.isDoodle) return;
             const list = dsStrokeHistory.get(dsCurrentIndex) || [];
-            if (list.length === 0) return;
+            if (list.length === 0 && !force) return;
 
             const now = Date.now();
-            if (!force && (now - dsLastSnapshotAt) < 12000) return;
+            if (!force && (now - dsLastSnapshotAt) < 10000) return;
 
             const bgCanvas = document.getElementById('ds-bg-canvas');
             const drawCanvas = document.getElementById('ds-draw-canvas');
             if (!bgCanvas || !drawCanvas || bgCanvas.width < 10 || drawCanvas.width < 10) return;
 
             try {
-                const snapW = 360;
+                const snapW = 320;
                 const aspect = bgCanvas.height / Math.max(1, bgCanvas.width);
                 const snapH = Math.max(1, Math.round(snapW * aspect));
                 const off = document.createElement('canvas');
@@ -11450,17 +11656,70 @@ ${catalogContext}` : '',
                 octx.drawImage(bgCanvas, 0, 0, snapW, snapH);
                 octx.drawImage(drawCanvas, 0, 0, snapW, snapH);
 
-                const dataUrl = off.toDataURL('image/jpeg', 0.72);
+                const dataUrl = off.toDataURL('image/jpeg', 0.56);
                 const info = getActiveDsMaterialInfo();
                 const store = getSolvedPhotosStore();
+                const prevEntry = store[info.id] || {};
+                const pagesMap = { ...(prevEntry.pages || {}) };
+                pagesMap[dsCurrentIndex] = dataUrl;
+
+                // force時は他のページも全ページ保存（先生が解いたプリントを全ページ閲覧可能にする）
+                const totalSlides = (typeof pdfCarouselSlides !== 'undefined' && Array.isArray(pdfCarouselSlides)) ? pdfCarouselSlides.length : 1;
+                if (force && totalSlides > 1) {
+                    for (let idx = 0; idx < totalSlides; idx++) {
+                        if (idx === dsCurrentIndex) continue;
+                        try {
+                            const slideCanvas = document.querySelector(`#pdf-carousel-track > :nth-child(${idx + 1}) canvas`);
+                            if (slideCanvas && slideCanvas.width > 10) {
+                                const pAspect = slideCanvas.height / Math.max(1, slideCanvas.width);
+                                const pH = Math.max(1, Math.round(snapW * pAspect));
+                                off.width = snapW;
+                                off.height = pH;
+                                octx.fillStyle = '#ffffff';
+                                octx.fillRect(0, 0, snapW, pH);
+                                octx.drawImage(slideCanvas, 0, 0, snapW, pH);
+                                const pageStrokes = dsStrokeHistory.get(idx) || [];
+                                if (pageStrokes.length > 0 && bgCanvas.width > 0) {
+                                    const sx = snapW / bgCanvas.width;
+                                    const sy = pH / bgCanvas.height;
+                                    pageStrokes.forEach(st => {
+                                        if (!st || !st.points || st.points.length < 2) return;
+                                        octx.save();
+                                        octx.strokeStyle = (st.style && st.style.color) || '#0f172a';
+                                        octx.lineWidth = Math.max(1, ((st.style && st.style.width) || 3) * sx);
+                                        octx.lineCap = 'round';
+                                        octx.lineJoin = 'round';
+                                        octx.beginPath();
+                                        octx.moveTo(st.points[0].x * sx, st.points[0].y * sy);
+                                        for (let k = 1; k < st.points.length; k++) {
+                                            octx.lineTo(st.points[k].x * sx, st.points[k].y * sy);
+                                        }
+                                        octx.stroke();
+                                        octx.restore();
+                                    });
+                                }
+                                pagesMap[idx] = off.toDataURL('image/jpeg', 0.52);
+                            }
+                        } catch (_) {}
+                    }
+                }
+
+                const score = typeof aiState.seriousnessScore === 'number' ? aiState.seriousnessScore : 90;
+                const totalStrokesAll = Array.from(dsStrokeHistory.values()).reduce((acc, arr) => acc + (arr ? arr.length : 0), 0);
+                const aiSummary = `「${info.title}」の演習（${info.grade ? info.grade + '・' : ''}${info.subject || '学習'} / 全${totalSlides}ページ・${totalStrokesAll}画・本気度${score}%）`;
+
                 store[info.id] = {
                     id: info.id,
                     title: info.title,
                     grade: info.grade,
                     subject: info.subject,
                     pageIndex: dsCurrentIndex,
-                    imageDataUrl: dataUrl,
+                    pageCount: Math.max(totalSlides, Object.keys(pagesMap).length),
+                    pages: pagesMap,
+                    imageDataUrl: pagesMap[0] || dataUrl,
                     aiStatus: aiState.stateLabel,
+                    aiContentSummary: aiSummary,
+                    seriousnessScore: score,
                     updatedAt: new Date().toLocaleString('ja-JP')
                 };
                 saveSolvedPhotosStore(store);
@@ -11876,8 +12135,7 @@ ${catalogContext}` : '',
             renderSolvedPhotosGrid(document.getElementById('ds-solved-photos-grid'));
             updateDsFocusUi();
         }
-
-
     </script>
+
 </body>
 </html>
