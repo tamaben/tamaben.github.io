@@ -205,8 +205,8 @@
 
         <!-- キャンバス + Ask タマベンAI サイドバー -->
         <div class="flex-1 flex overflow-hidden">
-            <div id="tn-paper-viewport" class="flex-1 bg-[#E5E7EB] overflow-auto flex justify-center items-start p-4 sm:p-6">
-                <div id="tn-paper-stage" class="relative bg-white shadow-lg border border-slate-300 shrink-0" style="width: 760px; height: 1040px;">
+            <div id="tn-paper-viewport" class="relative flex-1 bg-[#E5E7EB] overflow-hidden">
+                <div id="tn-paper-stage" class="absolute top-0 left-0 bg-white shadow-lg border border-slate-300 origin-top-left" style="width: 760px; height: 1040px;">
                     <canvas id="tn-bg-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full"></canvas>
                     <canvas id="tn-draw-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full cursor-crosshair" style="touch-action: none;"></canvas>
                     <canvas id="tn-fx-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
@@ -622,6 +622,9 @@
                 document.getElementById('tn-editor-view').classList.remove('hidden');
                 renderDocTabs();
                 renderCurrentPage();
+                requestAnimationFrame(() => {
+                    if (typeof window.fitPageToViewport === 'function') window.fitPageToViewport();
+                });
                 startStudyTimer();
             };
 
@@ -839,27 +842,58 @@
                 renderStrokesAndTexts();
             };
 
+            let panX = 0;
+            let panY = 0;
+            let fitScale = 1;
+
+            function applyStageTransform() {
+                const stage = document.getElementById('tn-paper-stage');
+                if (!stage) return;
+                stage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+                const label = document.getElementById('tn-zoom-label');
+                if (label) {
+                    const pct = Math.round((zoomScale / Math.max(0.05, fitScale)) * 100);
+                    label.textContent = `${pct}%`;
+                }
+            }
+
+            window.fitPageToViewport = function() {
+                const vp = document.getElementById('tn-paper-viewport');
+                if (!vp) return;
+                const availW = Math.max(100, vp.clientWidth - 28);
+                const availH = Math.max(100, vp.clientHeight - 28);
+                fitScale = Math.min(availW / 760, availH / 1040, 1.0);
+                zoomScale = fitScale;
+                panX = (vp.clientWidth - 760 * zoomScale) / 2;
+                panY = (vp.clientHeight - 1040 * zoomScale) / 2;
+                applyStageTransform();
+            };
+
             window.setCenterZoom = function(nextZoom) {
                 const vp = document.getElementById('tn-paper-viewport');
-                const stage = document.getElementById('tn-paper-stage');
-                if (!vp || !stage) return;
-                const centerX = vp.scrollLeft + vp.clientWidth / 2;
-                const centerY = vp.scrollTop + vp.clientHeight / 2;
-                const ratioX = (centerX - stage.offsetLeft) / Math.max(1, stage.offsetWidth);
-                const ratioY = (centerY - stage.offsetTop) / Math.max(1, stage.offsetHeight);
-
-                zoomScale = Math.max(0.5, Math.min(2.6, Number(Number(nextZoom).toFixed(2))));
-                stage.style.width = `${Math.round(760 * zoomScale)}px`;
-                stage.style.height = `${Math.round(1040 * zoomScale)}px`;
-                document.getElementById('tn-zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
-
-                vp.scrollLeft = Math.max(0, stage.offsetLeft + ratioX * stage.offsetWidth - vp.clientWidth / 2);
-                vp.scrollTop = Math.max(0, stage.offsetTop + ratioY * stage.offsetHeight - vp.clientHeight / 2);
+                if (!vp) return;
+                const oldZoom = zoomScale;
+                const minZ = Math.max(0.15, fitScale * 0.6);
+                const maxZ = Math.min(4.5, fitScale * 5.0);
+                const clamped = Math.max(minZ, Math.min(maxZ, Number(nextZoom)));
+                const cx = vp.clientWidth / 2;
+                const cy = vp.clientHeight / 2;
+                panX = cx - (cx - panX) * (clamped / Math.max(0.05, oldZoom));
+                panY = cy - (cy - panY) * (clamped / Math.max(0.05, oldZoom));
+                zoomScale = clamped;
+                applyStageTransform();
             };
 
             window.changeZoom = function(delta) {
-                window.setCenterZoom(zoomScale + delta);
+                const factor = delta > 0 ? 1.18 : 1 / 1.18;
+                window.setCenterZoom(zoomScale * factor);
             };
+
+            window.addEventListener('resize', () => {
+                if (!document.getElementById('tn-editor-view').classList.contains('hidden')) {
+                    window.fitPageToViewport();
+                }
+            });
 
             // ==================== スキャン・デジタル化エンジン（影消し・台形補正・傾き・回転） ====================
             let scanTargetMode = 'new'; // 'new' | 'page'
@@ -1433,6 +1467,46 @@
                 }
             }
 
+            let pinchPrevMidX = 0;
+            let pinchPrevMidY = 0;
+            let readOnlyPanning = false;
+            let roLastX = 0;
+            let roLastY = 0;
+
+            const vpEl = document.getElementById('tn-paper-viewport');
+            if (vpEl) {
+                vpEl.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    if (e.ctrlKey || e.metaKey) {
+                        const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08;
+                        window.setCenterZoom(zoomScale * factor);
+                    } else {
+                        panX -= e.deltaX;
+                        panY -= e.deltaY;
+                        applyStageTransform();
+                    }
+                }, { passive: false });
+
+                vpEl.addEventListener('pointerdown', (e) => {
+                    if (!readOnlyMode) return;
+                    readOnlyPanning = true;
+                    roLastX = e.clientX;
+                    roLastY = e.clientY;
+                    vpEl.setPointerCapture(e.pointerId);
+                });
+                vpEl.addEventListener('pointermove', (e) => {
+                    if (!readOnlyMode || !readOnlyPanning) return;
+                    panX += (e.clientX - roLastX);
+                    panY += (e.clientY - roLastY);
+                    roLastX = e.clientX;
+                    roLastY = e.clientY;
+                    applyStageTransform();
+                });
+                ['pointerup', 'pointercancel'].forEach(ev => {
+                    vpEl.addEventListener(ev, () => { readOnlyPanning = false; });
+                });
+            }
+
             drawCanvas.addEventListener('pointerdown', (e) => {
                 if (readOnlyMode) return;
                 // パームリジェクション：ペン使用中はタッチを無視
@@ -1441,7 +1515,7 @@
 
                 activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
                 if (activePointers.size >= 2) {
-                    // 2本指/3本指ジェスチャー（ピンチズーム ＆ 2本指Undo / 3本指Redo）
+                    // 2本指/3本指ジェスチャー（ピンチズーム＋自由移動 ＆ 2本指Undo / 3本指Redo）
                     isDrawing = false;
                     activeStroke = null;
                     clearHoldSnap();
@@ -1452,6 +1526,8 @@
                         const pts = Array.from(activePointers.values());
                         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
                         pinchStartZoom = zoomScale;
+                        pinchPrevMidX = (pts[0].x + pts[1].x) / 2;
+                        pinchPrevMidY = (pts[0].y + pts[1].y) / 2;
                     }
                     return;
                 }
@@ -1511,8 +1587,14 @@
 
                 if (activePointers.size === 2 && pinchStartDist > 10) {
                     const pts = Array.from(activePointers.values());
+                    const midX = (pts[0].x + pts[1].x) / 2;
+                    const midY = (pts[0].y + pts[1].y) / 2;
+                    panX += (midX - pinchPrevMidX);
+                    panY += (midY - pinchPrevMidY);
+                    pinchPrevMidX = midX;
+                    pinchPrevMidY = midY;
                     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-                    const nextZoom = Math.max(0.5, Math.min(2.6, Number((pinchStartZoom * (dist / pinchStartDist)).toFixed(2))));
+                    const nextZoom = pinchStartZoom * (dist / pinchStartDist);
                     window.setCenterZoom(nextZoom);
                     return;
                 }
