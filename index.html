@@ -3505,15 +3505,23 @@
                     });
                 } else {
                     const cfg = getSupabaseConfig();
-                    const fnRes = await fetch(`${cfg.url}/functions/v1/login-with-tamaben-id`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'apikey': cfg.anonKey,
-                            'Authorization': `Bearer ${cfg.anonKey}`
-                        },
-                        body: JSON.stringify({ tamaben_id: identifier, password })
-                    });
+                    let fnRes;
+                    try {
+                        fnRes = await fetch(`${cfg.url}/functions/v1/login-with-tamaben-id`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'apikey': cfg.anonKey,
+                                'Authorization': `Bearer ${cfg.anonKey}`
+                            },
+                            body: JSON.stringify({ tamaben_id: identifier, password })
+                        });
+                    } catch (_) {
+                        throw new Error('EDGE_FN_UNAVAILABLE');
+                    }
+                    if (fnRes.status === 404) {
+                        throw new Error('EDGE_FN_UNAVAILABLE');
+                    }
                     const fnData = await fnRes.json().catch(() => ({}));
                     if (!fnRes.ok || !fnData.access_token) {
                         const fnErr = fnData.msg || fnData.message || fnData.error_description || fnData.error || 'Invalid login credentials';
@@ -3535,7 +3543,9 @@
             } catch (err) {
                 const rawErr = String(err && err.message ? err.message : '');
                 if (msgEl) {
-                    if (rawErr.includes('Email not confirmed')) {
+                    if (rawErr === 'EDGE_FN_UNAVAILABLE') {
+                        msgEl.textContent = '※ TAMABEN ID でのログイン用サーバー関数（login-with-tamaben-id）が未設定のため、登録した「メールアドレス」を入力してログインしてください。';
+                    } else if (rawErr.includes('Email not confirmed')) {
                         msgEl.textContent = '※ メールアドレスの認証がまだ完了していません。届いた認証メールのリンクを開いてから再度お試しください。';
                     } else if (rawErr.includes('Invalid login credentials')) {
                         msgEl.textContent = '※ TAMABEN ID / メールアドレスまたはパスワードが正しくありません。入力内容をご確認ください。';
