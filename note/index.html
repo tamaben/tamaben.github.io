@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>タマノート（Beta）｜タマベンAI搭載ノート ＆ カメラスキャン学習</title>
+    <title>タマノート（ベータ版）｜AIノート ＆ プリントスキャン</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         (function() {
             function inCanvasArea(target) {
-                return target && typeof target.closest === 'function' && !!target.closest('#tn-canvas-stage');
+                return target && typeof target.closest === 'function' && !!target.closest('#tn-paper-viewport');
             }
             ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(evt) {
                 document.addEventListener(evt, function(e) {
@@ -34,192 +34,532 @@
             touch-action: manipulation;
             -webkit-text-size-adjust: 100%;
             -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-[#f8fafc] text-[#0f172a] antialiased min-h-screen flex flex-col">
-    <!-- ヘッダー -->
-    <header class="bg-white border-b border-[#e2e8f0] px-4 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
-        <div class="flex items-center gap-2.5">
-            <svg class="w-8 h-8 text-[#0f172a] shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <rect width="36" height="36" rx="10" fill="currentColor"/>
-                <rect x="9" y="9" width="18" height="18" rx="3" stroke="white" stroke-width="2.2"/>
-                <path d="M13 15h10M13 20h6" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="25" cy="24" r="2.2" fill="#38bdf8"/>
-            </svg>
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="text-base font-black tracking-tight text-[#0f172a]">タマノート</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0f172a] text-white">Beta</span>
-                    <span id="tn-tid-badge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 border border-[#cbd5e1] text-[#0f172a]"></span>
+<body class="bg-[#F2F4F7] text-[#111827] antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== 1. Goodnotes風 ライブラリ画面 ==================== -->
+    <div id="tn-library-view" class="flex-1 flex flex-col">
+        <header class="bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <svg class="w-9 h-9 text-[#0EA5E9] shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <rect width="36" height="36" rx="10" fill="currentColor"/>
+                    <rect x="9" y="8" width="18" height="20" rx="3" fill="white"/>
+                    <path d="M13 14h10M13 19h10M13 24h6" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-black tracking-tight text-slate-900">タマノート</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500 text-white">ベータ版</span>
+                        <span id="tn-tid-badge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700"></span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 font-bold">タマベンAI搭載ノート ＆ カメラスキャン学習</p>
                 </div>
-                <p class="text-[11px] text-slate-500 font-bold">タマベンAI搭載ノート ＆ カメラでプリントスキャン演習</p>
             </div>
-        </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-            <label class="px-3.5 py-2 rounded-xl bg-[#0f172a] text-white text-xs font-bold cursor-pointer hover:bg-[#334155] transition-colors inline-flex items-center gap-1.5">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                <span>カメラでプリントをスキャン</span>
-                <input id="tn-scan-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleTamaNoteScan(event)">
-            </label>
-            <a href="https://tamaben.github.io/" class="px-3 py-2 rounded-xl bg-white border border-[#cbd5e1] text-xs font-bold text-[#0f172a] hover:bg-neutral-50 transition-colors">
-                タマベンプリントへ
-            </a>
-        </div>
-    </header>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="createNewNotebook()" class="px-3.5 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>新規ノート</span>
+                </button>
+                <label class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span>スキャンして解く</span>
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanIntoNewNotebook(event)">
+                </label>
+                <a href="https://tamaben.github.io/" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                    タマベンへ
+                </a>
+            </div>
+        </header>
 
-    <!-- ツールバー -->
-    <div class="bg-white border-b border-[#e2e8f0] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" id="tn-tool-pen" onclick="setTamaNoteTool('pen')" class="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white font-bold">ペン</button>
-            <button type="button" id="tn-tool-marker" onclick="setTamaNoteTool('marker')" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] text-[#0f172a] font-bold">マーカー</button>
-            <button type="button" id="tn-tool-eraser" onclick="setTamaNoteTool('eraser')" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] text-[#0f172a] font-bold">消しゴム</button>
-            <button type="button" id="tn-bg-mode-btn" onclick="toggleBackgroundPaperMode()" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] text-[#0f172a] font-bold">用紙: 方眼</button>
-            <button type="button" id="tn-scan-filter-btn" onclick="toggleTamaNoteScanFilter()" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] text-[#0f172a] font-bold">スキャン鮮明補正: ON</button>
-            <button type="button" onclick="clearTamaNoteCanvas()" class="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] text-rose-600 font-bold">書き込み消去</button>
-        </div>
-        <span id="tn-status-label" class="text-[11px] font-bold text-slate-600">方眼ノートモード（AIアシスタント対応）</span>
+        <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-black text-slate-700">書類ライブラリ</h2>
+                <div class="flex items-center gap-2 text-xs text-slate-500 font-bold">
+                    <span>テンプレート：方眼・横罫・ドット・スキャン</span>
+                </div>
+            </div>
+
+            <div id="tn-library-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+        </main>
     </div>
 
-    <!-- メインワークスペース -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
-        <div class="flex-1 bg-slate-100 flex items-center justify-center p-3 sm:p-5 overflow-auto">
-            <div id="tn-canvas-stage" class="relative bg-white border border-[#cbd5e1] rounded-2xl shadow-sm overflow-hidden" style="width: min(100%, 760px); aspect-ratio: 3 / 4;">
-                <canvas id="tn-bg-canvas" class="absolute inset-0 w-full h-full"></canvas>
-                <canvas id="tn-draw-canvas" class="absolute inset-0 w-full h-full cursor-crosshair" style="touch-action: none;"></canvas>
+    <!-- ==================== 2. Goodnotes風 ノートエディタ画面 ==================== -->
+    <div id="tn-editor-view" class="hidden flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- 最上段：ドキュメントタブバー（Goodnotesスタイル） -->
+        <div class="bg-[#E5E7EB] px-2 pt-2 flex items-center justify-between gap-2 border-b border-slate-300 shrink-0">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
+                <button type="button" onclick="backToLibrary()" class="px-3 py-1.5 rounded-t-xl bg-white/80 hover:bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 shrink-0 border border-b-0 border-slate-300">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span>ライブラリ</span>
+                </button>
+                <div id="tn-doc-tabs" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex items-center gap-1.5 pb-1 shrink-0">
+                <span id="tn-study-timer-pill" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300">00:00</span>
+                <button type="button" onclick="toggleAiSidebar()" class="px-2.5 py-1 rounded-lg bg-[#0EA5E9] text-white text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>
+                    <span>タマベンAI</span>
+                </button>
             </div>
         </div>
 
-        <!-- タマベンAI アシスタントパネル -->
-        <aside class="w-full lg:w-96 bg-white border-t lg:border-t-0 lg:border-l border-[#e2e8f0] p-4 flex flex-col gap-3 shrink-0">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-[#0f172a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>
-                    <span class="text-xs font-black text-[#0f172a]">タマベンAI ノートアシスタント</span>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Beta</span>
-            </div>
-
-            <textarea id="tn-memo-text" rows="5" placeholder="スキャンしたプリントの問題文や、ノートのメモを入力すると、タマベンAIが解き方のヒント・要点整理・類題を提案します。" class="w-full text-xs p-3 rounded-xl bg-[#f8fafc] border border-[#cbd5e1] text-[#0f172a] outline-none"></textarea>
-
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="runTamaNoteAi('hint')" class="py-2 rounded-xl bg-[#0f172a] text-white text-xs font-bold hover:bg-[#334155] transition-colors">
-                    解き方ヒント
+        <!-- 第2段：Goodnotes風 ツールバー -->
+        <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <!-- 左：Undo / Redo / ページ操作 -->
+            <div class="flex items-center gap-1">
+                <button type="button" onclick="undoStroke()" title="元に戻す" class="p-2 rounded-lg hover:bg-slate-100 text-slate-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
                 </button>
-                <button type="button" onclick="runTamaNoteAi('summary')" class="py-2 rounded-xl bg-white border border-[#cbd5e1] text-[#0f172a] text-xs font-bold hover:bg-neutral-50 transition-colors">
-                    要点を整理
+                <button type="button" onclick="redoStroke()" title="やり直す" class="p-2 rounded-lg hover:bg-slate-100 text-slate-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                </button>
+                <div class="h-5 w-px bg-slate-200 mx-1"></div>
+                <button type="button" onclick="stepPage(-1)" class="px-2 py-1 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-700">前</button>
+                <span id="tn-page-indicator" class="text-xs font-mono font-bold text-slate-700 px-1">1 / 1</span>
+                <button type="button" onclick="stepPage(1)" class="px-2 py-1 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-700">次</button>
+                <button type="button" onclick="addNewPage()" title="ページ追加" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>ページ</span>
                 </button>
             </div>
 
-            <div id="tn-ai-output" class="flex-1 min-h-[140px] p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-xs text-slate-700 leading-relaxed overflow-y-auto">
-                カメラで紙のプリントを撮影すると、自動でコントラストを補正してデジタル上に読み込みます。上からペンで書き込みながら、分からない箇所をタマベンAIに質問できます。
+            <!-- 中央：描画ツール（Goodnotes風ピル） -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar">
+                <button type="button" data-tool="pen" onclick="setTool('pen')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                    <span>ペン</span>
+                </button>
+                <button type="button" data-tool="highlighter" onclick="setTool('highlighter')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+                    <span>蛍光ペン</span>
+                </button>
+                <button type="button" data-tool="eraser" onclick="setTool('eraser')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.5 2.7c.8-.8 2-.8 2.8 0L21 7.4c.8.8.8 2 0 2.8L11 20"/></svg>
+                    <span>消しゴム</span>
+                </button>
+                <button type="button" data-tool="shape" onclick="setTool('shape')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="10" rx="1.5"/><circle cx="16.5" cy="16.5" r="4.5"/></svg>
+                    <span>図形</span>
+                </button>
+                <button type="button" data-tool="text" onclick="setTool('text')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                    <span>テキスト</span>
+                </button>
+                <button type="button" data-tool="laser" onclick="setTool('laser')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+                    <span>レーザー</span>
+                </button>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
-                <span>連携サービス:</span>
-                <div class="flex items-center gap-2 font-bold text-[#0f172a]">
-                    <a href="https://tamaben.github.io/" class="hover:underline">タマベンプリント</a>
-                    <span>·</span>
-                    <a href="https://manabi-tamaben.vercel.app/" class="hover:underline">Manabi Baton</a>
+            <!-- 右：カラー・太さ・スキャン・用紙 -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1" id="tn-color-swatches">
+                    <button type="button" onclick="setColor('#0f172a')" data-color="#0f172a" class="w-5 h-5 rounded-full bg-[#0f172a] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="setColor('#2563eb')" data-color="#2563eb" class="w-5 h-5 rounded-full bg-[#2563eb] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="setColor('#dc2626')" data-color="#dc2626" class="w-5 h-5 rounded-full bg-[#dc2626] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="setColor('#16a34a')" data-color="#16a34a" class="w-5 h-5 rounded-full bg-[#16a34a] border-2 border-white ring-1 ring-slate-300"></button>
+                </div>
+                <select id="tn-width-select" onchange="setStrokeWidth(Number(this.value))" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none">
+                    <option value="2.2">細</option>
+                    <option value="3.8" selected>中</option>
+                    <option value="6.5">太</option>
+                </select>
+                <select id="tn-template-select" onchange="setPageTemplate(this.value)" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 outline-none">
+                    <option value="grid">方眼</option>
+                    <option value="lined">横罫</option>
+                    <option value="dotted">ドット</option>
+                    <option value="blank">無地</option>
+                </select>
+                <label class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer hover:bg-slate-800">
+                    スキャン追加
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanIntoCurrentPage(event)">
+                </label>
+                <button type="button" onclick="changeZoom(-0.15)" class="px-2 py-1 rounded-lg bg-slate-100 text-xs font-bold">-</button>
+                <span id="tn-zoom-label" class="text-xs font-mono font-bold text-slate-700 w-10 text-center">100%</span>
+                <button type="button" onclick="changeZoom(0.15)" class="px-2 py-1 rounded-lg bg-slate-100 text-xs font-bold">+</button>
+            </div>
+        </div>
+
+        <!-- キャンバス + Ask タマベンAI サイドバー -->
+        <div class="flex-1 flex overflow-hidden">
+            <div id="tn-paper-viewport" class="flex-1 bg-[#E5E7EB] overflow-auto flex justify-center items-start p-4 sm:p-6">
+                <div id="tn-paper-stage" class="relative bg-white shadow-lg border border-slate-300 origin-top transition-transform" style="width: 760px; height: 1040px;">
+                    <canvas id="tn-bg-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full"></canvas>
+                    <canvas id="tn-draw-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full cursor-crosshair" style="touch-action: none;"></canvas>
+                    <canvas id="tn-fx-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
                 </div>
             </div>
-        </aside>
-    </main>
+
+            <!-- タマベンAI サイドパネル -->
+            <aside id="tn-ai-sidebar" class="hidden w-80 sm:w-96 bg-white border-l border-slate-200 p-4 flex flex-col gap-3 shrink-0">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-black text-slate-900">タマベンAI（ベータ版）</span>
+                    </div>
+                    <button type="button" onclick="toggleAiSidebar(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800">閉じる</button>
+                </div>
+
+                <textarea id="tn-memo-text" rows="4" placeholder="ノートの内容やスキャンしたプリントの問題を入力して、タマベンAIに質問できます。" class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 outline-none"></textarea>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="runTamaNoteAi('hint')" class="py-2 rounded-xl bg-[#0EA5E9] text-white text-xs font-bold">ヒント</button>
+                    <button type="button" onclick="runTamaNoteAi('summary')" class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">要点整理</button>
+                    <button type="button" onclick="runTamaNoteAi('quiz')" class="py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">確認問題</button>
+                </div>
+
+                <div id="tn-ai-output" class="flex-1 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed overflow-y-auto">
+                    Goodnotes風のノート・図形・蛍光ペン・テキスト入力・カメラスキャンが使えます。分からない問題は上の入力欄からタマベンAIに質問してください。
+                </div>
+            </aside>
+        </div>
+    </div>
 
     <script>
-        (function initTamaNoteStandalone() {
+        (function initGoodnotesStyleTamaNote() {
+            const STORAGE_KEY = 'tamanote_notebooks_v1';
+            const LOGS_KEY = 'tamanote_study_logs_v1';
             const params = new URLSearchParams(window.location.search);
             const tid = (params.get('tamaben_id') || '').trim();
-            const badge = document.getElementById('tn-tid-badge');
-            if (tid && badge) {
-                badge.textContent = `@${tid.replace(/^@/, '')}`;
-                badge.classList.remove('hidden');
+            const tidBadge = document.getElementById('tn-tid-badge');
+            if (tid && tidBadge) {
+                tidBadge.textContent = `@${tid.replace(/^@/, '')}`;
+                tidBadge.classList.remove('hidden');
             }
 
-            let tnTool = 'pen';
-            let tnPaper = 'grid'; // 'grid' | 'lined'
-            let tnScanEnhance = true;
-            let tnDrawing = false;
-            let tnScannedImg = null;
+            let notebooks = [];
+            try {
+                notebooks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || [];
+            } catch (_) { notebooks = []; }
 
-            const bg = document.getElementById('tn-bg-canvas');
-            const draw = document.getElementById('tn-draw-canvas');
-            bg.width = 900; bg.height = 1200;
-            draw.width = 900; draw.height = 1200;
-
-            function drawBackground() {
-                const ctx = bg.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, bg.width, bg.height);
-                if (tnScannedImg) {
-                    ctx.save();
-                    if (tnScanEnhance) {
-                        ctx.filter = 'contrast(1.32) brightness(1.06) grayscale(0.2)';
+            if (notebooks.length === 0) {
+                notebooks = [
+                    {
+                        id: 'nb_math',
+                        title: '数学ノート',
+                        coverColor: '#0EA5E9',
+                        updatedAt: new Date().toLocaleDateString('ja-JP'),
+                        pages: [{ template: 'grid', scanDataUrl: '', strokes: [], texts: [] }]
+                    },
+                    {
+                        id: 'nb_eng',
+                        title: '英語・単語ノート',
+                        coverColor: '#6366F1',
+                        updatedAt: new Date().toLocaleDateString('ja-JP'),
+                        pages: [{ template: 'lined', scanDataUrl: '', strokes: [], texts: [] }]
                     }
-                    const scale = Math.min(bg.width / tnScannedImg.width, bg.height / tnScannedImg.height);
-                    const w = tnScannedImg.width * scale;
-                    const h = tnScannedImg.height * scale;
-                    ctx.drawImage(tnScannedImg, (bg.width - w) / 2, (bg.height - h) / 2, w, h);
-                    ctx.restore();
+                ];
+                saveNotebooks();
+            }
+
+            let activeNotebookId = notebooks[0].id;
+            let activePageIdx = 0;
+            let redoStack = [];
+            let currentTool = 'pen';
+            let currentColor = '#0f172a';
+            let currentWidth = 3.8;
+            let zoomScale = 1.0;
+            let isDrawing = false;
+            let activeStroke = null;
+            let studySeconds = 0;
+            let studyInterval = null;
+
+            const bgCanvas = document.getElementById('tn-bg-canvas');
+            const drawCanvas = document.getElementById('tn-draw-canvas');
+            const fxCanvas = document.getElementById('tn-fx-canvas');
+            const bgCtx = bgCanvas.getContext('2d');
+            const drawCtx = drawCanvas.getContext('2d');
+            const fxCtx = fxCanvas.getContext('2d');
+
+            function saveNotebooks() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notebooks)); } catch (_) {}
+            }
+
+            function getActiveNotebook() {
+                return notebooks.find(n => n.id === activeNotebookId) || notebooks[0];
+            }
+
+            function getActivePage() {
+                const nb = getActiveNotebook();
+                if (!nb.pages || nb.pages.length === 0) nb.pages = [{ template: 'grid', scanDataUrl: '', strokes: [], texts: [] }];
+                activePageIdx = Math.max(0, Math.min(activePageIdx, nb.pages.length - 1));
+                return nb.pages[activePageIdx];
+            }
+
+            function renderLibrary() {
+                const grid = document.getElementById('tn-library-grid');
+                if (!grid) return;
+                grid.innerHTML = notebooks.map(nb => `
+                    <button type="button" onclick="openNotebook('${nb.id}')" class="group text-left bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+                        <div class="w-full aspect-[3/4] rounded-xl flex flex-col justify-between p-3 text-white shadow-inner" style="background:${nb.coverColor || '#0EA5E9'}">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 self-start">${nb.pages.length}ページ</span>
+                            <div class="text-sm font-black leading-snug">${nb.title}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black text-slate-900 truncate">${nb.title}</div>
+                            <div class="text-[11px] text-slate-400 font-bold">${nb.updatedAt}</div>
+                        </div>
+                    </button>
+                `).join('');
+            }
+
+            window.createNewNotebook = function() {
+                const title = prompt('新しいノートのタイトルを入力してください', `学習ノート ${notebooks.length + 1}`);
+                if (!title) return;
+                const colors = ['#0EA5E9', '#6366F1', '#10B981', '#F59E0B', '#EC4899'];
+                const nb = {
+                    id: 'nb_' + Date.now(),
+                    title: title.trim(),
+                    coverColor: colors[notebooks.length % colors.length],
+                    updatedAt: new Date().toLocaleDateString('ja-JP'),
+                    pages: [{ template: 'grid', scanDataUrl: '', strokes: [], texts: [] }]
+                };
+                notebooks.unshift(nb);
+                saveNotebooks();
+                renderLibrary();
+                openNotebook(nb.id);
+            };
+
+            window.openNotebook = function(nbId) {
+                activeNotebookId = nbId;
+                activePageIdx = 0;
+                redoStack = [];
+                document.getElementById('tn-library-view').classList.add('hidden');
+                document.getElementById('tn-editor-view').classList.remove('hidden');
+                renderDocTabs();
+                renderCurrentPage();
+                startStudyTimer();
+            };
+
+            window.backToLibrary = function() {
+                stopStudyTimer();
+                document.getElementById('tn-editor-view').classList.add('hidden');
+                document.getElementById('tn-library-view').classList.remove('hidden');
+                renderLibrary();
+            };
+
+            function renderDocTabs() {
+                const tabs = document.getElementById('tn-doc-tabs');
+                if (!tabs) return;
+                tabs.innerHTML = notebooks.slice(0, 5).map(nb => {
+                    const active = nb.id === activeNotebookId;
+                    return `
+                        <button type="button" onclick="openNotebook('${nb.id}')" class="px-3 py-1.5 rounded-t-xl text-xs font-bold shrink-0 border border-b-0 ${active ? 'bg-white text-slate-900 border-slate-300' : 'bg-slate-200/70 text-slate-600 border-transparent hover:bg-slate-200'}">
+                            ${nb.title}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function renderBackground() {
+                const page = getActivePage();
+                bgCtx.fillStyle = '#ffffff';
+                bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+                if (page.scanDataUrl) {
+                    const img = new Image();
+                    img.onload = () => {
+                        bgCtx.save();
+                        bgCtx.filter = 'contrast(1.25) brightness(1.04)';
+                        const sc = Math.min(bgCanvas.width / img.width, bgCanvas.height / img.height);
+                        const w = img.width * sc;
+                        const h = img.height * sc;
+                        bgCtx.drawImage(img, (bgCanvas.width - w) / 2, (bgCanvas.height - h) / 2, w, h);
+                        bgCtx.restore();
+                    };
+                    img.src = page.scanDataUrl;
                     return;
                 }
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = 1;
-                if (tnPaper === 'grid') {
-                    for (let x = 30; x < bg.width; x += 30) {
-                        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, bg.height); ctx.stroke();
+
+                const tpl = page.template || 'grid';
+                if (tpl === 'blank') return;
+                if (tpl === 'dotted') {
+                    bgCtx.fillStyle = '#cbd5e1';
+                    for (let x = 30; x < bgCanvas.width; x += 30) {
+                        for (let y = 30; y < bgCanvas.height; y += 30) {
+                            bgCtx.beginPath();
+                            bgCtx.arc(x, y, 1.3, 0, Math.PI * 2);
+                            bgCtx.fill();
+                        }
                     }
+                    return;
                 }
-                for (let y = 30; y < bg.height; y += 36) {
-                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(bg.width, y); ctx.stroke();
+                bgCtx.strokeStyle = '#e2e8f0';
+                bgCtx.lineWidth = 1;
+                if (tpl === 'grid') {
+                    for (let x = 30; x < bgCanvas.width; x += 30) {
+                        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, bgCanvas.height); bgCtx.stroke();
+                    }
+                    for (let y = 30; y < bgCanvas.height; y += 30) {
+                        bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(bgCanvas.width, y); bgCtx.stroke();
+                    }
+                } else if (tpl === 'lined') {
+                    for (let y = 60; y < bgCanvas.height; y += 38) {
+                        bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(bgCanvas.width, y); bgCtx.stroke();
+                    }
+                    bgCtx.strokeStyle = '#fecaca';
+                    bgCtx.beginPath(); bgCtx.moveTo(86, 0); bgCtx.lineTo(86, bgCanvas.height); bgCtx.stroke();
                 }
             }
 
-            window.setTamaNoteTool = function(t) {
-                tnTool = t;
-                ['pen', 'marker', 'eraser'].forEach(k => {
-                    const el = document.getElementById(`tn-tool-${k}`);
-                    if (!el) return;
-                    el.className = k === t
-                        ? 'px-3 py-1.5 rounded-lg bg-[#0f172a] text-white font-bold'
-                        : 'px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] text-[#0f172a] font-bold';
+            function renderStrokesAndTexts() {
+                const page = getActivePage();
+                drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+                (page.strokes || []).forEach(st => drawOneStroke(drawCtx, st));
+                (page.texts || []).forEach(t => {
+                    drawCtx.save();
+                    drawCtx.fillStyle = t.color || '#0f172a';
+                    drawCtx.font = 'bold 22px sans-serif';
+                    drawCtx.fillText(t.text, t.x, t.y);
+                    drawCtx.restore();
+                });
+            }
+
+            function drawOneStroke(ctx, st) {
+                if (!st || !st.points || st.points.length === 0) return;
+                ctx.save();
+                if (st.tool === 'eraser') {
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.lineWidth = st.width * 5;
+                } else if (st.tool === 'highlighter') {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.globalAlpha = 0.35;
+                    ctx.strokeStyle = st.color === '#0f172a' ? '#facc15' : st.color;
+                    ctx.lineWidth = st.width * 4.5;
+                } else {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = st.width;
+                }
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                if (st.tool === 'shape' && st.points.length >= 2) {
+                    const p0 = st.points[0];
+                    const p1 = st.points[st.points.length - 1];
+                    ctx.beginPath();
+                    ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(st.points[0].x, st.points[0].y);
+                    for (let i = 1; i < st.points.length; i++) {
+                        ctx.lineTo(st.points[i].x, st.points[i].y);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function renderCurrentPage() {
+                const nb = getActiveNotebook();
+                const page = getActivePage();
+                document.getElementById('tn-page-indicator').textContent = `${activePageIdx + 1} / ${nb.pages.length}`;
+                document.getElementById('tn-template-select').value = page.template || 'grid';
+                renderBackground();
+                renderStrokesAndTexts();
+            }
+
+            window.setTool = function(t) {
+                currentTool = t;
+                document.querySelectorAll('.tn-tool-btn').forEach(b => {
+                    const active = b.dataset.tool === t;
+                    b.classList.toggle('bg-white', active);
+                    b.classList.toggle('text-[#0EA5E9]', active);
+                    b.classList.toggle('shadow-sm', active);
+                    b.classList.toggle('text-slate-600', !active);
                 });
             };
 
-            window.toggleBackgroundPaperMode = function() {
-                tnPaper = tnPaper === 'grid' ? 'lined' : 'grid';
-                const btn = document.getElementById('tn-bg-mode-btn');
-                if (btn) btn.textContent = `用紙: ${tnPaper === 'grid' ? '方眼' : '横罫'}`;
-                if (!tnScannedImg) drawBackground();
+            window.setColor = function(c) { currentColor = c; };
+            window.setStrokeWidth = function(w) { currentWidth = w; };
+            window.setPageTemplate = function(tpl) {
+                const page = getActivePage();
+                page.template = tpl;
+                saveNotebooks();
+                renderBackground();
             };
 
-            window.toggleTamaNoteScanFilter = function() {
-                tnScanEnhance = !tnScanEnhance;
-                const btn = document.getElementById('tn-scan-filter-btn');
-                if (btn) btn.textContent = `スキャン鮮明補正: ${tnScanEnhance ? 'ON' : 'OFF'}`;
-                drawBackground();
+            window.addNewPage = function() {
+                const nb = getActiveNotebook();
+                const cur = getActivePage();
+                nb.pages.push({ template: cur.template || 'grid', scanDataUrl: '', strokes: [], texts: [] });
+                activePageIdx = nb.pages.length - 1;
+                saveNotebooks();
+                renderCurrentPage();
             };
 
-            window.clearTamaNoteCanvas = function() {
-                draw.getContext('2d').clearRect(0, 0, draw.width, draw.height);
+            window.stepPage = function(d) {
+                const nb = getActiveNotebook();
+                activePageIdx = Math.max(0, Math.min(nb.pages.length - 1, activePageIdx + d));
+                renderCurrentPage();
             };
 
-            window.handleTamaNoteScan = function(evt) {
+            window.undoStroke = function() {
+                const page = getActivePage();
+                if (page.strokes.length === 0) return;
+                redoStack.push(page.strokes.pop());
+                saveNotebooks();
+                renderStrokesAndTexts();
+            };
+
+            window.redoStroke = function() {
+                if (redoStack.length === 0) return;
+                const page = getActivePage();
+                page.strokes.push(redoStack.pop());
+                saveNotebooks();
+                renderStrokesAndTexts();
+            };
+
+            window.changeZoom = function(delta) {
+                zoomScale = Math.max(0.6, Math.min(2.2, Number((zoomScale + delta).toFixed(2))));
+                const stage = document.getElementById('tn-paper-stage');
+                stage.style.transform = `scale(${zoomScale})`;
+                document.getElementById('tn-zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
+            };
+
+            window.scanIntoNewNotebook = function(evt) {
                 const file = evt && evt.target && evt.target.files && evt.target.files[0];
                 if (!file) return;
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        tnScannedImg = img;
-                        drawBackground();
-                        const st = document.getElementById('tn-status-label');
-                        if (st) st.textContent = 'プリントスキャン読み込み完了（上から書き込んで解けます）';
+                const r = new FileReader();
+                r.onload = (e) => {
+                    const nb = {
+                        id: 'nb_scan_' + Date.now(),
+                        title: 'スキャンプリント ' + (notebooks.length + 1),
+                        coverColor: '#0f172a',
+                        updatedAt: new Date().toLocaleDateString('ja-JP'),
+                        pages: [{ template: 'blank', scanDataUrl: e.target.result, strokes: [], texts: [] }]
                     };
-                    img.src = e.target.result;
+                    notebooks.unshift(nb);
+                    saveNotebooks();
+                    openNotebook(nb.id);
                 };
-                reader.readAsDataURL(file);
+                r.readAsDataURL(file);
+            };
+
+            window.scanIntoCurrentPage = function(evt) {
+                const file = evt && evt.target && evt.target.files && evt.target.files[0];
+                if (!file) return;
+                const r = new FileReader();
+                r.onload = (e) => {
+                    const nb = getActiveNotebook();
+                    nb.pages.push({ template: 'blank', scanDataUrl: e.target.result, strokes: [], texts: [] });
+                    activePageIdx = nb.pages.length - 1;
+                    saveNotebooks();
+                    renderCurrentPage();
+                };
+                r.readAsDataURL(file);
+            };
+
+            window.toggleAiSidebar = function(force) {
+                const el = document.getElementById('tn-ai-sidebar');
+                if (!el) return;
+                if (typeof force === 'boolean') el.classList.toggle('hidden', !force);
+                else el.classList.toggle('hidden');
             };
 
             window.runTamaNoteAi = function(mode) {
@@ -227,62 +567,125 @@
                 const out = document.getElementById('tn-ai-output');
                 if (!out) return;
                 if (!memo) {
-                    out.textContent = '左のメモ欄に、解きたい問題の内容やノートのキーワードを入力してから押してください。';
+                    out.textContent = '上の入力欄に問題文やノートのキーワードを入力してからボタンを押してください。';
                     return;
                 }
+                const safe = memo.replace(/</g, '&lt;');
                 if (mode === 'summary') {
-                    out.innerHTML = `<div class="font-black text-[#0f172a] mb-1">タマベンAI 要点整理（Beta）</div><p>入力内容「${memo.replace(/</g, '&lt;')}」を3ステップで復習しましょう：<br>1. まず条件（与えられた数・語句）に線を引く<br>2. 使う公式・文法ルールを余白に1行書き出す<br>3. 途中式・根拠を残して検算する</p>`;
+                    out.innerHTML = `<div class="font-black text-slate-900 mb-1">要点整理（タマベンAI）</div><p>「${safe}」のポイント：<br>1. 重要な語句・条件を蛍光ペンでハイライト<br>2. 公式やルールを余白にまとめる<br>3. 1問自分の手で検算して定着させる</p>`;
+                } else if (mode === 'quiz') {
+                    out.innerHTML = `<div class="font-black text-slate-900 mb-1">確認問題（タマベンAI）</div><p>「${safe}」の理解度チェック：<br>・なぜその式／解法になるかを自分の言葉で1行ノートに書いてみましょう。</p>`;
                 } else {
-                    out.innerHTML = `<div class="font-black text-[#0f172a] mb-1">タマベンAI 解き方ヒント（Beta）</div><p>「${memo.replace(/</g, '&lt;')}」について：<br>答えをすぐ出す前に、まずは問題文のキーワードを左のノートに丸で囲み、分かっている値と求めたいものを整理してみてください。詳しい解説が必要な場合はタマベン本体の「タマベンAI」でも質問できます。</p>`;
+                    out.innerHTML = `<div class="font-black text-slate-900 mb-1">解き方ヒント（タマベンAI）</div><p>「${safe}」について：<br>まずは分かっている値と求める値に丸をつけ、図形や表で整理してから計算を始めてみてください。</p>`;
                 }
             };
 
+            function startStudyTimer() {
+                if (studyInterval) return;
+                studyInterval = setInterval(() => {
+                    studySeconds += 1;
+                    const m = String(Math.floor(studySeconds / 60)).padStart(2, '0');
+                    const s = String(studySeconds % 60).padStart(2, '0');
+                    const pill = document.getElementById('tn-study-timer-pill');
+                    if (pill) pill.textContent = `${m}:${s}`;
+                    if (studySeconds % 15 === 0) {
+                        const nb = getActiveNotebook();
+                        try {
+                            const logs = JSON.parse(localStorage.getItem(LOGS_KEY) || '[]') || [];
+                            const idx = logs.findIndex(x => x.id === nb.id);
+                            const entry = {
+                                id: nb.id,
+                                title: nb.title,
+                                subject: 'タマノート',
+                                seconds: studySeconds,
+                                seriousnessScore: 92,
+                                pageCount: nb.pages.length,
+                                updatedAt: new Date().toLocaleString('ja-JP')
+                            };
+                            if (idx >= 0) logs[idx] = entry;
+                            else logs.unshift(entry);
+                            localStorage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0, 20)));
+                        } catch (_) {}
+                    }
+                }, 1000);
+            }
+
+            function stopStudyTimer() {
+                if (studyInterval) {
+                    clearInterval(studyInterval);
+                    studyInterval = null;
+                }
+            }
+
             function getPt(e) {
-                const r = draw.getBoundingClientRect();
+                const r = drawCanvas.getBoundingClientRect();
                 return {
-                    x: (e.clientX - r.left) * (draw.width / Math.max(1, r.width)),
-                    y: (e.clientY - r.top) * (draw.height / Math.max(1, r.height))
+                    x: (e.clientX - r.left) * (drawCanvas.width / Math.max(1, r.width)),
+                    y: (e.clientY - r.top) * (drawCanvas.height / Math.max(1, r.height))
                 };
             }
 
-            draw.addEventListener('pointerdown', (e) => {
-                tnDrawing = true;
-                draw.setPointerCapture(e.pointerId);
-                const ctx = draw.getContext('2d');
-                const p = getPt(e);
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
+            drawCanvas.addEventListener('pointerdown', (e) => {
+                const pt = getPt(e);
+                if (currentTool === 'text') {
+                    const text = prompt('ノートに挿入するテキストを入力してください');
+                    if (text) {
+                        const page = getActivePage();
+                        page.texts = page.texts || [];
+                        page.texts.push({ x: pt.x, y: pt.y, text, color: currentColor });
+                        saveNotebooks();
+                        renderStrokesAndTexts();
+                    }
+                    return;
+                }
+                isDrawing = true;
+                drawCanvas.setPointerCapture(e.pointerId);
+                activeStroke = { tool: currentTool, color: currentColor, width: currentWidth, points: [pt] };
             });
 
-            draw.addEventListener('pointermove', (e) => {
-                if (!tnDrawing) return;
-                const ctx = draw.getContext('2d');
-                const p = getPt(e);
-                ctx.save();
-                if (tnTool === 'eraser') {
-                    ctx.globalCompositeOperation = 'destination-out';
-                    ctx.lineWidth = 24;
-                } else if (tnTool === 'marker') {
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-                    ctx.lineWidth = 16;
-                } else {
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 3.2;
+            drawCanvas.addEventListener('pointermove', (e) => {
+                if (!isDrawing || !activeStroke) return;
+                const pt = getPt(e);
+                if (currentTool === 'laser') {
+                    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+                    fxCtx.fillStyle = '#ef4444';
+                    fxCtx.beginPath();
+                    fxCtx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+                    fxCtx.fill();
+                    return;
                 }
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.lineTo(p.x, p.y);
-                ctx.stroke();
-                ctx.restore();
+                activeStroke.points.push(pt);
+                if (currentTool === 'shape') {
+                    renderStrokesAndTexts();
+                    drawOneStroke(drawCtx, activeStroke);
+                } else {
+                    const pts = activeStroke.points;
+                    const prev = pts[pts.length - 2];
+                    drawOneStroke(drawCtx, { ...activeStroke, points: [prev, pt] });
+                }
             });
 
             ['pointerup', 'pointercancel'].forEach(ev => {
-                draw.addEventListener(ev, () => { tnDrawing = false; });
+                drawCanvas.addEventListener(ev, () => {
+                    if (!isDrawing) return;
+                    isDrawing = false;
+                    if (currentTool === 'laser') {
+                        setTimeout(() => fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height), 450);
+                        activeStroke = null;
+                        return;
+                    }
+                    if (activeStroke && activeStroke.points.length > 0) {
+                        const page = getActivePage();
+                        page.strokes.push(activeStroke);
+                        redoStack = [];
+                        saveNotebooks();
+                    }
+                    activeStroke = null;
+                });
             });
 
-            drawBackground();
+            setTool('pen');
+            renderLibrary();
         })();
     </script>
 </body>
