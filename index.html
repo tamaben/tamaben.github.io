@@ -3506,16 +3506,21 @@
                 } else {
                     const cfg = getSupabaseConfig();
                     let fnRes;
+                    const payload = JSON.stringify({ tamaben_id: identifier, password });
+                    const reqInit = {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': cfg.anonKey,
+                            'Authorization': `Bearer ${cfg.anonKey}`
+                        },
+                        body: payload
+                    };
                     try {
-                        fnRes = await fetch(`${cfg.url}/functions/v1/login-with-tamaben-id`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'apikey': cfg.anonKey,
-                                'Authorization': `Bearer ${cfg.anonKey}`
-                            },
-                            body: JSON.stringify({ tamaben_id: identifier, password })
-                        });
+                        fnRes = await fetch(`${cfg.url}/functions/v1/login-with-tamaben-id`, reqInit);
+                        if (fnRes.status === 404) {
+                            fnRes = await fetch(`${cfg.url}/functions/v1/rapid-endpoint`, reqInit);
+                        }
                     } catch (_) {
                         throw new Error('EDGE_FN_UNAVAILABLE');
                     }
