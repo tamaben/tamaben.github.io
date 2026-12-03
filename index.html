@@ -611,12 +611,20 @@
             cursor: crosshair;
         }
         #mypage-birthdate,
-        #mypage-grade {
+        #mypage-grade,
+        #regpage-birthdate,
+        #regpage-birthdate-confirm {
             display: block;
             width: 100%;
             max-width: 100%;
             min-width: 0;
             box-sizing: border-box;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        #regpage-birthdate,
+        #regpage-birthdate-confirm {
+            height: 48px;
         }
 
 
@@ -1350,7 +1358,7 @@
                         </div>
                         <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-ink">TAMABEN ID 登録・ログイン・管理</h1>
                         <p class="text-xs sm:text-sm text-ink-muted">
-                            登録・ログインは全画面で完結します。たまべんID・メールアドレス・パスワード・表示名・生年月日を設定できます。
+                            登録・ログインは全画面で完結します。TAMABEN ID・メールアドレス・パスワード・表示名・生年月日を設定できます。
                         </p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0 flex-wrap">
@@ -1452,7 +1460,7 @@
                                     <h2 class="text-sm sm:text-base font-black text-ink">保護者管理メニュー</h2>
                                 </div>
                                 <p class="text-xs text-ink-muted mt-1">
-                                    新しいTAMABEN IDの新規登録（同じメールアドレスで最大5個まで）や、子供（未成年）のたまべんIDの生年月日変更を行えます。
+                                    新しいTAMABEN IDの新規登録（同じメールアドレスで最大5個まで）や、子供（未成年）のTAMABEN IDの生年月日変更を行えます。
                                 </p>
                             </div>
                             <button type="button" onclick="openNewTamabenIdRegisterFromGuardian()" class="px-5 py-3 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-black transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm shrink-0">
@@ -1465,9 +1473,9 @@
                         <div id="regpage-parent-children-section" class="bg-white border border-[#e2e8f0] rounded-2xl p-5 sm:p-6 space-y-4">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
                                 <div>
-                                    <h2 class="text-sm sm:text-base font-black text-ink">保護者による子供（未成年）たまべんIDの生年月日変更</h2>
+                                    <h2 class="text-sm sm:text-base font-black text-ink">保護者による子供（未成年）TAMABEN IDの生年月日変更</h2>
                                     <p class="text-xs text-ink-muted mt-0.5">
-                                        18歳以上の保護者が登録したメールアドレスに紐づく未成年（子供）たまべんIDの生年月日を、保護者がいつでも変更できます。
+                                        18歳以上の保護者が登録したメールアドレスに紐づく未成年（子供）TAMABEN IDの生年月日を、保護者がいつでも変更できます。
                                     </p>
                                 </div>
                                 <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">保護者のみ変更可能</span>
@@ -1495,58 +1503,72 @@
                             </button>
                         </div>
 
-                        <!-- 新規登録フォーム：たまべんID・メアド・パスワード・表示名・生年月日 -->
+                        <!-- 新規登録フォーム：TAMABEN ID・メアド（ゲストモード時は不要）・パスワード・表示名・生年月日 -->
                         <div id="regpage-panel-register" class="space-y-5">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
+                            <!-- 登録モード選択：通常登録 / ゲストモード（メール無し） -->
+                            <div class="p-3.5 rounded-2xl bg-canvas border border-[#e2e8f0] space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="text-xs font-black text-ink">登録方法の選択</span>
+                                    <div class="inline-flex rounded-xl bg-slate-200/80 p-1 gap-1">
+                                        <button type="button" id="regpage-type-email-btn" onclick="setRegGuestMode(false)" class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-[#0f172a] text-white transition-all">メールあり</button>
+                                        <button type="button" id="regpage-type-guest-btn" onclick="setRegGuestMode(true)" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:text-[#0f172a] transition-all">ゲストモード（メール無し）</button>
+                                    </div>
+                                </div>
+                                <p id="regpage-guest-mode-note" class="hidden text-[11px] text-ink-muted leading-relaxed">
+                                    ※ <strong>ゲストモード</strong>ではメールアドレス不要で TAMABEN ID を作成でき、この端末に学習記録を残せます。
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                                <div class="min-w-0 space-y-1.5">
                                     <label for="regpage-id" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
-                                        たまべんID <span class="text-[10px] font-bold text-rose-600 ml-1">※変更不可</span>
+                                        TAMABEN ID <span class="text-[10px] font-bold text-rose-600 ml-1">※変更不可</span>
                                     </label>
                                     <div class="relative">
-                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-mono font-bold text-slate-400">@</span>
-                                        <input type="text" id="regpage-id" autocapitalize="none" spellcheck="false" placeholder="tama_ben_01" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl pl-8 pr-4 py-3.5 text-sm font-mono font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-mono font-bold text-slate-500">@</span>
+                                        <input type="text" id="regpage-id" autocapitalize="none" spellcheck="false" placeholder="tama_ben_01" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl pl-8 pr-4 py-3 text-sm font-mono font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all h-12">
                                     </div>
                                     <p class="text-[11px] text-ink-muted">半角英小文字・数字・_（3〜20文字）</p>
                                 </div>
 
-                                <div class="space-y-1.5">
+                                <div class="min-w-0 space-y-1.5">
                                     <label for="regpage-nickname" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
                                         表示名 <span class="text-[10px] font-bold text-emerald-700 ml-1">※変更可能</span>
                                     </label>
-                                    <input type="text" id="regpage-nickname" maxlength="40" placeholder="例：タマ" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                    <input type="text" id="regpage-nickname" maxlength="40" placeholder="例：タマ" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all h-12">
                                     <p class="text-[11px] text-ink-muted">画面に表示される名前（1〜40文字）</p>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                                <div id="regpage-email-wrap" class="min-w-0 space-y-1.5">
                                     <label for="regpage-email" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
-                                        メールアドレス <span class="text-[10px] font-medium text-slate-500 ml-1">保護者18歳以上:最大5個 / 高校生以上:1個</span>
+                                        メールアドレス <span class="text-[10px] font-medium text-ink-muted block sm:inline">18歳以上:最大5個 / 高校生以上:1個</span>
                                     </label>
-                                    <input type="email" id="regpage-email" inputmode="email" placeholder="example@mail.com" oninput="checkEmailQuotaHint()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                    <input type="email" id="regpage-email" inputmode="email" placeholder="example@mail.com" oninput="checkEmailQuotaHint()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all h-12">
                                 </div>
 
-                                <div class="space-y-1.5">
+                                <div id="regpage-password-wrap" class="min-w-0 space-y-1.5">
                                     <label for="regpage-password" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
-                                        パスワード <span class="text-[10px] font-medium text-slate-500 ml-1">6文字以上</span>
+                                        パスワード <span class="text-[10px] font-medium text-ink-muted ml-1">6文字以上</span>
                                     </label>
-                                    <input type="password" id="regpage-password" placeholder="6文字以上のパスワード" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                    <input type="password" id="regpage-password" placeholder="6文字以上のパスワード" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all h-12">
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                                <div class="min-w-0 space-y-1.5">
                                     <label for="regpage-birthdate" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
                                         生年月日 <span class="text-[10px] font-bold text-amber-700 ml-1">※未成年は保護者が変更可</span>
                                     </label>
-                                    <input type="date" id="regpage-birthdate" onchange="updateBirthdateRulePreview()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                    <input type="date" id="regpage-birthdate" onchange="updateBirthdateRulePreview()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all h-12">
                                 </div>
 
-                                <div class="space-y-1.5">
+                                <div class="min-w-0 space-y-1.5">
                                     <label for="regpage-birthdate-confirm" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
                                         生年月日（確認用・再入力）
                                     </label>
-                                    <input type="date" id="regpage-birthdate-confirm" onchange="updateBirthdateRulePreview()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                                    <input type="date" id="regpage-birthdate-confirm" onchange="updateBirthdateRulePreview()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all h-12">
                                 </div>
                             </div>
 
@@ -1554,10 +1576,21 @@
                                 生年月日を入力すると、作成可能数（保護者18歳以上は最大5個・高校生以上は1個）と生年月日変更ルールが表示されます。
                             </p>
 
+                            <!-- 利用規約・プライバシーポリシー同意 -->
+                            <label for="regpage-agree-terms" class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-canvas border border-[#cbd5e1] cursor-pointer select-none">
+                                <input type="checkbox" id="regpage-agree-terms" class="mt-0.5 w-4 h-4 accent-[#0f172a] rounded shrink-0">
+                                <span class="text-xs text-ink leading-relaxed font-medium">
+                                    <button type="button" onclick="event.preventDefault(); openCookiePrivacyModal('terms');" class="font-black underline underline-offset-2 hover:opacity-75">利用規約</button>
+                                    および
+                                    <button type="button" onclick="event.preventDefault(); openCookiePrivacyModal('policy');" class="font-black underline underline-offset-2 hover:opacity-75">プライバシーポリシー</button>
+                                    に同意して TAMABEN ID を作成します（必須）
+                                </span>
+                            </label>
+
                             <p id="regpage-reg-msg" class="min-h-[1.25rem] text-xs sm:text-sm font-bold text-slate-700 leading-relaxed"></p>
 
                             <button type="button" onclick="submitRegPageRegister()" class="w-full py-4 rounded-2xl bg-[#0f172a] hover:bg-[#334155] text-white text-sm sm:text-base font-black shadow-sm active:scale-[0.99] transition-all">
-                                たまべんID を作成する
+                                TAMABEN ID を作成する
                             </button>
                         </div>
 
@@ -1565,7 +1598,7 @@
                         <div id="regpage-panel-login" class="hidden space-y-5">
                             <div class="space-y-1.5">
                                 <label for="regpage-login-id" class="block text-xs sm:text-sm font-extrabold text-[#0f172a]">
-                                    たまべんID または メールアドレス
+                                    TAMABEN ID または メールアドレス
                                 </label>
                                 <input type="text" id="regpage-login-id" autocapitalize="none" spellcheck="false" placeholder="@tama_ben_01 または example@mail.com" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-2xl px-4 py-3.5 text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
                             </div>
@@ -1590,25 +1623,25 @@
                         <div class="rounded-3xl bg-[#0f172a] text-white p-6 sm:p-7 space-y-4">
                             <div class="inline-flex items-center gap-2 text-xs font-bold text-slate-300">
                                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-                                <span>たまべんID 登録・管理ルール</span>
+                                <span>TAMABEN ID 登録・管理ルール</span>
                             </div>
                             <h2 class="text-lg font-black leading-snug">登録・ログインは全画面で完結</h2>
                             <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
                                 <li class="flex items-start gap-2">
                                     <span class="text-emerald-400 font-black">✓</span>
-                                    <span><strong>保護者・大人（18歳以上）</strong>：同じメールアドレスで<strong>最大5個</strong>までたまべんIDを作成できます。</span>
+                                    <span><strong>ゲストモード（メール無し）</strong>：メールアドレス不要で TAMABEN ID を作成し、この端末に学習記録を残せます。</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-emerald-400 font-black">✓</span>
-                                    <span><strong>高校生以上（15歳〜17歳）</strong>：自分のメールアドレスで<strong>1個</strong>、自分のたまべんIDを作成できます。</span>
+                                    <span><strong>保護者・大人（18歳以上）</strong>：同じメールアドレスで<strong>最大5個</strong>まで TAMABEN ID を作成できます。</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-400 font-black">✓</span>
+                                    <span><strong>高校生以上（15歳〜17歳）</strong>：自分のメールアドレスで<strong>1個</strong>、自分の TAMABEN ID を作成できます。</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="text-emerald-400 font-black">✓</span>
                                     <span><strong>子供・未成年で登録されたID</strong>：<strong>保護者が生年月日を変更</strong>できます。</span>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <span class="text-emerald-400 font-black">✓</span>
-                                    <span>登録項目：<strong>たまべんID・メールアドレス・パスワード・表示名・生年月日</strong></span>
                                 </li>
                             </ul>
                         </div>
@@ -1616,7 +1649,7 @@
                         <div class="rounded-3xl bg-canvas border border-[#e2e8f0] p-6 space-y-2.5 text-xs text-ink-light">
                             <div class="font-black text-ink">ログアウトについて</div>
                             <p class="leading-relaxed">
-                                ログイン中は全画面管理パネルやマイページからいつでも<strong>ログアウト</strong>でき、別のたまべんIDへ切り替えられます。
+                                ログイン中は全画面管理パネルやマイページからいつでも<strong>ログアウト</strong>でき、別の TAMABEN ID へ切り替えられます。
                             </p>
                         </div>
                     </div>
@@ -3099,9 +3132,9 @@
             const info = classifyAgeTier(val);
             let msg = '';
             if (info.isAdult18Plus) {
-                msg = `【${info.label}（${info.age}歳）】同じメールアドレスで最大5個までたまべんIDを作成できます。また、未成年（子供）で登録されたIDの生年月日変更が可能です。`;
+                msg = `【${info.label}（${info.age}歳）】同じメールアドレスで最大5個までTAMABEN IDを作成できます。また、未成年（子供）で登録されたIDの生年月日変更が可能です。`;
             } else if (info.isHighSchoolOrAbove) {
-                msg = `【${info.label}（${info.age}歳）】自分のメールアドレスで1個、自分のたまべんIDを作成できます。未成年の生年月日は保護者が変更できます。`;
+                msg = `【${info.label}（${info.age}歳）】自分のメールアドレスで1個、自分のTAMABEN IDを作成できます。未成年の生年月日は保護者が変更できます。`;
             } else {
                 msg = `【${info.label}（${info.age}歳）】未成年（子供）として登録されるため、生年月日は保護者が変更できます。`;
             }
@@ -3125,7 +3158,7 @@
             } catch (_) {}
             const list = Array.isArray(registry[email]) ? registry[email] : [];
             if (list.length > 0) {
-                msgEl.textContent = `このメールアドレスには現在 ${list.length} 件のたまべんIDが登録されています（保護者18歳以上は最大5個・高校生以上は1個）。`;
+                msgEl.textContent = `このメールアドレスには現在 ${list.length} 件のTAMABEN IDが登録されています（保護者18歳以上は最大5個・高校生以上は1個）。`;
             }
         }
 
@@ -3167,6 +3200,49 @@
             );
         }
 
+        let regGuestMode = false;
+        const TID_GUEST_ACCOUNTS_KEY = 'tamaben_guest_accounts_v1';
+        const TID_GUEST_SESSION_KEY = 'tamaben_guest_session_v1';
+
+        function getGuestAccountsMap() {
+            try { return JSON.parse(localStorage.getItem(TID_GUEST_ACCOUNTS_KEY) || '{}'); } catch (_) { return {}; }
+        }
+        function saveGuestAccountsMap(map) {
+            try { localStorage.setItem(TID_GUEST_ACCOUNTS_KEY, JSON.stringify(map || {})); } catch (_) {}
+        }
+        function getActiveGuestSession() {
+            try { return JSON.parse(localStorage.getItem(TID_GUEST_SESSION_KEY) || 'null'); } catch (_) { return null; }
+        }
+        function setActiveGuestSession(profile) {
+            try {
+                if (profile && profile.tamaben_id) {
+                    localStorage.setItem(TID_GUEST_SESSION_KEY, JSON.stringify(profile));
+                } else {
+                    localStorage.removeItem(TID_GUEST_SESSION_KEY);
+                }
+            } catch (_) {}
+        }
+
+        function setRegGuestMode(isGuest) {
+            regGuestMode = Boolean(isGuest);
+            const emailWrap = document.getElementById('regpage-email-wrap');
+            const noteEl = document.getElementById('regpage-guest-mode-note');
+            const emailBtn = document.getElementById('regpage-type-email-btn');
+            const guestBtn = document.getElementById('regpage-type-guest-btn');
+            if (emailWrap) emailWrap.classList.toggle('hidden', regGuestMode);
+            if (noteEl) noteEl.classList.toggle('hidden', !regGuestMode);
+            if (emailBtn) {
+                emailBtn.className = !regGuestMode
+                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-black bg-[#0f172a] text-white transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:text-[#0f172a] transition-all';
+            }
+            if (guestBtn) {
+                guestBtn.className = regGuestMode
+                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-black bg-[#0f172a] text-white transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 hover:text-[#0f172a] transition-all';
+            }
+        }
+
         async function registerTamabenId() {
             if (tidIsSubmitting) return;
             const idInput = document.getElementById('regpage-id') || document.getElementById('tid-input-id');
@@ -3175,6 +3251,7 @@
             const passInput = document.getElementById('regpage-password') || document.getElementById('tid-input-password');
             const birthInput = document.getElementById('regpage-birthdate') || document.getElementById('tid-input-birthdate');
             const birthConfInput = document.getElementById('regpage-birthdate-confirm') || document.getElementById('tid-input-birthdate-confirm');
+            const agreeInput = document.getElementById('regpage-agree-terms');
             const msgEl = document.getElementById('regpage-reg-msg') || document.getElementById('tid-feedback-msg');
 
             const rawId = (idInput ? idInput.value : '').trim().replace(/^@+/, '').toLowerCase();
@@ -3185,15 +3262,15 @@
             const birthdateConfirm = birthConfInput ? birthConfInput.value : '';
 
             if (!/^[a-z0-9_]{3,20}$/.test(rawId)) {
-                if (msgEl) msgEl.textContent = '※ たまべんIDは半角英小文字・数字・_（3〜20文字）で入力してください。';
+                if (msgEl) msgEl.textContent = '※ TAMABEN ID は半角英小文字・数字・_（3〜20文字）で入力してください。';
                 return;
             }
             if (!nickname || nickname.length > 40) {
                 if (msgEl) msgEl.textContent = '※ 表示名は1〜40文字で入力してください。';
                 return;
             }
-            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                if (msgEl) msgEl.textContent = '※ 有効なメールアドレスを入力してください。';
+            if (!regGuestMode && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+                if (msgEl) msgEl.textContent = '※ 有効なメールアドレスを入力してください（メール無しで登録する場合は「ゲストモード」をお選びください）。';
                 return;
             }
             if (password.length < 6) {
@@ -3208,8 +3285,48 @@
                 if (msgEl) msgEl.textContent = '※ 1回目の生年月日と確認用の生年月日が一致しません（2重確認エラー）。';
                 return;
             }
+            if (agreeInput && !agreeInput.checked) {
+                if (msgEl) msgEl.textContent = '※ 利用規約およびプライバシーポリシーへの同意が必要です。';
+                return;
+            }
 
             const ageInfo = classifyAgeTier(birthdate);
+
+            if (regGuestMode) {
+                const guestMap = getGuestAccountsMap();
+                if (guestMap[rawId]) {
+                    if (msgEl) msgEl.textContent = '※ この TAMABEN ID はすでにこの端末のゲストモードで登録されています。';
+                    return;
+                }
+                const guestProfile = {
+                    id: `guest_${rawId}`,
+                    tamaben_id: rawId,
+                    nickname,
+                    birthdate,
+                    is_minor: ageInfo.isMinor,
+                    age_tier: ageInfo.tier,
+                    is_guest: true,
+                    email: '',
+                    password,
+                    created_at: new Date().toISOString()
+                };
+                guestMap[rawId] = guestProfile;
+                saveGuestAccountsMap(guestMap);
+                const sessionProfile = { ...guestProfile };
+                delete sessionProfile.password;
+                setActiveGuestSession(sessionProfile);
+                tidCurrentProfile = sessionProfile;
+                userSettings.tamabenId = rawId;
+                if (!userSettings.birthdate) userSettings.birthdate = birthdate;
+                saveSettingsToStorage();
+                regpageForceRegisterMode = false;
+                if (msgEl) msgEl.textContent = '✓ ゲストモードで TAMABEN ID を作成し、ログインしました！';
+                renderTamabenIdLab();
+                syncRegPageView();
+                if (typeof showCookieToast === 'function') showCookieToast('✓ ゲストモードで TAMABEN ID を作成しました');
+                return;
+            }
+
             const existingForEmail = getEmailAccountEntries(email);
             const hasGuardian18PlusOnEmail = existingForEmail.some(acc => {
                 const info = classifyAgeTier(acc.birthdate || '');
@@ -3218,11 +3335,11 @@
 
             if (existingForEmail.length >= 1) {
                 if (!hasGuardian18PlusOnEmail) {
-                    if (msgEl) msgEl.textContent = '※ 高校生以上（15〜17歳）はメールアドレス1つにつき1個のたまべんIDを作成できます。同じメールで複数（最大5個）作成できるのは18歳以上の保護者のみです。';
+                    if (msgEl) msgEl.textContent = '※ 高校生以上（15〜17歳）はメールアドレス1つにつき1個の TAMABEN ID を作成できます。同じメールで複数（最大5個）作成できるのは18歳以上の保護者のみです。';
                     return;
                 }
                 if (existingForEmail.length >= 5) {
-                    if (msgEl) msgEl.textContent = '※ 1つのメールアドレスで作成できるたまべんIDは最大5個までです。';
+                    if (msgEl) msgEl.textContent = '※ 1つのメールアドレスで作成できる TAMABEN ID は最大5個までです。';
                     return;
                 }
             }
@@ -3236,7 +3353,7 @@
                     body: { candidate_id: rawId }
                 }).catch(() => true);
                 if (available === false) {
-                    if (msgEl) msgEl.textContent = '※ このたまべんIDは使用中か、退会後90日間の再取得禁止期間中です。';
+                    if (msgEl) msgEl.textContent = '※ このTAMABEN IDは使用中か、退会後90日間の再取得禁止期間中です。';
                     return;
                 }
 
@@ -3324,16 +3441,16 @@
                     }
                 }).catch(() => {});
 
-                if (msgEl) msgEl.textContent = '✓ たまべんIDを作成し、ログインしました！';
+                if (msgEl) msgEl.textContent = '✓ TAMABEN IDを作成し、ログインしました！';
                 await refreshTamabenIdSession();
-                if (typeof showCookieToast === 'function') showCookieToast('✓ たまべんIDを作成しました');
+                if (typeof showCookieToast === 'function') showCookieToast('✓ TAMABEN IDを作成しました');
             } catch (err) {
                 const m = String(err && err.message || '');
                 if (msgEl) {
                     if (m.includes('already registered') || m.includes('User already registered')) {
                         msgEl.textContent = '※ このメールアドレスはすでに登録されています（18歳以上の保護者は最大5個、高校生以上は1個まで作成可能です）。';
                     } else if (m.includes('profiles_tamaben_id_key') || m.includes('duplicate key')) {
-                        msgEl.textContent = '※ このたまべんIDはすでに使用されています。';
+                        msgEl.textContent = '※ このTAMABEN IDはすでに使用されています。';
                     } else {
                         msgEl.textContent = `※ 登録に失敗しました：${m}`;
                     }
@@ -3354,8 +3471,26 @@
             const password = passInput ? passInput.value : '';
 
             if (!identifier || !password) {
-                if (msgEl) msgEl.textContent = '※ たまべんID またはメールアドレスと、パスワードを入力してください。';
+                if (msgEl) msgEl.textContent = '※ TAMABEN ID またはメールアドレスと、パスワードを入力してください。';
                 return;
+            }
+
+            if (!identifier.includes('@')) {
+                const guestMap = getGuestAccountsMap();
+                const guestAcc = guestMap[identifier];
+                if (guestAcc && guestAcc.password === password) {
+                    const sessionProfile = { ...guestAcc };
+                    delete sessionProfile.password;
+                    setActiveGuestSession(sessionProfile);
+                    tidCurrentProfile = sessionProfile;
+                    userSettings.tamabenId = sessionProfile.tamaben_id;
+                    saveSettingsToStorage();
+                    if (msgEl) msgEl.textContent = '';
+                    renderTamabenIdLab();
+                    syncRegPageView();
+                    if (typeof showCookieToast === 'function') showCookieToast('✓ ゲストモードでログインしました');
+                    return;
+                }
             }
 
             tidIsSubmitting = true;
@@ -3403,7 +3538,7 @@
                     if (rawErr.includes('Email not confirmed')) {
                         msgEl.textContent = '※ メールアドレスの認証がまだ完了していません。届いた認証メールのリンクを開いてから再度お試しください。';
                     } else if (rawErr.includes('Invalid login credentials')) {
-                        msgEl.textContent = '※ たまべんID / メールアドレスまたはパスワードが正しくありません。入力内容をご確認ください。';
+                        msgEl.textContent = '※ TAMABEN ID / メールアドレスまたはパスワードが正しくありません。入力内容をご確認ください。';
                     } else {
                         msgEl.textContent = `※ ログインに失敗しました：${rawErr || '入力内容をご確認ください。'}`;
                     }
@@ -3420,6 +3555,7 @@
                 try { await supabaseAuthRequest('/logout', { method: 'POST', accessToken: token }); } catch (_) {}
             }
             setStoredTidSession(null);
+            setActiveGuestSession(null);
             tidCurrentProfile = null;
             tidServiceLinks = [];
             userSettings.tamabenId = '';
@@ -3800,6 +3936,13 @@
         async function refreshTamabenIdSession() {
             const token = await getValidAccessToken();
             if (!token) {
+                const guestSess = typeof getActiveGuestSession === 'function' ? getActiveGuestSession() : null;
+                if (guestSess && guestSess.tamaben_id) {
+                    tidCurrentProfile = guestSess;
+                    tidServiceLinks = [{ service_code: 'tamaben_prints' }];
+                    renderTamabenIdLab();
+                    return;
+                }
                 tidCurrentProfile = null;
                 tidServiceLinks = [];
                 renderTamabenIdLab();
@@ -4024,7 +4167,7 @@
                             return info.isMinor || acc.is_minor === true;
                         });
                         if (minorEntries.length === 0) {
-                            managedListEl.innerHTML = '<p class="text-xs text-ink-muted">このメールアドレスに紐づく未成年（子供）たまべんIDはまだありません。「TAMABEN ID 新規登録」からお子様のIDを作成できます。</p>';
+                            managedListEl.innerHTML = '<p class="text-xs text-ink-muted">このメールアドレスに紐づく未成年（子供）TAMABEN IDはまだありません。「TAMABEN ID 新規登録」からお子様のIDを作成できます。</p>';
                         } else {
                             managedListEl.innerHTML = minorEntries.map(acc => {
                                 const safeId = escapeHtml(encodeURIComponent(acc.tamaben_id));
