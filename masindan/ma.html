@@ -15,9 +15,10 @@
     }
     .likert-dot {
       border-radius: 9999px;
-      border-width: 2px;
+      border-width: 2.5px;
       border-style: solid;
-      transition: transform 0.14s ease, background-color 0.14s ease;
+      background-color: transparent;
+      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -28,51 +29,73 @@
       transform: scale(1.1);
     }
     .likert-dot[data-tone="agree"] {
-      border-color: var(--success);
-      color: var(--success);
+      border-color: var(--success, #33a474);
+      color: var(--success, #33a474);
     }
     .likert-dot[data-tone="agree"].selected {
-      background-color: var(--success);
-      color: var(--background);
+      background-color: var(--success, #33a474);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(51, 164, 116, 0.22);
     }
     .likert-dot[data-tone="neutral"] {
-      border-color: var(--muted-foreground);
-      color: var(--muted-foreground);
+      border-color: var(--muted-foreground, #9ca3af);
+      color: var(--muted-foreground, #9ca3af);
     }
     .likert-dot[data-tone="neutral"].selected {
-      background-color: var(--muted-foreground);
-      color: var(--background);
+      background-color: var(--muted-foreground, #6b7280);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.22);
     }
     .likert-dot[data-tone="disagree"] {
-      border-color: var(--primary);
-      color: var(--primary);
+      border-color: var(--chart-2, #88619a);
+      color: var(--chart-2, #88619a);
     }
     .likert-dot[data-tone="disagree"].selected {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
+      background-color: var(--chart-2, #88619a);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(136, 97, 154, 0.22);
     }
-    .dot-lg { width: 42px; height: 42px; }
-    .dot-md { width: 34px; height: 34px; }
+    .dot-lg { width: 44px; height: 44px; }
+    .dot-md { width: 36px; height: 36px; }
     .dot-sm { width: 28px; height: 28px; }
     .dot-xs { width: 22px; height: 22px; }
     @media (max-width: 480px) {
-      .dot-lg { width: 34px; height: 34px; }
-      .dot-md { width: 28px; height: 28px; }
-      .dot-sm { width: 24px; height: 24px; }
+      .dot-lg { width: 36px; height: 36px; }
+      .dot-md { width: 30px; height: 30px; }
+      .dot-sm { width: 25px; height: 25px; }
       .dot-xs { width: 20px; height: 20px; }
     }
     .q-row {
       transition: opacity 0.2s ease;
     }
     .q-row.answered {
-      opacity: 0.72;
+      opacity: 0.78;
     }
     .q-row.answered:hover {
       opacity: 1;
     }
+    .btn-primary-pill {
+      background-color: var(--primary, #33a474);
+      color: var(--primary-foreground, #ffffff);
+    }
+    .btn-secondary-pill {
+      background-color: var(--secondary, #f1f5f9);
+      color: var(--secondary-foreground, #1e293b);
+      border: 1px solid var(--border, #cbd5e1);
+    }
+    .progress-track {
+      background-color: var(--secondary, #e2e8f0);
+    }
+    .progress-fill {
+      background-color: var(--primary, #33a474);
+    }
+    .surface-card {
+      background-color: var(--card, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+    }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+<body class="antialiased min-h-screen" style="background-color: var(--background, #f8fafc); color: var(--foreground, #0f172a);">
   <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12 space-y-8">
 
     <!-- Minimal Header -->
@@ -82,21 +105,37 @@
 
     <!-- SCREEN 1: START -->
     <section id="screen-start" class="fade-in space-y-6">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 text-center space-y-6">
-        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-md mx-auto">
+      <!-- Cookie Resume Banner -->
+      <div id="resume-banner" class="hidden surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3" style="border-color: var(--primary, #33a474);">
+        <div class="text-center sm:text-left space-y-0.5">
+          <div class="text-sm font-bold">回答途中のデータが残っています</div>
+          <div id="resume-meta" class="text-xs" style="color: var(--muted-foreground, #64748b);"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-resume" type="button" class="btn-primary-pill px-5 py-2 rounded-full text-xs font-bold hover:opacity-90 transition cursor-pointer">
+            続きから再開
+          </button>
+          <button id="btn-discard-resume" type="button" class="btn-secondary-pill px-3.5 py-2 rounded-full text-xs transition cursor-pointer">
+            消す
+          </button>
+        </div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-sm">
+        <p class="text-sm leading-relaxed max-w-md mx-auto" style="color: var(--muted-foreground, #475569);">
           それぞれの文章が自分にどれくらい当てはまるか、7段階の丸から直感で選ぶだけ。全60問の思考データから毎回ランダムに出題し、あなたの<strong>「マ度」</strong>を精密に測定します。
         </p>
 
         <div class="flex flex-col sm:flex-row justify-center gap-3 pt-1">
-          <button id="btn-start-20" type="button" class="px-7 py-3.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm hover:opacity-90 transition cursor-pointer">
+          <button id="btn-start-20" type="button" class="btn-primary-pill px-7 py-3.5 rounded-full font-bold text-sm hover:opacity-90 transition cursor-pointer">
             診断をはじめる（20問）
           </button>
-          <button id="btn-start-10" type="button" class="px-6 py-3.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold text-sm hover:opacity-90 transition cursor-pointer">
+          <button id="btn-start-10" type="button" class="btn-secondary-pill px-6 py-3.5 rounded-full font-semibold text-sm hover:opacity-90 transition cursor-pointer">
             クイック診断（10問）
           </button>
         </div>
 
-        <div class="pt-4 border-t border-[var(--border)] grid grid-cols-3 gap-2 text-xs text-[var(--muted-foreground)]">
+        <div class="pt-4 grid grid-cols-3 gap-2 text-xs" style="border-top: 1px solid var(--border, #e2e8f0); color: var(--muted-foreground, #64748b);">
           <div>全60問からランダム出題</div>
           <div>6軸バランス分析</div>
           <div>ローカルAIアドバイス</div>
@@ -104,10 +143,10 @@
       </div>
 
       <!-- Minimal History -->
-      <div id="history-card" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+      <div id="history-card" class="hidden surface-card rounded-2xl p-5 space-y-3">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold text-[var(--muted-foreground)]">最近の診断記録</span>
-          <button id="btn-clear-history" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">クリア</button>
+          <span class="font-semibold" style="color: var(--muted-foreground, #64748b);">最近の診断記録</span>
+          <button id="btn-clear-history" type="button" class="cursor-pointer" style="color: var(--muted-foreground, #64748b);">クリア</button>
         </div>
         <div id="history-list" class="space-y-2 text-xs"></div>
       </div>
@@ -117,29 +156,29 @@
     <section id="screen-quiz" class="hidden fade-in space-y-6">
       <!-- Top Progress -->
       <div class="space-y-2">
-        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-          <span id="quiz-page-label">ページ 1 / 10</span>
-          <span id="quiz-percent" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">0%</span>
+        <div class="flex items-center justify-between text-xs" style="color: var(--muted-foreground, #64748b);">
+          <span id="quiz-page-label">ページ 1 / 4</span>
+          <span id="quiz-percent" class="font-mono tabular-nums font-bold" style="color: var(--foreground, #0f172a);">0%</span>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
-          <div id="quiz-progress" class="h-full bg-[var(--primary)] rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="progress-track w-full h-2 rounded-full overflow-hidden">
+          <div id="quiz-progress" class="progress-fill h-full rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Questions List -->
-      <div id="quiz-list" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl divide-y divide-[var(--border)]"></div>
+      <div id="quiz-list" class="surface-card rounded-2xl divide-y shadow-sm" style="border-color: var(--border, #e2e8f0);"></div>
 
       <!-- Page Navigation -->
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <button id="btn-prev-page" type="button" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
+          <button id="btn-prev-page" type="button" class="btn-secondary-pill px-5 py-2.5 rounded-full text-xs font-semibold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
             ← 戻る
           </button>
-          <button id="btn-quit-quiz" type="button" class="px-3 py-2.5 rounded-full text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+          <button id="btn-quit-quiz" type="button" class="px-3 py-2.5 rounded-full text-xs cursor-pointer" style="color: var(--muted-foreground, #64748b);">
             トップへ
           </button>
         </div>
-        <button id="btn-next-page" type="button" class="px-7 py-2.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-40 hover:opacity-90 transition cursor-pointer disabled:cursor-not-allowed">
+        <button id="btn-next-page" type="button" class="btn-primary-pill px-7 py-2.5 rounded-full text-xs font-bold disabled:opacity-40 hover:opacity-90 transition cursor-pointer disabled:cursor-not-allowed">
           次へ →
         </button>
       </div>
@@ -149,20 +188,23 @@
     <section id="screen-result" class="hidden fade-in space-y-6">
 
       <!-- Clean Hero -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 text-center space-y-4">
-        <div class="text-xs font-semibold uppercase tracking-widest text-[var(--muted-foreground)]" id="res-mode-label">Your Ma-Sync Result</div>
+      <div class="surface-card rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-widest" style="color: var(--muted-foreground, #64748b);" id="res-mode-label">Your Ma-Sync Result</div>
         <div class="space-y-1">
-          <div class="text-5xl sm:text-6xl font-extrabold font-mono tabular-nums text-[var(--primary)]" id="res-score">0%</div>
+          <div class="text-5xl sm:text-6xl font-extrabold font-mono tabular-nums" style="color: var(--primary, #33a474);" id="res-score">0%</div>
           <div id="res-rank" class="text-lg sm:text-xl font-bold"></div>
-          <div id="res-subtype" class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] mt-1"></div>
+          <div id="res-subtype" class="btn-secondary-pill inline-block text-xs font-medium px-3 py-1 rounded-full mt-1"></div>
         </div>
-        <p id="res-ma-comment" class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-lg mx-auto pt-2"></p>
+        <p id="res-ma-comment" class="text-sm leading-relaxed max-w-lg mx-auto pt-2" style="color: var(--muted-foreground, #475569);"></p>
 
-        <div class="flex justify-center gap-3 pt-2">
-          <button id="btn-copy" type="button" class="px-5 py-2.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+        <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+          <button id="btn-copy" type="button" class="btn-primary-pill px-5 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer">
             結果をコピー
           </button>
-          <button id="btn-retry" type="button" class="px-5 py-2.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          <button id="btn-copy-url" type="button" class="btn-secondary-pill px-5 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+            結果URLをコピー
+          </button>
+          <button id="btn-retry" type="button" class="btn-secondary-pill px-5 py-2.5 rounded-full text-xs font-medium hover:opacity-90 transition cursor-pointer">
             もう一度診断
           </button>
         </div>
@@ -373,6 +415,155 @@
       renderHistory();
     });
 
+    // =========================================================
+    // Cookieによる回答途中の保存・復元（フォールバック付き）
+    // =========================================================
+    const PROGRESS_COOKIE = 'ma_shindan_progress';
+
+    function setCookie(name, value, days) {
+      try {
+        const maxAge = days * 86400;
+        document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+      } catch {}
+    }
+
+    function getCookie(name) {
+      try {
+        const parts = document.cookie ? document.cookie.split('; ') : [];
+        for (const p of parts) {
+          const idx = p.indexOf('=');
+          if (idx > -1 && p.slice(0, idx) === name) {
+            return decodeURIComponent(p.slice(idx + 1));
+          }
+        }
+      } catch {}
+      return null;
+    }
+
+    function deleteCookie(name) {
+      try {
+        document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax`;
+      } catch {}
+    }
+
+    function saveProgressCookie() {
+      if (!activeStatements.length) return;
+      const qIndices = activeStatements.map(st => ALL_STATEMENTS.indexOf(st));
+      const payload = JSON.stringify({
+        m: currentModeCount,
+        p: currentPage,
+        q: qIndices,
+        a: answers
+      });
+      setCookie(PROGRESS_COOKIE, payload, 7);
+      try { localStorage.setItem(PROGRESS_COOKIE, payload); } catch {}
+    }
+
+    function loadProgressCookie() {
+      let raw = getCookie(PROGRESS_COOKIE);
+      if (!raw) {
+        try { raw = localStorage.getItem(PROGRESS_COOKIE); } catch {}
+      }
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data.q) || !Array.isArray(data.a) || data.q.length !== data.a.length || !data.q.length) return null;
+        const valid = data.q.every(i => Number.isInteger(i) && i >= 0 && i < ALL_STATEMENTS.length);
+        if (!valid) return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearProgressCookie() {
+      deleteCookie(PROGRESS_COOKIE);
+      try { localStorage.removeItem(PROGRESS_COOKIE); } catch {}
+      renderResumeBanner();
+    }
+
+    function renderResumeBanner() {
+      const saved = loadProgressCookie();
+      const banner = document.getElementById('resume-banner');
+      if (!saved) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const answeredCount = saved.a.filter(v => v !== null).length;
+      document.getElementById('resume-meta').textContent = `${saved.q.length}問診断 · ${answeredCount} / ${saved.q.length}問 回答済み`;
+      banner.classList.remove('hidden');
+    }
+
+    function resumeFromCookie() {
+      const saved = loadProgressCookie();
+      if (!saved) return;
+      clearResultFromUrl();
+      currentModeCount = saved.m || saved.q.length;
+      activeStatements = saved.q.map(i => ALL_STATEMENTS[i]);
+      answers = saved.a.slice();
+      currentPage = Math.min(saved.p || 0, Math.ceil(activeStatements.length / PER_PAGE) - 1);
+      renderQuizPage();
+      showScreen(screenQuiz);
+    }
+
+    // =========================================================
+    // 診断結果のURL保存・復元（?r=... / #r=... 両対応）
+    // =========================================================
+    function encodeResultParam(modeCount, userVec) {
+      const vals = AXES.map(a => Math.min(100, Math.max(0, Math.round(userVec[a.key]))));
+      return `${modeCount}-${vals.join('-')}`;
+    }
+
+    function parseResultParam(param) {
+      if (!param) return null;
+      const parts = param.split('-').map(n => Number(n));
+      if (parts.length !== AXES.length + 1 || parts.some(n => !Number.isFinite(n))) return null;
+      const modeCount = parts[0];
+      const userVec = {};
+      AXES.forEach((a, i) => {
+        userVec[a.key] = Math.min(100, Math.max(0, Math.round(parts[i + 1])));
+      });
+      return { modeCount, userVec };
+    }
+
+    function writeResultToUrl(modeCount, userVec) {
+      const code = encodeResultParam(modeCount, userVec);
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('r', code);
+        window.history.replaceState(null, '', url.toString());
+      } catch {
+        try { window.location.hash = `r=${code}`; } catch {}
+      }
+    }
+
+    function clearResultFromUrl() {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('r')) {
+          url.searchParams.delete('r');
+          window.history.replaceState(null, '', url.toString());
+        }
+        if (window.location.hash.startsWith('#r=')) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch {
+        try { if (window.location.hash.startsWith('#r=')) window.location.hash = ''; } catch {}
+      }
+    }
+
+    function readResultFromUrl() {
+      try {
+        const url = new URL(window.location.href);
+        const qParam = url.searchParams.get('r');
+        if (qParam) return parseResultParam(qParam);
+      } catch {}
+      if (window.location.hash && window.location.hash.startsWith('#r=')) {
+        return parseResultParam(window.location.hash.slice(3));
+      }
+      return null;
+    }
+
     function shuffleArray(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
@@ -382,13 +573,13 @@
       return a;
     }
 
-    // Start Quiz (50問プールから軸バランスを保ちつつランダム出題＆シャッフル)
+    // Start Quiz (60問プールから軸バランスを保ちつつランダム出題＆シャッフル)
     function startQuiz(targetCount) {
+      clearResultFromUrl();
       currentModeCount = targetCount;
       if (targetCount >= ALL_STATEMENTS.length) {
         activeStatements = shuffleArray(ALL_STATEMENTS);
       } else {
-        // 各軸から最低1〜2問は必ず入るようバランス良くランダム抽出
         const byAxis = {};
         AXES.forEach(a => { byAxis[a.key] = shuffleArray(ALL_STATEMENTS.filter(s => s.axis === a.key)); });
         const picked = [];
@@ -412,13 +603,20 @@
 
       answers = new Array(activeStatements.length).fill(null);
       currentPage = 0;
+      saveProgressCookie();
       renderQuizPage();
       showScreen(screenQuiz);
     }
 
     document.getElementById('btn-start-20').addEventListener('click', () => startQuiz(20));
     document.getElementById('btn-start-10').addEventListener('click', () => startQuiz(10));
-    document.getElementById('btn-quit-quiz').addEventListener('click', () => showScreen(screenStart));
+    document.getElementById('btn-resume').addEventListener('click', resumeFromCookie);
+    document.getElementById('btn-discard-resume').addEventListener('click', clearProgressCookie);
+    document.getElementById('btn-quit-quiz').addEventListener('click', () => {
+      saveProgressCookie();
+      renderResumeBanner();
+      showScreen(screenStart);
+    });
 
     // Render 5 questions per page (MBTI layout)
     function renderQuizPage() {
@@ -459,13 +657,13 @@
             <span class="text-xs font-mono text-[var(--muted-foreground)] mr-1.5">Q${i + 1}.</span>${st.text}
           </p>
           <div class="flex items-center justify-center gap-2 sm:gap-4">
-            <span class="text-xs font-semibold shrink-0 hidden sm:inline" style="color: var(--success)">そう思う</span>
+            <span class="text-xs font-semibold shrink-0 hidden sm:inline" style="color: var(--success, #33a474)">そう思う</span>
             <div class="flex items-center justify-center gap-2 sm:gap-3">${dotsHtml}</div>
-            <span class="text-xs font-semibold shrink-0 hidden sm:inline" style="color: var(--primary)">そう思わない</span>
+            <span class="text-xs font-semibold shrink-0 hidden sm:inline" style="color: var(--chart-2, #88619a)">そう思わない</span>
           </div>
           <div class="flex items-center justify-between text-xs font-semibold sm:hidden px-1">
-            <span style="color: var(--success)">そう思う</span>
-            <span style="color: var(--primary)">そう思わない</span>
+            <span style="color: var(--success, #33a474)">そう思う</span>
+            <span style="color: var(--chart-2, #88619a)">そう思わない</span>
           </div>
         `;
         listEl.appendChild(row);
@@ -476,6 +674,7 @@
           const qIdx = Number(btn.dataset.q);
           const val = Number(btn.dataset.val);
           answers[qIdx] = val;
+          saveProgressCookie();
           updateRowUI(qIdx);
           updateProgress();
         });
@@ -515,6 +714,7 @@
     document.getElementById('btn-prev-page').addEventListener('click', () => {
       if (currentPage > 0) {
         currentPage--;
+        saveProgressCookie();
         renderQuizPage();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -524,6 +724,7 @@
       const totalPages = Math.ceil(activeStatements.length / PER_PAGE);
       if (currentPage < totalPages - 1) {
         currentPage++;
+        saveProgressCookie();
         renderQuizPage();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -548,12 +749,20 @@
       });
 
       const userVec = {};
+      AXES.forEach(a => {
+        userVec[a.key] = counts[a.key] > 0 ? Math.round(sums[a.key] / counts[a.key]) : 50;
+      });
+
+      clearProgressCookie();
+      renderResultFromVec(userVec, activeStatements.length, { saveToHistory: true, updateUrl: true });
+    }
+
+    function renderResultFromVec(userVec, modeCount, { saveToHistory = false, updateUrl = false } = {}) {
       const axisMatch = {};
       let dot = 0, normU = 0, normM = 0, distSqSum = 0;
 
       AXES.forEach(a => {
-        const uVal = counts[a.key] > 0 ? Math.round(sums[a.key] / counts[a.key]) : 50;
-        userVec[a.key] = uVal;
+        const uVal = userVec[a.key];
         const effectiveDiff = a.ceiling
           ? (uVal >= a.maTarget ? 0 : (a.maTarget - uVal))
           : Math.max(0, Math.abs(uVal - a.maTarget) - 18);
@@ -628,9 +837,10 @@
         adviceList.push('人との交流から元気を得られるタイプ。マ本人のような返信が遅い相手でも、嫌われたわけではなく単にマイペースなだけと捉えると楽です。');
       }
 
-      const modeLabel = `${activeStatements.length}問診断`;
-      lastResult = { maPercent, rank, subtype, maComment, summary, adviceList, userVec, axisMatch, topSim, topGap, modeLabel };
-      saveHistory({ maPercent, rank, modeLabel });
+      const modeLabel = `${modeCount}問診断`;
+      lastResult = { maPercent, rank, subtype, maComment, summary, adviceList, userVec, axisMatch, topSim, topGap, modeLabel, modeCount };
+      if (saveToHistory) saveHistory({ maPercent, rank, modeLabel });
+      if (updateUrl) writeResultToUrl(modeCount, userVec);
 
       document.getElementById('res-mode-label').textContent = `Your Ma-Sync Result · ${modeLabel}`;
       document.getElementById('res-score').textContent = `${maPercent}%`;
@@ -660,10 +870,10 @@
                 <span class="font-mono tabular-nums">${rightPct}%</span> ${a.right}
               </span>
             </div>
-            <div class="relative w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div class="progress-track relative w-full h-2.5 rounded-full overflow-hidden">
               <div
                 class="h-full rounded-full transition-all duration-500"
-                style="width: ${leftPct}%; background: ${leftDominant ? 'var(--primary)' : 'var(--muted-foreground)'}"
+                style="width: ${leftPct}%; background: ${leftDominant ? 'var(--primary, #33a474)' : 'var(--chart-2, #88619a)'}"
               ></div>
             </div>
           </div>
@@ -772,7 +982,37 @@
       }
     });
 
-    document.getElementById('btn-retry').addEventListener('click', () => showScreen(screenStart));
+    document.getElementById('btn-copy-url').addEventListener('click', async () => {
+      if (!lastResult) return;
+      writeResultToUrl(lastResult.modeCount, lastResult.userVec);
+      const urlText = window.location.href;
+      try {
+        await navigator.clipboard.writeText(urlText);
+        const btn = document.getElementById('btn-copy-url');
+        btn.textContent = 'URLコピー完了！';
+        setTimeout(() => { btn.textContent = '結果URLをコピー'; }, 1800);
+      } catch {
+        alert(urlText);
+      }
+    });
+
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      clearResultFromUrl();
+      renderResumeBanner();
+      showScreen(screenStart);
+    });
+
+    // =========================================================
+    // 初期化：URLに結果があれば復元、なければCookieの途中データをチェック
+    // =========================================================
+    (function initApp() {
+      const fromUrl = readResultFromUrl();
+      if (fromUrl) {
+        renderResultFromVec(fromUrl.userVec, fromUrl.modeCount, { saveToHistory: false, updateUrl: false });
+      } else {
+        renderResumeBanner();
+      }
+    })();
   </script>
 </body>
 </html>
