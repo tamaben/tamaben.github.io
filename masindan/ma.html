@@ -198,7 +198,10 @@
         <p id="res-ma-comment" class="text-sm leading-relaxed max-w-lg mx-auto pt-2" style="color: var(--muted-foreground, #475569);"></p>
 
         <div class="flex flex-wrap justify-center gap-2.5 pt-2">
-          <button id="btn-copy" type="button" class="btn-primary-pill px-5 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          <button id="btn-save-img" type="button" class="btn-primary-pill px-5 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+            画像で保存
+          </button>
+          <button id="btn-copy" type="button" class="btn-secondary-pill px-5 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer">
             結果をコピー
           </button>
           <button id="btn-copy-url" type="button" class="btn-secondary-pill px-5 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer">
@@ -207,6 +210,15 @@
           <button id="btn-retry" type="button" class="btn-secondary-pill px-5 py-2.5 rounded-full text-xs font-medium hover:opacity-90 transition cursor-pointer">
             もう一度診断
           </button>
+        </div>
+
+        <!-- Generated Image Preview (helpful on iOS/mobile long-press save) -->
+        <div id="img-preview-box" class="hidden pt-4 space-y-2.5 fade-in" style="border-top: 1px solid var(--border, #e2e8f0);">
+          <div class="flex items-center justify-between text-xs" style="color: var(--muted-foreground, #64748b);">
+            <span>保存用画像を作成しました（スマホは長押しでも保存できます）</span>
+            <button id="btn-close-preview" type="button" class="cursor-pointer underline">閉じる</button>
+          </div>
+          <img id="img-preview" alt="マ診断 結果画像" class="w-full max-w-sm mx-auto rounded-xl border shadow-sm" style="border-color: var(--border, #e2e8f0);" />
         </div>
       </div>
 
@@ -398,15 +410,40 @@
       const wrap = document.getElementById('history-list');
       if (!list.length) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
-      wrap.innerHTML = list.map(item => `
-        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[var(--border)] last:border-0">
-          <div class="truncate">
-            <span class="font-semibold">${escapeHtml(item.rank)}</span>
-            <span class="text-[var(--muted-foreground)] ml-1.5">(${item.modeLabel})</span>
-          </div>
-          <span class="font-mono tabular-nums font-bold text-[var(--primary)] shrink-0">${item.maPercent}%</span>
-        </div>
-      `).join('');
+      wrap.innerHTML = list.map((item, idx) => {
+        const hasDetail = item && item.userVec && typeof item.userVec === 'object';
+        const dateStr = item.date ? ` · ${escapeHtml(item.date)}` : '';
+        return `
+          <button
+            type="button"
+            data-hidx="${idx}"
+            ${hasDetail ? '' : 'disabled'}
+            class="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition ${
+              hasDetail ? 'hover:opacity-80 cursor-pointer' : 'opacity-65 cursor-default'
+            }"
+            style="background-color: var(--background, #f8fafc); border: 1px solid var(--border, #e2e8f0);"
+          >
+            <div class="min-w-0 truncate">
+              <div class="font-semibold truncate">${escapeHtml(item.rank)}</div>
+              <div class="text-[11px] truncate" style="color: var(--muted-foreground, #64748b);">${escapeHtml(item.modeLabel)}${dateStr}${hasDetail ? ' · タップで詳細を見る' : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-mono tabular-nums font-bold text-sm" style="color: var(--primary, #33a474);">${item.maPercent}%</span>
+              ${hasDetail ? '<span style="color: var(--muted-foreground, #64748b);">›</span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('button[data-hidx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.hidx);
+          const item = loadHistory()[idx];
+          if (item && item.userVec) {
+            renderResultFromVec(item.userVec, item.modeCount || 20, { saveToHistory: false, updateUrl: true });
+          }
+        });
+      });
     }
     renderHistory();
 
@@ -838,9 +875,12 @@
       }
 
       const modeLabel = `${modeCount}問診断`;
-      lastResult = { maPercent, rank, subtype, maComment, summary, adviceList, userVec, axisMatch, topSim, topGap, modeLabel, modeCount };
-      if (saveToHistory) saveHistory({ maPercent, rank, modeLabel });
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      lastResult = { maPercent, rank, subtype, maComment, summary, adviceList, userVec, axisMatch, topSim, topGap, modeLabel, modeCount, dateStr };
+      if (saveToHistory) saveHistory({ maPercent, rank, modeLabel, modeCount, userVec: { ...userVec }, date: dateStr });
       if (updateUrl) writeResultToUrl(modeCount, userVec);
+      document.getElementById('img-preview-box').classList.add('hidden');
 
       document.getElementById('res-mode-label').textContent = `Your Ma-Sync Result · ${modeLabel}`;
       document.getElementById('res-score').textContent = `${maPercent}%`;
@@ -994,6 +1034,186 @@
       } catch {
         alert(urlText);
       }
+    });
+
+    // =========================================================
+    // 診断結果の画像生成・保存（Canvas PNG・完全ローカル）
+    // =========================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapJapaneseText(ctx, text, maxWidth) {
+      const lines = [];
+      let line = '';
+      for (const ch of text) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function buildResultImageDataUrl(res) {
+      const W = 900;
+      const H = 1140;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const cs = getComputedStyle(document.documentElement);
+      const pick = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+      const bg = pick('--background', '#f8fafc');
+      const cardBg = pick('--card', '#ffffff');
+      const border = pick('--border', '#e2e8f0');
+      const fg = pick('--foreground', '#0f172a');
+      const muted = pick('--muted-foreground', '#64748b');
+      const primary = pick('--primary', '#33a474');
+      const secondary = pick('--secondary', '#e2e8f0');
+      const alt = pick('--chart-2', '#88619a');
+      const fontSans = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif';
+
+      // Background
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Card
+      drawRoundRect(ctx, 44, 44, W - 88, H - 88, 32);
+      ctx.fillStyle = cardBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = muted;
+      ctx.font = `600 22px ${fontSans}`;
+      ctx.fillText(`マ診断 · ${res.modeLabel}`, W / 2, 114);
+
+      // Score
+      ctx.fillStyle = primary;
+      ctx.font = `800 124px ${fontSans}`;
+      ctx.fillText(`${res.maPercent}%`, W / 2, 246);
+
+      // Rank
+      ctx.fillStyle = fg;
+      ctx.font = `700 32px ${fontSans}`;
+      ctx.fillText(res.rank, W / 2, 304);
+
+      // Subtype Pill
+      ctx.font = `600 22px ${fontSans}`;
+      const pillW = Math.min(W - 160, ctx.measureText(res.subtype).width + 52);
+      drawRoundRect(ctx, (W - pillW) / 2, 328, pillW, 46, 23);
+      ctx.fillStyle = secondary;
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.fillText(res.subtype, W / 2, 359);
+
+      // Comment (wrapped)
+      ctx.fillStyle = muted;
+      ctx.font = `500 23px ${fontSans}`;
+      const commentLines = wrapJapaneseText(ctx, res.maComment, W - 180).slice(0, 3);
+      commentLines.forEach((ln, idx) => {
+        ctx.fillText(ln, W / 2, 424 + idx * 34);
+      });
+
+      // Divider
+      const divY = 532;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(96, divY);
+      ctx.lineTo(W - 96, divY);
+      ctx.stroke();
+
+      // Section label
+      ctx.textAlign = 'left';
+      ctx.fillStyle = fg;
+      ctx.font = `700 24px ${fontSans}`;
+      ctx.fillText('6つの思考バランス', 96, divY + 46);
+
+      // 6 Bipolar Trait Bars
+      const barX = 96;
+      const barW = W - 192;
+      const barH = 18;
+      AXES.forEach((a, i) => {
+        const y = divY + 96 + i * 76;
+        const leftPct = res.userVec[a.key];
+        const rightPct = 100 - leftPct;
+        const leftDom = leftPct >= 50;
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = leftDom ? fg : muted;
+        ctx.font = `${leftDom ? '700' : '500'} 21px ${fontSans}`;
+        ctx.fillText(`${a.left} ${leftPct}%`, barX, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = !leftDom ? fg : muted;
+        ctx.font = `${!leftDom ? '700' : '500'} 21px ${fontSans}`;
+        ctx.fillText(`${rightPct}% ${a.right}`, barX + barW, y);
+
+        // Track
+        drawRoundRect(ctx, barX, y + 14, barW, barH, 9);
+        ctx.fillStyle = secondary;
+        ctx.fill();
+
+        // Fill
+        const fillW = Math.max(14, Math.round((barW * leftPct) / 100));
+        drawRoundRect(ctx, barX, y + 14, fillW, barH, 9);
+        ctx.fillStyle = leftDom ? primary : alt;
+        ctx.fill();
+      });
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = muted;
+      ctx.font = `500 18px ${fontSans}`;
+      ctx.fillText(`マ診断 結果カード · ${res.dateStr || ''}`, W / 2, H - 72);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    document.getElementById('btn-save-img').addEventListener('click', () => {
+      if (!lastResult) return;
+      const dataUrl = buildResultImageDataUrl(lastResult);
+
+      // Show inline preview so mobile/iOS users can also long-press save
+      const previewImg = document.getElementById('img-preview');
+      const previewBox = document.getElementById('img-preview-box');
+      previewImg.src = dataUrl;
+      previewBox.classList.remove('hidden');
+
+      // Trigger PNG download
+      try {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `ma-shindan-${lastResult.maPercent}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch {}
+
+      const btn = document.getElementById('btn-save-img');
+      btn.textContent = '画像を保存しました！';
+      setTimeout(() => { btn.textContent = '画像で保存'; }, 1800);
+    });
+
+    document.getElementById('btn-close-preview').addEventListener('click', () => {
+      document.getElementById('img-preview-box').classList.add('hidden');
     });
 
     document.getElementById('btn-retry').addEventListener('click', () => {
