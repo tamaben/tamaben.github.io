@@ -123,6 +123,9 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
                 </button>
                 <div class="h-5 w-px bg-slate-200 mx-1"></div>
+                <button type="button" onclick="openPageThumbnails()" title="ページ一覧" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                    一覧
+                </button>
                 <button type="button" onclick="stepPage(-1)" class="px-2 py-1 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-700">前</button>
                 <span id="tn-page-indicator" class="text-xs font-mono font-bold text-slate-700 px-1">1 / 1</span>
                 <button type="button" onclick="stepPage(1)" class="px-2 py-1 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-700">次</button>
@@ -149,6 +152,10 @@
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.5 2.7c.8-.8 2-.8 2.8 0L21 7.4c.8.8.8 2 0 2.8L11 20"/></svg>
                     <span>消しゴム</span>
                 </button>
+                <button type="button" data-tool="lasso" onclick="setTool('lasso')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><ellipse cx="12" cy="11" rx="8" ry="6"/><path d="M12 17v4"/></svg>
+                    <span>なげなわ</span>
+                </button>
                 <button type="button" data-tool="shape" onclick="setTool('shape')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="10" rx="1.5"/><circle cx="16.5" cy="16.5" r="4.5"/></svg>
                     <span>図形</span>
@@ -160,6 +167,10 @@
                 <button type="button" data-tool="laser" onclick="setTool('laser')" class="tn-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
                     <span>レーザー</span>
+                </button>
+                <button type="button" id="tn-readonly-btn" onclick="toggleReadOnlyMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>閲覧</span>
                 </button>
             </div>
 
@@ -351,6 +362,20 @@
                     <button type="button" onclick="saveNotebookModal()" class="px-4 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-black">保存する</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. Goodnotes風 ページ一覧サムネイルモーダル ==================== -->
+    <div id="tn-thumbs-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closePageThumbnails()">
+        <div class="w-full max-w-4xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="text-sm font-black text-slate-900">ページ一覧</div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="addNewPage(); openPageThumbnails();" class="px-3 py-1.5 rounded-xl bg-[#0EA5E9] text-white text-xs font-bold">＋ ページ追加</button>
+                    <button type="button" onclick="closePageThumbnails()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">閉じる</button>
+                </div>
+            </div>
+            <div id="tn-thumbs-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 bg-slate-100"></div>
         </div>
     </div>
 
@@ -688,10 +713,10 @@
                     ctx.globalCompositeOperation = 'destination-out';
                     ctx.lineWidth = st.width * 5;
                 } else if (st.tool === 'highlighter') {
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.globalAlpha = 0.35;
+                    ctx.globalCompositeOperation = 'multiply';
+                    ctx.globalAlpha = 0.36;
                     ctx.strokeStyle = st.color === '#0f172a' ? '#facc15' : st.color;
-                    ctx.lineWidth = st.width * 4.5;
+                    ctx.lineWidth = st.width * 4.8;
                 } else {
                     ctx.globalCompositeOperation = 'source-over';
                     ctx.strokeStyle = st.color;
@@ -700,17 +725,41 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
-                if (st.tool === 'shape' && st.points.length >= 2) {
+                if (st.shapeType === 'circle' && st.points.length >= 2) {
+                    const p0 = st.points[0], p1 = st.points[st.points.length - 1];
+                    const cx = (p0.x + p1.x) / 2, cy = (p0.y + p1.y) / 2;
+                    const rx = Math.max(4, Math.abs(p1.x - p0.x) / 2);
+                    const ry = Math.max(4, Math.abs(p1.y - p0.y) / 2);
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if ((st.tool === 'shape' || st.shapeType === 'rect') && st.points.length >= 2) {
                     const p0 = st.points[0];
                     const p1 = st.points[st.points.length - 1];
                     ctx.beginPath();
                     ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+                } else if (st.shapeType === 'line' && st.points.length >= 2) {
+                    const p0 = st.points[0], p1 = st.points[st.points.length - 1];
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    ctx.lineTo(p1.x, p1.y);
+                    ctx.stroke();
+                } else if (st.points.length === 1) {
+                    ctx.fillStyle = ctx.strokeStyle;
+                    ctx.beginPath();
+                    ctx.arc(st.points[0].x, st.points[0].y, Math.max(1.2, ctx.lineWidth / 2), 0, Math.PI * 2);
+                    ctx.fill();
                 } else {
+                    // Goodnotes風の滑らかな2次ベジェ補間
                     ctx.beginPath();
                     ctx.moveTo(st.points[0].x, st.points[0].y);
-                    for (let i = 1; i < st.points.length; i++) {
-                        ctx.lineTo(st.points[i].x, st.points[i].y);
+                    for (let i = 1; i < st.points.length - 1; i++) {
+                        const midX = (st.points[i].x + st.points[i + 1].x) / 2;
+                        const midY = (st.points[i].y + st.points[i + 1].y) / 2;
+                        ctx.quadraticCurveTo(st.points[i].x, st.points[i].y, midX, midY);
                     }
+                    const last = st.points[st.points.length - 1];
+                    ctx.lineTo(last.x, last.y);
                     ctx.stroke();
                 }
                 ctx.restore();
@@ -1218,6 +1267,63 @@
                 }
             }
 
+            // ==================== Goodnotes 完全操作感エンジン ====================
+            let readOnlyMode = false;
+            let activePointers = new Map();
+            let penActive = false;
+            let holdSnapTimer = null;
+            let holdLastPt = null;
+            let pinchStartDist = 0;
+            let pinchStartZoom = 1.0;
+            let multiTouchTapMax = 0;
+            let multiTouchStartTime = 0;
+            let multiTouchMoved = false;
+
+            // なげなわ選択状態
+            let lassoPoints = [];
+            let selectedStrokeIndices = [];
+            let selectionBox = null;
+            let draggingSelection = false;
+            let dragLastPt = null;
+
+            window.toggleReadOnlyMode = function() {
+                readOnlyMode = !readOnlyMode;
+                const btn = document.getElementById('tn-readonly-btn');
+                if (btn) {
+                    btn.className = readOnlyMode
+                        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#0EA5E9] text-white shadow-sm inline-flex items-center gap-1'
+                        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white inline-flex items-center gap-1';
+                }
+                drawCanvas.style.touchAction = readOnlyMode ? 'pan-x pan-y pinch-zoom' : 'none';
+                drawCanvas.style.cursor = readOnlyMode ? 'grab' : 'crosshair';
+            };
+
+            window.openPageThumbnails = function() {
+                const modal = document.getElementById('tn-thumbs-modal');
+                const grid = document.getElementById('tn-thumbs-grid');
+                if (!modal || !grid) return;
+                const nb = getActiveNotebook();
+                grid.innerHTML = nb.pages.map((pg, idx) => `
+                    <div class="bg-white rounded-2xl border-2 ${idx === activePageIdx ? 'border-[#0EA5E9]' : 'border-slate-200'} p-2.5 flex flex-col gap-2">
+                        <button type="button" onclick="activePageIdx=${idx}; closePageThumbnails(); renderCurrentPage();" class="w-full aspect-[3/4] rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-1 overflow-hidden">
+                            ${pg.scanDataUrl
+                                ? `<img src="${pg.scanDataUrl}" class="w-full h-full object-cover" alt="P.${idx + 1}" />`
+                                : `<span class="text-xs font-bold text-slate-500">${PAPER_LABELS[pg.template] || '方眼'}</span><span class="text-[11px] font-mono text-slate-400">${(pg.strokes || []).length} 画</span>`}
+                        </button>
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="font-mono text-slate-700">${idx + 1} ページ</span>
+                            ${nb.pages.length > 1 ? `<button type="button" onclick="activePageIdx=${idx}; deleteCurrentPage(); openPageThumbnails();" class="text-[11px] text-rose-600 hover:underline">削除</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                modal.classList.remove('hidden');
+            };
+
+            window.closePageThumbnails = function() {
+                const modal = document.getElementById('tn-thumbs-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
             function getPt(e) {
                 const r = drawCanvas.getBoundingClientRect();
                 return {
@@ -1226,8 +1332,117 @@
                 };
             }
 
+            function clearHoldSnap() {
+                if (holdSnapTimer) {
+                    clearTimeout(holdSnapTimer);
+                    holdSnapTimer = null;
+                }
+            }
+
+            function detectAndSnapShape(stroke) {
+                const pts = stroke.points || [];
+                if (pts.length < 6) return false;
+                const p0 = pts[0], p1 = pts[pts.length - 1];
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, len = 0;
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    if (p.x < minX) minX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y > maxY) maxY = p.y;
+                    if (i > 0) len += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+                }
+                const direct = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+                const diag = Math.hypot(maxX - minX, maxY - minY);
+                if (direct > 25 && len / direct < 1.15) {
+                    stroke.shapeType = 'line';
+                    stroke.points = [p0, p1];
+                    return true;
+                }
+                if (direct < Math.max(45, diag * 0.38) && diag > 35) {
+                    stroke.shapeType = 'circle';
+                    stroke.points = [{ x: minX, y: minY }, { x: maxX, y: maxY }];
+                    return true;
+                }
+                return false;
+            }
+
+            function pointInPolygon(pt, poly) {
+                let inside = false;
+                for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                    const xi = poly[i].x, yi = poly[i].y;
+                    const xj = poly[j].x, yj = poly[j].y;
+                    const intersect = ((yi > pt.y) !== (yj > pt.y)) && (pt.x < (xj - xi) * (pt.y - yi) / ((yj - yi) || 1e-9) + xi);
+                    if (intersect) inside = !inside;
+                }
+                return inside;
+            }
+
+            function drawLassoOverlay() {
+                fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+                if (lassoPoints.length >= 2) {
+                    fxCtx.save();
+                    fxCtx.strokeStyle = '#0EA5E9';
+                    fxCtx.lineWidth = 2.5;
+                    fxCtx.setLineDash([8, 6]);
+                    fxCtx.beginPath();
+                    fxCtx.moveTo(lassoPoints[0].x, lassoPoints[0].y);
+                    lassoPoints.slice(1).forEach(p => fxCtx.lineTo(p.x, p.y));
+                    fxCtx.stroke();
+                    fxCtx.restore();
+                }
+                if (selectionBox) {
+                    fxCtx.save();
+                    fxCtx.strokeStyle = '#0EA5E9';
+                    fxCtx.fillStyle = 'rgba(14, 165, 233, 0.08)';
+                    fxCtx.lineWidth = 2;
+                    fxCtx.setLineDash([6, 4]);
+                    const w = selectionBox.maxX - selectionBox.minX;
+                    const h = selectionBox.maxY - selectionBox.minY;
+                    fxCtx.fillRect(selectionBox.minX, selectionBox.minY, w, h);
+                    fxCtx.strokeRect(selectionBox.minX, selectionBox.minY, w, h);
+                    fxCtx.restore();
+                }
+            }
+
+            function eraseStrokesNearPoint(pt) {
+                const page = getActivePage();
+                const threshold = Math.max(16, currentWidth * 4.5);
+                const beforeLen = page.strokes.length;
+                page.strokes = page.strokes.filter(st => {
+                    return !(st.points || []).some(p => Math.hypot(p.x - pt.x, p.y - pt.y) <= threshold);
+                });
+                if (page.strokes.length !== beforeLen) {
+                    saveNotebooks();
+                    renderStrokesAndTexts();
+                }
+            }
+
             drawCanvas.addEventListener('pointerdown', (e) => {
+                if (readOnlyMode) return;
+                // パームリジェクション：ペン使用中はタッチを無視
+                if (e.pointerType === 'pen') penActive = true;
+                else if (e.pointerType === 'touch' && penActive) return;
+
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+                if (activePointers.size >= 2) {
+                    // 2本指/3本指ジェスチャー（ピンチズーム ＆ 2本指Undo / 3本指Redo）
+                    isDrawing = false;
+                    activeStroke = null;
+                    clearHoldSnap();
+                    multiTouchTapMax = Math.max(multiTouchTapMax, activePointers.size);
+                    multiTouchStartTime = Date.now();
+                    multiTouchMoved = false;
+                    if (activePointers.size === 2) {
+                        const pts = Array.from(activePointers.values());
+                        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                        pinchStartZoom = zoomScale;
+                    }
+                    return;
+                }
+
                 const pt = getPt(e);
+
                 if (currentTool === 'text') {
                     const text = prompt('ノートに挿入するテキストを入力してください');
                     if (text) {
@@ -1239,14 +1454,89 @@
                     }
                     return;
                 }
+
+                if (currentTool === 'lasso') {
+                    if (selectionBox && pt.x >= selectionBox.minX && pt.x <= selectionBox.maxX && pt.y >= selectionBox.minY && pt.y <= selectionBox.maxY) {
+                        draggingSelection = true;
+                        dragLastPt = pt;
+                        drawCanvas.setPointerCapture(e.pointerId);
+                        return;
+                    }
+                    selectedStrokeIndices = [];
+                    selectionBox = null;
+                    lassoPoints = [pt];
+                    isDrawing = true;
+                    drawCanvas.setPointerCapture(e.pointerId);
+                    drawLassoOverlay();
+                    return;
+                }
+
+                if (currentTool === 'eraser') {
+                    isDrawing = true;
+                    drawCanvas.setPointerCapture(e.pointerId);
+                    eraseStrokesNearPoint(pt);
+                    return;
+                }
+
                 isDrawing = true;
                 drawCanvas.setPointerCapture(e.pointerId);
                 activeStroke = { tool: currentTool, color: currentColor, width: currentWidth, points: [pt] };
+                holdLastPt = pt;
             });
 
             drawCanvas.addEventListener('pointermove', (e) => {
-                if (!isDrawing || !activeStroke) return;
+                if (readOnlyMode) return;
+                if (e.pointerType === 'touch' && penActive) return;
+
+                if (activePointers.has(e.pointerId)) {
+                    const prev = activePointers.get(e.pointerId);
+                    if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 10) multiTouchMoved = true;
+                    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+                }
+
+                if (activePointers.size === 2 && pinchStartDist > 10) {
+                    const pts = Array.from(activePointers.values());
+                    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                    const nextZoom = Math.max(0.6, Math.min(2.4, Number((pinchStartZoom * (dist / pinchStartDist)).toFixed(2))));
+                    zoomScale = nextZoom;
+                    document.getElementById('tn-paper-stage').style.transform = `scale(${zoomScale})`;
+                    document.getElementById('tn-zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
+                    return;
+                }
+
                 const pt = getPt(e);
+
+                if (draggingSelection && selectedStrokeIndices.length > 0 && dragLastPt) {
+                    const dx = pt.x - dragLastPt.x;
+                    const dy = pt.y - dragLastPt.y;
+                    dragLastPt = pt;
+                    const page = getActivePage();
+                    selectedStrokeIndices.forEach(idx => {
+                        const st = page.strokes[idx];
+                        if (st && st.points) st.points.forEach(p => { p.x += dx; p.y += dy; });
+                    });
+                    if (selectionBox) {
+                        selectionBox.minX += dx; selectionBox.maxX += dx;
+                        selectionBox.minY += dy; selectionBox.maxY += dy;
+                    }
+                    renderStrokesAndTexts();
+                    drawLassoOverlay();
+                    return;
+                }
+
+                if (!isDrawing) return;
+
+                if (currentTool === 'lasso') {
+                    lassoPoints.push(pt);
+                    drawLassoOverlay();
+                    return;
+                }
+
+                if (currentTool === 'eraser') {
+                    eraseStrokesNearPoint(pt);
+                    return;
+                }
+
                 if (currentTool === 'laser') {
                     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
                     fxCtx.fillStyle = '#ef4444';
@@ -1255,31 +1545,92 @@
                     fxCtx.fill();
                     return;
                 }
+
+                if (!activeStroke) return;
                 activeStroke.points.push(pt);
-                if (currentTool === 'shape') {
-                    renderStrokesAndTexts();
-                    drawOneStroke(drawCtx, activeStroke);
-                } else {
-                    const pts = activeStroke.points;
-                    const prev = pts[pts.length - 2];
-                    drawOneStroke(drawCtx, { ...activeStroke, points: [prev, pt] });
+                renderStrokesAndTexts();
+                drawOneStroke(drawCtx, activeStroke);
+
+                // Goodnotes神機能：長押しで直線・円にスナップ
+                if ((currentTool === 'pen' || currentTool === 'highlighter') && holdLastPt) {
+                    if (Math.hypot(pt.x - holdLastPt.x, pt.y - holdLastPt.y) > 9) {
+                        holdLastPt = pt;
+                        clearHoldSnap();
+                        holdSnapTimer = setTimeout(() => {
+                            if (isDrawing && activeStroke && detectAndSnapShape(activeStroke)) {
+                                renderStrokesAndTexts();
+                                drawOneStroke(drawCtx, activeStroke);
+                            }
+                        }, 460);
+                    }
                 }
             });
 
             ['pointerup', 'pointercancel'].forEach(ev => {
-                drawCanvas.addEventListener(ev, () => {
+                drawCanvas.addEventListener(ev, (e) => {
+                    if (e.pointerType === 'pen') {
+                        setTimeout(() => { penActive = false; }, 180);
+                    }
+                    activePointers.delete(e.pointerId);
+
+                    if (multiTouchTapMax >= 2 && activePointers.size === 0) {
+                        const dt = Date.now() - multiTouchStartTime;
+                        if (!multiTouchMoved && dt < 320) {
+                            if (multiTouchTapMax === 2) undoStroke();
+                            else if (multiTouchTapMax >= 3) redoStroke();
+                        }
+                        multiTouchTapMax = 0;
+                        pinchStartDist = 0;
+                    }
+
+                    clearHoldSnap();
+
+                    if (draggingSelection) {
+                        draggingSelection = false;
+                        dragLastPt = null;
+                        saveNotebooks();
+                        return;
+                    }
+
                     if (!isDrawing) return;
                     isDrawing = false;
+
+                    if (currentTool === 'lasso') {
+                        const page = getActivePage();
+                        selectedStrokeIndices = [];
+                        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                        (page.strokes || []).forEach((st, idx) => {
+                            const hit = (st.points || []).some(p => pointInPolygon(p, lassoPoints));
+                            if (hit) {
+                                selectedStrokeIndices.push(idx);
+                                (st.points || []).forEach(p => {
+                                    if (p.x < minX) minX = p.x;
+                                    if (p.y < minY) minY = p.y;
+                                    if (p.x > maxX) maxX = p.x;
+                                    if (p.y > maxY) maxY = p.y;
+                                });
+                            }
+                        });
+                        lassoPoints = [];
+                        selectionBox = selectedStrokeIndices.length > 0
+                            ? { minX: minX - 10, minY: minY - 10, maxX: maxX + 10, maxY: maxY + 10 }
+                            : null;
+                        drawLassoOverlay();
+                        return;
+                    }
+
                     if (currentTool === 'laser') {
                         setTimeout(() => fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height), 450);
                         activeStroke = null;
                         return;
                     }
+
                     if (activeStroke && activeStroke.points.length > 0) {
                         const page = getActivePage();
                         page.strokes.push(activeStroke);
                         redoStack = [];
                         saveNotebooks();
+                        renderStrokesAndTexts();
                     }
                     activeStroke = null;
                 });
