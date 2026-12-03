@@ -1765,9 +1765,14 @@
                             <p class="text-[11px] text-ink-muted">デジタルで解くの純集中時間（サボり除外）のグラフ・表と、Manabi Batonへの連携を確認できます。</p>
                         </div>
                     </div>
-                    <button type="button" onclick="openTamabenService('manabi_baton')" class="px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs font-bold self-start sm:self-auto transition-colors">
-                        Manabi Baton で見る &rarr;
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <button type="button" id="mypage-manabi-link-btn" onclick="toggleTamabenServiceLink('manabi_baton')" class="px-3.5 py-2 rounded-xl bg-white border border-[#cbd5e1] hover:bg-neutral-50 text-ink text-xs font-bold transition-colors">
+                            Manabi Baton と連携
+                        </button>
+                        <button type="button" onclick="openTamabenService('manabi_baton')" class="px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs font-bold transition-colors">
+                            Manabi Baton に記録を送って開く &rarr;
+                        </button>
+                    </div>
                 </div>
 
                 <div id="mypage-study-login-required-notice" class="p-5 sm:p-6 rounded-2xl bg-canvas border border-[#cbd5e1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1792,9 +1797,19 @@
                         <span class="text-[10px] font-bold text-ink-muted block mb-1">累計純集中時間（分）</span>
                         <span id="mypage-ds-total-minutes" class="text-xl font-mono font-black text-ink">0分</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-canvas border border-[#e2e8f0]">
-                        <span class="text-[10px] font-bold text-ink-muted block mb-1">Manabi Baton 連携状態</span>
-                        <span id="mypage-manabi-status" class="text-sm font-black text-ink">TAMABEN ID 連携対応</span>
+                    <div class="p-4 rounded-xl bg-canvas border border-[#e2e8f0] flex flex-col justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold text-ink-muted block mb-1">Manabi Baton 連携状態</span>
+                            <span id="mypage-manabi-status" class="text-sm font-black text-ink">TAMABEN ID 連携対応</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="mypage-manabi-card-link-btn" onclick="toggleTamabenServiceLink('manabi_baton')" class="px-2.5 py-1 rounded-lg bg-white border border-[#cbd5e1] hover:bg-neutral-50 text-[11px] font-bold text-ink transition-colors">
+                                連携設定
+                            </button>
+                            <button type="button" onclick="openTamabenService('manabi_baton')" class="px-2.5 py-1 rounded-lg bg-[#0f172a] hover:bg-[#334155] text-[11px] font-bold text-white transition-colors">
+                                記録を反映して開く &rarr;
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -4436,13 +4451,17 @@
                 const isLinked = (tidServiceLinks || []).some(l => l.service_code === 'manabi_baton');
                 const totalSec = (typeof getTotalStudySecondsForBaton === 'function') ? getTotalStudySecondsForBaton() : allSec;
                 if (!isLinked) {
-                    manabiStatusEl.textContent = '未連携（連携ボタンから設定可）';
+                    manabiStatusEl.textContent = '未連携（下のボタンから連携できます）';
                 } else if (totalSec >= 600) {
                     manabiStatusEl.textContent = 'Manabi Baton 連携済み（10分以上達成・記録反映）';
                 } else {
                     const remMin = Math.ceil((600 - totalSec) / 60);
                     manabiStatusEl.textContent = `連携中（10分以上で記録反映：あと約${remMin}分）`;
                 }
+                const topLinkBtn = document.getElementById('mypage-manabi-link-btn');
+                const cardLinkBtn = document.getElementById('mypage-manabi-card-link-btn');
+                if (topLinkBtn) topLinkBtn.textContent = isLinked ? '連携を解除' : 'Manabi Baton と連携';
+                if (cardLinkBtn) cardLinkBtn.textContent = isLinked ? '連携解除' : '連携する';
             }
 
             const chartBox = document.getElementById('mypage-study-chart-container');
@@ -11025,6 +11044,10 @@ ${catalogContext}` : '',
             }
             renderTamabenIdLab();
             renderTamabenServicesDirectory();
+            if (typeof renderMyPageStudyReport === 'function') renderMyPageStudyReport();
+            if (typeof showCookieToast === 'function') {
+                showCookieToast(exists ? 'Manabi Baton の連携を解除しました' : '✓ Manabi Baton と連携しました');
+            }
 
             const token = await getValidAccessToken();
             const sess = getStoredTidSession();
@@ -11052,6 +11075,34 @@ ${catalogContext}` : '',
             }
         }
 
+        function syncManabiBatonBridgeData() {
+            let store = {};
+            try { store = JSON.parse(localStorage.getItem(DS_DAILY_FOCUS_KEY) || '{}') || {}; } catch (_) {}
+            const todayKey = (new Date()).toISOString().split('T')[0];
+            if (!store[todayKey] && typeof dsFocusSeconds === 'number' && dsFocusSeconds > 0) {
+                store[todayKey] = dsFocusSeconds;
+            }
+            const cleanDaily = {};
+            Object.keys(store).sort().slice(-30).forEach(k => {
+                const sec = Math.max(0, Math.floor(Number(store[k]) || 0));
+                if (sec > 0) cleanDaily[k] = sec;
+            });
+            const totalSec = Object.values(cleanDaily).reduce((acc, v) => acc + v, 0);
+            const tamabenId = (typeof tidCurrentProfile !== 'undefined' && tidCurrentProfile && tidCurrentProfile.tamaben_id)
+                ? tidCurrentProfile.tamaben_id
+                : (typeof userSettings !== 'undefined' && userSettings.tamabenId ? userSettings.tamabenId : '');
+            const bridgePayload = {
+                tamabenId,
+                totalFocusMinutes: Math.floor(totalSec / 60),
+                dailyFocusSeconds: cleanDaily,
+                syncedAt: new Date().toISOString()
+            };
+            try {
+                localStorage.setItem('tamaben_manabi_baton_bridge_v1', JSON.stringify(bridgePayload));
+            } catch (_) {}
+            return bridgePayload;
+        }
+
         function openTamabenService(serviceCode) {
             const svc = (typeof TAMABEN_CONNECTED_SERVICES !== 'undefined')
                 ? TAMABEN_CONNECTED_SERVICES.find(s => s.code === serviceCode)
@@ -11061,9 +11112,7 @@ ${catalogContext}` : '',
                 navigate(svc.url);
                 return;
             }
-            const payload = (typeof syncManabiBatonBridgeData === 'function')
-                ? syncManabiBatonBridgeData()
-                : { tamabenId: '', totalFocusMinutes: 0 };
+            const payload = syncManabiBatonBridgeData();
 
             if (serviceCode === 'manabi_baton') {
                 const alreadyLinked = (tidServiceLinks || []).some(l => l.service_code === 'manabi_baton');
@@ -11082,7 +11131,13 @@ ${catalogContext}` : '',
             if (payload.tamabenId) params.set('tamaben_id', payload.tamabenId);
             if (payload.totalFocusMinutes > 0) params.set('focus_min', String(payload.totalFocusMinutes));
             const qs = params.toString();
-            const targetUrl = qs ? `${baseUrl}?${qs}` : baseUrl;
+            let targetUrl = qs ? `${baseUrl}?${qs}` : baseUrl;
+            if (serviceCode === 'manabi_baton') {
+                try {
+                    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+                    targetUrl += `#mb_sync=${encodeURIComponent(encoded)}`;
+                } catch (_) {}
+            }
             window.open(targetUrl, '_blank', 'noopener,noreferrer');
         }
 
