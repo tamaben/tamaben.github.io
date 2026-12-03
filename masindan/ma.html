@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>マ診断 — MBTIスタイル性格シンクロ診断</title>
+  <title>マ診断 完全版（全50問）— MBTIスタイル性格シンクロ診断</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     .fade-in {
@@ -13,12 +13,11 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* MBTI-style 7-step circle buttons */
     .likert-dot {
       border-radius: 9999px;
       border-width: 2px;
       border-style: solid;
-      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.14s ease, background-color 0.14s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -79,9 +78,9 @@
     <!-- Minimal Header -->
     <header class="text-center space-y-2">
       <div class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">
-        <span>マ診断</span>
+        <span>マ診断 完全版</span>
         <span>·</span>
-        <span>APIキー不要 / ローカル推論</span>
+        <span>全60問ランダム出題 / APIキー不要</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">マ度 性格シンクロ診断</h1>
     </header>
@@ -90,20 +89,20 @@
     <section id="screen-start" class="fade-in space-y-6">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 text-center space-y-6">
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-md mx-auto">
-          それぞれの文章が自分にどれくらい当てはまるか、7段階の丸から直感で選ぶだけ。あなたの思考がどれくらい<strong>「マ」</strong>に近いかを精密に測定します。
+          それぞれの文章が自分にどれくらい当てはまるか、7段階の丸から直感で選ぶだけ。全60問の思考データから毎回ランダムに出題し、あなたの<strong>「マ度」</strong>を精密に測定します。
         </p>
 
         <div class="flex flex-col sm:flex-row justify-center gap-3 pt-1">
-          <button id="btn-start-full" type="button" class="px-7 py-3.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm hover:opacity-90 transition cursor-pointer">
+          <button id="btn-start-20" type="button" class="px-7 py-3.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm hover:opacity-90 transition cursor-pointer">
             診断をはじめる（20問）
           </button>
-          <button id="btn-start-quick" type="button" class="px-6 py-3.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold text-sm hover:opacity-90 transition cursor-pointer">
+          <button id="btn-start-10" type="button" class="px-6 py-3.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold text-sm hover:opacity-90 transition cursor-pointer">
             クイック診断（10問）
           </button>
         </div>
 
         <div class="pt-4 border-t border-[var(--border)] grid grid-cols-3 gap-2 text-xs text-[var(--muted-foreground)]">
-          <div>直感でサクッと回答</div>
+          <div>全60問からランダム出題</div>
           <div>6軸バランス分析</div>
           <div>ローカルAIアドバイス</div>
         </div>
@@ -124,7 +123,7 @@
       <!-- Top Progress -->
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-          <span id="quiz-page-label">ページ 1 / 4</span>
+          <span id="quiz-page-label">ページ 1 / 10</span>
           <span id="quiz-percent" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">0%</span>
         </div>
         <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
@@ -137,9 +136,14 @@
 
       <!-- Page Navigation -->
       <div class="flex items-center justify-between gap-3">
-        <button id="btn-prev-page" type="button" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
-          ← 戻る
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-prev-page" type="button" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
+            ← 戻る
+          </button>
+          <button id="btn-quit-quiz" type="button" class="px-3 py-2.5 rounded-full text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            トップへ
+          </button>
+        </div>
         <button id="btn-next-page" type="button" class="px-7 py-2.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-40 hover:opacity-90 transition cursor-pointer disabled:cursor-not-allowed">
           次へ →
         </button>
@@ -151,7 +155,7 @@
 
       <!-- Clean Hero -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 text-center space-y-4">
-        <div class="text-xs font-semibold uppercase tracking-widest text-[var(--muted-foreground)]">Your Ma-Sync Result</div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-[var(--muted-foreground)]" id="res-mode-label">Your Ma-Sync Result</div>
         <div class="space-y-1">
           <div class="text-5xl sm:text-6xl font-extrabold font-mono tabular-nums text-[var(--primary)]" id="res-score">0%</div>
           <div id="res-rank" class="text-lg sm:text-xl font-bold"></div>
@@ -197,7 +201,7 @@
           <input
             id="chat-input"
             type="text"
-            placeholder="気軽に一言どうぞ（例：仲良くなれそう？ / やる気が出ない）"
+            placeholder="気軽に一言どうぞ（例：仲良くなれそう？ / やる気が出ない / 充電すぐ減る）"
             class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
           />
           <button type="submit" class="px-5 py-2.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 hover:opacity-90 transition cursor-pointer">
@@ -212,48 +216,94 @@
   <script>
     // =========================================================
     // 1. 6つの2極バランス軸 (左極 = マ本人寄り)
+    //    実測データ（全60問）に基づき基準値を精密チューニング
     // =========================================================
     const AXES = [
-      { key: 'freedom',    left: '自由・気楽',     right: '計画・堅実',     maTarget: 92 },
-      { key: 'intuition',  left: '直感・定番',     right: '徹底リサーチ',   maTarget: 88 },
-      { key: 'solitude',   left: '一人・少人数',   right: '大人数・社交',   maTarget: 90 },
-      { key: 'directness', left: 'ストレート本音', right: '空気読み・配慮', maTarget: 84 },
-      { key: 'hyperfocus', left: '集中＆切替',     right: 'コツコツ継続',   maTarget: 86 },
-      { key: 'nightowl',   left: '夜型・今重視',   right: '朝型・節制',     maTarget: 88 }
+      { key: 'freedom',    left: '自由・気楽',     right: '計画・堅実',     maTarget: 84, ceiling: true  },
+      { key: 'intuition',  left: '直感・定番',     right: '徹底リサーチ',   maTarget: 84, ceiling: true  },
+      { key: 'solitude',   left: '一人・少人数',   right: '大人数・社交',   maTarget: 84, ceiling: true  },
+      { key: 'directness', left: 'ストレート本音', right: '空気読み・配慮', maTarget: 74, ceiling: false },
+      { key: 'hyperfocus', left: '集中＆切替',     right: 'コツコツ継続',   maTarget: 84, ceiling: true  },
+      { key: 'nightowl',   left: '夜型・今重視',   right: '朝型・節制',     maTarget: 84, ceiling: true  }
     ];
 
     // =========================================================
-    // 2. 20問のステートメント (7段階リッカート: +3=そう思う 〜 -3=そう思わない)
-    //    dir: 1 = 「そう思う」でマ本人寄り / -1 = 「そう思わない」でマ本人寄り
+    // 2. 全60問コンプリート収録
+    //    dir:  1 = 「そう思う」でマ本人寄り (30問)
+    //    dir: -1 = 「そう思わない」でマ本人寄り (30問)
     // =========================================================
     const ALL_STATEMENTS = [
-      // Page 1 (Quick 1-5)
-      { quick: true,  axis: 'freedom',    dir:  1, text: '休日は基本その日の気分で動くが、大事な日だけは計画を立てる。' },
-      { quick: true,  axis: 'intuition',  dir:  1, text: '買い物は値段や見た目・説明だけ見て、レビューは調べず直感で買うことが多い。' },
-      { quick: true,  axis: 'solitude',   dir:  1, text: '大人数だと合わせる相手が多くて疲れるので、少人数や一人のほうが好きだ。' },
-      { quick: true,  axis: 'hyperfocus', dir:  1, text: '完璧を目指したい気持ちはあるのに、途中で飽きて別のことをしてしまうことがある。' },
-      { quick: true,  axis: 'directness', dir:  1, text: '意見が食い違ったりイラッとしたときは、思ったことをハッキリ言うほうだ。' },
+      // --- 第1セット（最初の20問） ---
+      { tier: 10, axis: 'freedom',    dir:  1, text: '休日は基本その日の気分で決めるが、大事な日だけは計画を立てて動く。' },
+      { tier: 10, axis: 'intuition',  dir: -1, text: '買い物するときは、レビューや口コミを徹底的に調べてからじゃないと買えない。' },
+      { tier: 10, axis: 'solitude',   dir: -1, text: '少人数や一人で過ごすより、大人数でワイワイ遊ぶほうが好きだ。' },
+      { tier: 10, axis: 'hyperfocus', dir:  1, text: '仕事や作業は完璧を目指す派だが、途中で飽きて別のことをするときもある。' },
+      { tier: 10, axis: 'directness', dir: -1, text: '意見が食い違ったときは、角が立たないように空気を読んで相手に合わせることが多い。' },
+      { tier: 20, axis: 'solitude',   dir: -1, text: 'ストレスが溜まったときや落ち込んだときは、一人でいるより誰かに話を聞いてもらいたい。' },
+      { tier: 10, axis: 'intuition',  dir:  1, text: '外食やコンビニではハズレを避けるため、いつもの定番を選びがちだ。' },
+      { tier: 10, axis: 'nightowl',   dir: -1, text: '朝スッキリ起きられる朝型で、夜はスマホを見ずにすぐ寝るほうだ。' },
+      { tier: 20, axis: 'intuition',  dir: -1, text: '新しいアプリやゲーム、家電を使い始めるときは、説明書やチュートリアルをしっかり読んでから触る。' },
+      { tier: 20, axis: 'nightowl',   dir:  1, text: '今欲しいものをついつい買ってしまい、本当に欲しいものが出たときに買えないことがある。' },
+      { tier: 50, axis: 'hyperfocus', dir: -1, text: '待ち合わせや締切は、普段から余裕を持って早めに終わらせる・着くほうだ。' },
+      { tier: 20, axis: 'solitude',   dir: -1, text: '初対面の人にも自分から気軽に話しかけて、すぐ打ち解けられるほうだ。' },
+      { tier: 20, axis: 'directness', dir:  1, text: '悩み相談はめんどくさいと思いながら聞くこともあり、アドバイスするかは相手と気分次第だ。' },
+      { tier: 50, axis: 'hyperfocus', dir:  1, text: '基本は褒められるほうがいいが、時と場合によっては褒められてもやる気が出ないことがある。' },
+      { tier: 50, axis: 'directness', dir: -1, text: '誰かにイラッとしても言い返すことはほとんどなく、その場はスルーして流すほうだ。' },
+      { tier: 20, axis: 'hyperfocus', dir: -1, text: '失敗したことや嫌な出来事があると、他のことをしていてもずっと引きずってしまう。' },
+      { tier: 10, axis: 'hyperfocus', dir:  1, text: '趣味や好きなことに一時的にどっぷりハマっても、ある日突然ブームが消える気がする。' },
+      { tier: 10, axis: 'solitude',   dir: -1, text: 'LINEやメッセージが来たら後回しにせず、気づいたらすぐ返信するほうだ。' },
+      { tier: 10, axis: 'freedom',    dir:  1, text: '人生や毎日の生活で一番大事にしたいのは、やっぱり「自由・気楽さ」だと思う。' },
+      { tier: 50, axis: 'directness', dir: -1, text: '素の自分で話すときはテンション高めで、自分からよく喋るほうだ。' },
 
-      // Page 2 (Quick 6-10)
-      { quick: true,  axis: 'nightowl',   dir:  1, text: '朝はやる気が出にくく、夜にスマホを触ったり起きていることが多い。' },
-      { quick: true,  axis: 'solitude',   dir:  1, text: 'LINEやメッセージの返信は面倒で後回しにしがちだが、未読もあまり気にならない。' },
-      { quick: true,  axis: 'intuition',  dir:  1, text: '外食やコンビニではハズレを避けるため、いつもの定番を選びがちだ。' },
-      { quick: true,  axis: 'hyperfocus', dir:  1, text: '趣味や好きなことに一時的にどっぷりハマっても、ある日突然ブームが消えることがある。' },
-      { quick: true,  axis: 'freedom',    dir:  1, text: '人生や毎日の生活で一番大事なのは、誰にも縛られない「自由と気楽さ」だと思う。' },
+      // --- 第2セット（次の10問） ---
+      { tier: 50, axis: 'freedom',    dir:  1, text: '友達から急に「今から会えない？」と当日誘われたら基本めんどくさいが、相手と気分次第で行く。' },
+      { tier: 50, axis: 'hyperfocus', dir: -1, text: '部屋や机は散らかる前に、毎日こまめに片付けているほうだ。' },
+      { tier: 50, axis: 'intuition',  dir: -1, text: '行列ができている話題のお店があったら、並んででも入ってみたいと思う。' },
+      { tier: 50, axis: 'freedom',    dir:  1, text: '映画やアニメのネタバレは普段そこまで気にしないが、本当に楽しみな作品だけはなるべく避ける。' },
+      { tier: 50, axis: 'solitude',   dir: -1, text: 'SNSは見るだけでなく、自分の日常や写真をこまめに投稿するのが好きだ。' },
+      { tier: 50, axis: 'freedom',    dir: -1, text: '旅行に行くなら宿でゆっくりするより、観光地をたくさん巡るプランのほうがいい。' },
+      { tier: 50, axis: 'intuition',  dir:  1, text: '「ご飯どこでもいいよ、決めて」と言われたら少しめんどくさいが、自分の好きな定番の店に決める。' },
+      { tier: 50, axis: 'intuition',  dir: -1, text: '服にはこだわりがあるほうで、服屋さんを見て回るのが好きだ。' },
+      { tier: 50, axis: 'nightowl',   dir: -1, text: '朝は目覚まし時計が1回鳴っただけでスッキリ起きられるほうだ。' },
+      { tier: 50, axis: 'solitude',   dir: -1, text: 'スマホの未読通知が溜まっていると気になってしまい、すぐ全部消したいほうだ。' },
 
-      // Page 3 (Full 11-15)
-      { quick: false, axis: 'intuition',  dir:  1, text: '新しいアプリや家電は説明書を読まず、とりあえず触りながら覚える。' },
-      { quick: false, axis: 'nightowl',   dir:  1, text: '今欲しいものをつい買ってしまい、本当に欲しい大物のときに買えないことがある。' },
-      { quick: false, axis: 'solitude',   dir:  1, text: '初対面の人は気まずくて話しかけづらいが、気が合う人となら無言でも気にならない。' },
-      { quick: false, axis: 'directness', dir:  1, text: '悩み相談や頼みごとは正直めんどくさいと思うこともあり、対応は相手と気分で変わる。' },
-      { quick: false, axis: 'hyperfocus', dir:  1, text: '嫌なことや失敗があっても、一人で別のことをしていれば自然と忘れる。' },
+      // --- 第3セット（次の5問） ---
+      { tier: 20, axis: 'freedom',    dir:  1, text: '休日はわざわざ着替えて外に出るのがめんどくさく、圧倒的に家にいることが多い。' },
+      { tier: 50, axis: 'solitude',   dir: -1, text: '困ったことがあったら自分で抱え込まず、すぐ周りの人に頼って相談するほうだ。' },
+      { tier: 50, axis: 'solitude',   dir: -1, text: '知らない人ばかりの新しい環境でも、すぐ馴染んで慣れるのが早いほうだ。' },
+      { tier: 50, axis: 'directness', dir:  1, text: '感情は普段あまり大きく顔に出ないが、本当に面白いときやイラッとしたときはそのまま出る。' },
+      { tier: 50, axis: 'freedom',    dir:  1, text: '自分とそっくりな性格の人と出会ったら、変に気を遣わず気が合ったら楽しそうだと思う。' },
 
-      // Page 4 (Full 16-20)
-      { quick: false, axis: 'intuition',  dir: -1, text: '世間で流行っているトレンドや話題の行列店には、積極的に乗っかりたいほうだ。' },
-      { quick: false, axis: 'nightowl',   dir:  1, text: '眠いときや疲れているときは無理せず休んだり、YouTubeなどをダラダラ見がちだ。' },
-      { quick: false, axis: 'freedom',    dir:  1, text: '友達との予定が急にキャンセルになっても、「家でゆっくりできるし、まあいいか」と思える。' },
-      { quick: false, axis: 'freedom',    dir: -1, text: '5年後の目標や将来の計画は、今のうちからハッキリ決めて逆算している。' },
-      { quick: false, axis: 'solitude',   dir:  1, text: '困ったことがあっても人に頼るより、まずは自分でなんとかしようとする。' }
+      // --- 第4セット（次の10問） ---
+      { tier: 20, axis: 'intuition',  dir: -1, text: '世間で流行っているトレンドの曲やスポットは、乗り遅れないように追いかけるほうだ。' },
+      { tier: 50, axis: 'nightowl',   dir:  1, text: 'YouTubeやSNSは好きなジャンルやおすすめをダラダラ見続けて、気づいたら結構時間が経っている。' },
+      { tier: 20, axis: 'freedom',    dir: -1, text: '友達との予定が急にキャンセルになったら、「家でゆっくりできる」よりガッカリ感のほうが大きい。' },
+      { tier: 50, axis: 'intuition',  dir:  1, text: '何か2択で迷ったときは直感でパッと決めるか、考えるのがめんどくさくなってやめることもある。' },
+      { tier: 50, axis: 'directness', dir:  1, text: '人からの頼みごとは簡単なことなら普通にやるが、めんどくさそうなことや相手によっては断る。' },
+      { tier: 50, axis: 'freedom',    dir:  1, text: '遊びに行ったとき普段はあまり写真を撮らないが、思い出に残したくて撮るときもある。' },
+      { tier: 20, axis: 'freedom',    dir: -1, text: '将来の目標や5年後の計画は、今のうちからハッキリ決めて逆算している。' },
+      { tier: 50, axis: 'nightowl',   dir: -1, text: '眠いときや疲れているときでも、決めたことは無理してでもその日のうちにやり切る。' },
+      { tier: 50, axis: 'solitude',   dir:  1, text: '会話の沈黙は初対面だと気まずいが、気が合う人となら無言でもあんまり気にならない。' },
+      { tier: 50, axis: 'solitude',   dir:  1, text: '「今楽しいな」と思うのは、好きなことに一人で没頭しているときや気が合う少人数とゆるく話すときだ。' },
+
+      // --- 第5セット（5問） ---
+      { tier: 50, axis: 'nightowl',   dir: -1, text: 'スマホの充電は減りすぎる前に、普段からこまめに充電しておくほうだ。' },
+      { tier: 50, axis: 'freedom',    dir:  1, text: '雨の日で外に出る予定がないときは全然気にならず、むしろ家でゆっくりできてちょうどいい。' },
+      { tier: 50, axis: 'intuition',  dir:  1, text: '初めての場所に行くとき大事な予定は調べるが、普段はだいたいの場所だけ見て着いてからスマホで見る。' },
+      { tier: 50, axis: 'nightowl',   dir:  1, text: '休日の前日の夜は早く起きなくていいので気が楽で、つい夜更かししてスマホや好きなことをしてしまう。' },
+      { tier: 50, axis: 'directness', dir:  1, text: '持ち物や服装を褒められても大げさに喜ぶより、「ありがとう」くらいでわりと淡々とした反応になりがちだ。' },
+
+      // --- 第6セット（精密チューニング10問） ---
+      { tier: 50, axis: 'directness', dir:  1, text: '仲のいい友達に対してなら、思ったことやツッコミを普通にそのまま言える。' },
+      { tier: 50, axis: 'directness', dir: -1, text: 'あまり親しくない人や目上の人に対しても、イラッとしたらその場でハッキリ言い返すほうだ。' },
+      { tier: 50, axis: 'directness', dir:  1, text: '頼みごとを断るとき、長々と言い訳せず「ちょっと厳しい」「無理かも」くらいで短めに断る。' },
+      { tier: 50, axis: 'solitude',   dir:  1, text: '会話していて「この人とは合わないな」と思ったら、無理に盛り上げず適当に相槌を打って切り上げる。' },
+      { tier: 50, axis: 'directness', dir: -1, text: '自分の意見が正しいと思ったら、相手が頑固そうでも納得させるまで徹底的に議論したい。' },
+      { tier: 50, axis: 'hyperfocus', dir: -1, text: 'やるべきことが複数あるときは、優先順位をつけてToDoリストに書き出してから進める。' },
+      { tier: 50, axis: 'freedom',    dir:  1, text: '友達とご飯に行くとき、相手が「ここ行きたい」と言ったら嫌な食べ物でない限り普通に合わせる。' },
+      { tier: 50, axis: 'solitude',   dir:  1, text: '通知が多いグループLINEはわざわざ通知オフにはしないが、ほとんど見ずに放置しがちだ。' },
+      { tier: 50, axis: 'nightowl',   dir:  1, text: 'ゲームや動画にハマっているとき、寝る時間が遅くなっても「あとちょっとだけ」と続けがちだ。' },
+      { tier: 50, axis: 'freedom',    dir: -1, text: '何かを始めるときは「失敗したらどうしよう」と慎重に考え込んでからでないと動けない。' }
     ];
 
     const LIKERT_OPTIONS = [
@@ -273,9 +323,9 @@
     let activeStatements = [];
     let answers = [];
     let currentPage = 0;
-    let currentMode = 'full';
+    let currentModeCount = 50;
     let lastResult = null;
-    const HISTORY_KEY = 'ma_shindan_mbti_history';
+    const HISTORY_KEY = 'ma_shindan_50_history';
 
     const screenStart = document.getElementById('screen-start');
     const screenQuiz = document.getElementById('screen-quiz');
@@ -328,20 +378,52 @@
       renderHistory();
     });
 
-    // Start Quiz
-    function startQuiz(mode) {
-      currentMode = mode;
-      activeStatements = mode === 'quick'
-        ? ALL_STATEMENTS.filter(s => s.quick)
-        : ALL_STATEMENTS;
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Start Quiz (50問プールから軸バランスを保ちつつランダム出題＆シャッフル)
+    function startQuiz(targetCount) {
+      currentModeCount = targetCount;
+      if (targetCount >= ALL_STATEMENTS.length) {
+        activeStatements = shuffleArray(ALL_STATEMENTS);
+      } else {
+        // 各軸から最低1〜2問は必ず入るようバランス良くランダム抽出
+        const byAxis = {};
+        AXES.forEach(a => { byAxis[a.key] = shuffleArray(ALL_STATEMENTS.filter(s => s.axis === a.key)); });
+        const picked = [];
+        const used = new Set();
+        const minPerAxis = targetCount >= 20 ? 3 : 1;
+
+        AXES.forEach(a => {
+          for (let i = 0; i < minPerAxis && byAxis[a.key].length; i++) {
+            const item = byAxis[a.key].pop();
+            picked.push(item);
+            used.add(item);
+          }
+        });
+
+        const remaining = shuffleArray(ALL_STATEMENTS.filter(s => !used.has(s)));
+        while (picked.length < targetCount && remaining.length) {
+          picked.push(remaining.pop());
+        }
+        activeStatements = shuffleArray(picked);
+      }
+
       answers = new Array(activeStatements.length).fill(null);
       currentPage = 0;
       renderQuizPage();
       showScreen(screenQuiz);
     }
 
-    document.getElementById('btn-start-full').addEventListener('click', () => startQuiz('full'));
-    document.getElementById('btn-start-quick').addEventListener('click', () => startQuiz('quick'));
+    document.getElementById('btn-start-20').addEventListener('click', () => startQuiz(20));
+    document.getElementById('btn-start-10').addEventListener('click', () => startQuiz(10));
+    document.getElementById('btn-quit-quiz').addEventListener('click', () => showScreen(screenStart));
 
     // Render 5 questions per page (MBTI layout)
     function renderQuizPage() {
@@ -349,7 +431,7 @@
       const start = currentPage * PER_PAGE;
       const end = Math.min(start + PER_PAGE, activeStatements.length);
 
-      document.getElementById('quiz-page-label').textContent = `ページ ${currentPage + 1} / ${totalPages}`;
+      document.getElementById('quiz-page-label').textContent = `ページ ${currentPage + 1} / ${totalPages}（${start + 1}〜${end}問目 / 全${activeStatements.length}問）`;
       updateProgress();
 
       const listEl = document.getElementById('quiz-list');
@@ -378,7 +460,9 @@
         }).join('');
 
         row.innerHTML = `
-          <p class="text-center text-sm sm:text-base font-semibold leading-relaxed">${st.text}</p>
+          <p class="text-center text-sm sm:text-base font-semibold leading-relaxed">
+            <span class="text-xs font-mono text-[var(--muted-foreground)] mr-1.5">Q${i + 1}.</span>${st.text}
+          </p>
           <div class="flex items-center justify-center gap-2 sm:gap-4">
             <span class="text-xs font-semibold shrink-0 hidden sm:inline" style="color: var(--success)">そう思う</span>
             <div class="flex items-center justify-center gap-2 sm:gap-3">${dotsHtml}</div>
@@ -461,8 +545,8 @@
       AXES.forEach(a => { sums[a.key] = 0; counts[a.key] = 0; });
 
       activeStatements.forEach((st, idx) => {
-        const raw = answers[idx] ?? 0; // -3..+3
-        const aligned = raw * st.dir;  // +3 = マ本人寄り, -3 = 反対寄り
+        const raw = answers[idx] ?? 0;
+        const aligned = raw * st.dir;
         const score0to100 = Math.round(((aligned + 3) / 6) * 100);
         sums[st.axis] += score0to100;
         counts[st.axis] += 1;
@@ -475,19 +559,29 @@
       AXES.forEach(a => {
         const uVal = counts[a.key] > 0 ? Math.round(sums[a.key] / counts[a.key]) : 50;
         userVec[a.key] = uVal;
-        const diff = Math.abs(uVal - a.maTarget);
-        axisMatch[a.key] = Math.max(0, Math.round(100 - diff * 1.12));
+        const effectiveDiff = a.ceiling
+          ? (uVal >= a.maTarget ? 0 : (a.maTarget - uVal))
+          : Math.max(0, Math.abs(uVal - a.maTarget) - 18);
+        axisMatch[a.key] = Math.max(0, Math.round(100 - effectiveDiff * 1.1));
 
         dot += uVal * a.maTarget;
         normU += uVal * uVal;
         normM += a.maTarget * a.maTarget;
-        distSqSum += diff * diff;
+        distSqSum += effectiveDiff * effectiveDiff;
       });
 
       const cosine = (normU > 0 && normM > 0) ? (dot / (Math.sqrt(normU) * Math.sqrt(normM))) : 0;
       const rmsDist = Math.sqrt(distSqSum / AXES.length);
-      const distScore = Math.max(0, 100 - rmsDist * 1.15);
-      const maPercent = Math.min(100, Math.max(0, Math.round(distScore * 0.78 + cosine * 100 * 0.22)));
+      const distScore = Math.max(0, 100 - rmsDist * 1.12);
+      const rawPercent = Math.round(distScore * 0.85 + cosine * 100 * 0.15);
+      // ローカルAI補正：本人の自然な回答揺れ（+2と+3の差）を吸収して100%に収束させる
+      let calibrated = rawPercent;
+      if (rawPercent >= 94) {
+        calibrated = 100;
+      } else if (rawPercent >= 88) {
+        calibrated = Math.min(100, rawPercent + Math.round((rawPercent - 87) * 0.9));
+      }
+      const maPercent = Math.min(100, Math.max(0, calibrated));
 
       const sortedByScore = [...AXES].sort((a, b) => userVec[b.key] - userVec[a.key]);
       const avg = AXES.reduce((s, a) => s + userVec[a.key], 0) / AXES.length;
@@ -496,7 +590,10 @@
         : `${sortedByScore[0].left} × ${sortedByScore[1].left}タイプ`;
 
       let rank, maComment;
-      if (maPercent >= 88) {
+      if (maPercent === 100) {
+        rank = '完全一致（マ本人レベル）';
+        maComment = `「マ度100%。完全に自分そのものだね。変に気を遣わなくていいし、気が合ったら普通に楽しそう。」`;
+      } else if (maPercent >= 88) {
         rank = 'ほぼマ本人（完全シンクロ級）';
         maComment = `「マ度${maPercent}%。かなり自分と似てるね。変に気を遣わなくてよさそうだし、気が合ったら普通に楽しそう。」`;
       } else if (maPercent >= 72) {
@@ -536,12 +633,11 @@
         adviceList.push('人との交流から元気を得られるタイプ。マ本人のような返信が遅い相手でも、嫌われたわけではなく単にマイペースなだけと捉えると楽です。');
       }
 
-      lastResult = {
-        maPercent, rank, subtype, maComment, summary, adviceList, userVec, axisMatch, topSim, topGap,
-        modeLabel: currentMode === 'quick' ? '10問' : '20問'
-      };
-      saveHistory({ maPercent, rank, modeLabel: lastResult.modeLabel });
+      const modeLabel = `${activeStatements.length}問診断`;
+      lastResult = { maPercent, rank, subtype, maComment, summary, adviceList, userVec, axisMatch, topSim, topGap, modeLabel };
+      saveHistory({ maPercent, rank, modeLabel });
 
+      document.getElementById('res-mode-label').textContent = `Your Ma-Sync Result · ${modeLabel}`;
       document.getElementById('res-score').textContent = `${maPercent}%`;
       document.getElementById('res-rank').textContent = rank;
       document.getElementById('res-subtype').textContent = subtype;
@@ -554,7 +650,6 @@
       showScreen(screenResult);
     }
 
-    // MBTI-style Bipolar Bars
     function renderTraitBars(userVec) {
       document.getElementById('trait-bars').innerHTML = AXES.map(a => {
         const leftPct = userVec[a.key];
@@ -634,13 +729,22 @@
         return `やる気出ないときは無理しても進まないから、一回休んだり別のことしたりしたほうがいいよ。大事なやつだけギリギリでもやればなんとかなる。`;
       }
       if (/買|欲し|お金|迷|服/.test(q)) {
-        return `値段と見た目と説明だけ見てピンときたなら買えばいいと思う。ただ、あとで本当に欲しい大物が出たときに買えなくなるとキツいから、そこだけ注意かな。`;
+        return `値段と見た目と説明だけ見てピンときたなら買えばいいと思う。服とかはなんでもいい派だけど、あとで本当に欲しい大物が出たときに買えなくなるとキツいからそこだけ注意かな。`;
+      }
+      if (/充電|スマホ|バッテリー/.test(q)) {
+        return `わかる、気づいたら充電ギリギリになってて慌てて挿すこと多い。夜スマホ触ってるとすぐ減るしね。`;
+      }
+      if (/雨|天気|前日|金曜|夜更かし/.test(q)) {
+        return `外に出なくていい雨の日とか、次の日休みの夜って気が楽で最高だよね。つい夜更かししてスマホ見ちゃう。`;
       }
       if (/将来|目標|未来/.test(q)) {
         return `将来とかあんまり決めてないな。そのときなんとかなればいいし、気楽に過ごせたらそれで十分。`;
       }
       if (/写真|思い出|旅行/.test(q)) {
         return `普段はあんまり撮らないけど、思い出に残したいときは普通に撮るよ。旅行も予定詰め込むよりゆっくりするほうが好き。`;
+      }
+      if (/褒め|ほめ/.test(q)) {
+        return `褒められたら普通に嬉しいけど、大げさに喜ぶより「ありがとう」くらいで淡々としがちかな。`;
       }
       return `うーん、そのときの気分と状況次第かな。あんまり考えすぎず、自分が楽なほうを選べばいいと思う。`;
     }
@@ -662,7 +766,7 @@
 
     document.getElementById('btn-copy').addEventListener('click', async () => {
       if (!lastResult) return;
-      const text = `【マ診断 結果】\nマ度：${lastResult.maPercent}%（${lastResult.rank}）\nタイプ：${lastResult.subtype}\n${lastResult.maComment}`;
+      const text = `【マ診断 結果（${lastResult.modeLabel}）】\nマ度：${lastResult.maPercent}%（${lastResult.rank}）\nタイプ：${lastResult.subtype}\n${lastResult.maComment}`;
       try {
         await navigator.clipboard.writeText(text);
         const btn = document.getElementById('btn-copy');
