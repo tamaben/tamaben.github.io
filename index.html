@@ -3505,7 +3505,7 @@
                     });
                 } else {
                     const cfg = getSupabaseConfig();
-                    let fnRes;
+                    let fnRes = null;
                     const payload = JSON.stringify({ tamaben_id: identifier, password });
                     const reqInit = {
                         method: 'POST',
@@ -3516,15 +3516,18 @@
                         },
                         body: payload
                     };
-                    try {
-                        fnRes = await fetch(`${cfg.url}/functions/v1/login-with-tamaben-id`, reqInit);
-                        if (fnRes.status === 404) {
-                            fnRes = await fetch(`${cfg.url}/functions/v1/rapid-endpoint`, reqInit);
+                    for (const fnSlug of ['login-with-tamaben-id', 'rapid-endpoint']) {
+                        try {
+                            const attempt = await fetch(`${cfg.url}/functions/v1/${fnSlug}`, reqInit);
+                            if (attempt.status !== 404) {
+                                fnRes = attempt;
+                                break;
+                            }
+                        } catch (_) {
+                            // CORS preflight 404 or network error: try next endpoint slug
                         }
-                    } catch (_) {
-                        throw new Error('EDGE_FN_UNAVAILABLE');
                     }
-                    if (fnRes.status === 404) {
+                    if (!fnRes) {
                         throw new Error('EDGE_FN_UNAVAILABLE');
                     }
                     const fnData = await fnRes.json().catch(() => ({}));
