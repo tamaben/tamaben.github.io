@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>タマベン｜小学生・中学生・高校生の無料学習プリント</title>
     
     <link rel="icon" href="./icon.ico" type="image/x-icon">
@@ -149,8 +149,24 @@
             window.adsbygoogle.requestNonPersonalizedAds = adsGranted ? 0 : 1;
         })();
     </script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8496238664250615"
-         crossorigin="anonymous"></script>
+    <script>
+        window.addEventListener('load', function() {
+            var loadAds = function() {
+                if (document.getElementById('tamaben-adsense-script')) return;
+                var s = document.createElement('script');
+                s.id = 'tamaben-adsense-script';
+                s.async = true;
+                s.crossOrigin = 'anonymous';
+                s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8496238664250615';
+                document.head.appendChild(s);
+            };
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(loadAds, { timeout: 2500 });
+            } else {
+                setTimeout(loadAds, 1500);
+            }
+        }, { once: true });
+    </script>
 
     <!-- Fonts（教科別正統フォント対応：国語明朝・社会/理科ゴシック・英語欧文・数学数式） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,9 +194,9 @@
                         ink: {
                             DEFAULT: '#0f172a',
                             light: '#334155',
-                            muted: '#64748b',
-                            subtle: '#94a3b8',
-                            border: '#e2e8f0',
+                            muted: '#475569',
+                            subtle: '#475569',
+                            border: '#cbd5e1',
                         }
                     }
                 }
@@ -316,7 +332,7 @@
 
         .tab-btn {
             transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            color: #64748b;
+            color: #334155;
         }
         .tab-btn:hover {
             color: #0f172a;
@@ -502,7 +518,7 @@
             display: block;
             font-size: 10px;
             font-weight: 600;
-            color: #94a3b8;
+            color: #475569;
             letter-spacing: 0.04em;
             text-align: center;
             margin-bottom: 0.5rem;
@@ -934,14 +950,14 @@
                             </div>
                             <div class="space-y-2">
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                    <select id="req-grade" class="bg-canvas border border-[#cbd5e1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
+                                    <select id="req-grade" aria-label="リクエストする学年" class="bg-canvas border border-[#cbd5e1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
                                         <option value="小学生">小学生</option>
                                         <option value="中学1年生" selected>中学1年生</option>
                                         <option value="中学2年生">中学2年生</option>
                                         <option value="中学3年生">中学3年生</option>
                                         <option value="高校生">高校生</option>
                                     </select>
-                                    <select id="req-subject" class="bg-canvas border border-[#cbd5e1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
+                                    <select id="req-subject" aria-label="リクエストする教科" class="bg-canvas border border-[#cbd5e1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
                                         <option value="算数・数学">算数・数学</option>
                                         <option value="英語">英語</option>
                                         <option value="国語">国語</option>
@@ -949,10 +965,10 @@
                                         <option value="社会">社会</option>
                                         <option value="情報Ⅰ">高校 情報Ⅰ</option>
                                     </select>
-                                    <input type="text" id="req-unit" placeholder="単元名" class="col-span-2 sm:col-span-1 bg-canvas border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] placeholder:font-normal">
+                                    <input type="text" id="req-unit" aria-label="単元名" placeholder="単元名" class="col-span-2 sm:col-span-1 bg-canvas border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] placeholder:font-normal">
                                 </div>
                                 <div class="flex gap-2">
-                                    <input type="text" id="req-memo" placeholder="要望（任意）" class="flex-grow bg-canvas border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs text-ink outline-none focus:border-[#0f172a]">
+                                    <input type="text" id="req-memo" aria-label="要望メモ" placeholder="要望（任意）" class="flex-grow bg-canvas border border-[#cbd5e1] rounded-xl px-3 py-1.5 text-xs text-ink outline-none focus:border-[#0f172a]">
                                     <button type="button" onclick="submitMaterialRequest()" class="px-4 py-1.5 bg-[#0f172a] hover:bg-[#334155] text-white rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all active:scale-95">
                                         <i data-lucide="send" class="w-3.5 h-3.5"></i>
                                         <span>送信</span>
@@ -980,7 +996,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div>
                         <label class="text-xs font-bold text-ink-light block mb-2">1. 学年を選択</label>
-                        <select id="search-grade" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]" onchange="syncSearchUnits()">
+                        <select id="search-grade" aria-label="検索する学年" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]" onchange="syncSearchUnits()">
                             <option value="">すべての学年</option>
                             <option value="小学1年生">小学1年生</option>
                             <option value="小学2年生">小学2年生</option>
@@ -999,7 +1015,7 @@
 
                     <div>
                         <label class="text-xs font-bold text-ink-light block mb-2">2. 教科を選択</label>
-                        <select id="search-subject" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]" onchange="syncSearchUnits()">
+                        <select id="search-subject" aria-label="検索する教科" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]" onchange="syncSearchUnits()">
                             <option value="">すべての教科</option>
                             <option value="算数・数学">算数 / 数学</option>
                             <option value="国語">国語</option>
@@ -1015,14 +1031,14 @@
                             <label class="text-xs font-bold text-ink-light block">3. 単元を選択</label>
                             <span id="unit-sync-status" class="text-[10px] text-ink font-bold bg-neutral-100 px-2 py-0.5 rounded-full border border-[#e2e8f0]">自動調節中</span>
                         </div>
-                        <select id="search-unit" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
+                        <select id="search-unit" aria-label="検索する単元" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
                             <option value="">すべての単元</option>
                         </select>
                     </div>
 
                     <div>
                         <label class="text-xs font-bold text-ink-light block mb-2">4. 難易度・状態</label>
-                        <select id="search-difficulty" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
+                        <select id="search-difficulty" aria-label="検索する難易度・状態" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a]">
                             <option value="all">すべて（基本〜応用）</option>
                             <option value="printable">今すぐ印刷可能のみ</option>
                             <option value="basic">基本・スモールステップ</option>
@@ -1033,7 +1049,7 @@
 
                 <div class="flex items-center rounded-xl px-4 py-3 bg-canvas border border-[#cbd5e1] mb-6 focus-within:border-ink transition-colors">
                     <i data-lucide="search" class="w-4 h-4 text-ink-subtle mr-3"></i>
-                    <input type="text" id="search-keyword" onkeydown="if(event.key==='Enter'){executeSearch();}" placeholder="自由キーワード（例：正の数、受動態、現在完了など／Enterで即検索）" class="w-full bg-transparent outline-none font-bold text-xs text-ink placeholder:text-neutral-400">
+                    <input type="text" id="search-keyword" aria-label="検索キーワード" onkeydown="if(event.key==='Enter'){executeSearch();}" placeholder="自由キーワード（例：正の数、受動態、現在完了など／Enterで即検索）" class="w-full bg-transparent outline-none font-bold text-xs text-ink placeholder:text-neutral-500">
                 </div>
 
                 <button onclick="executeSearch()" class="w-full py-3 bg-[#0f172a] hover:bg-[#334155] text-white rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-2 active:scale-[0.99]">
@@ -1304,7 +1320,7 @@
                     個人情報（氏名・住所・電話番号・学校名・メールアドレス・パスワード等）は入力しないでください。会話本文は保存せず、学年・学習目標・苦手単元など学習支援に必要な情報だけをCookieに保存します。
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="text" id="ai-question-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('page');}" placeholder="質問や問題作成を入力（例：正負の数の計算問題を3問作って）" class="flex-grow bg-canvas border border-[#cbd5e1] focus:border-[#0f172a] rounded-xl px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition-colors">
+                    <input type="text" id="ai-question-input" aria-label="質問や問題作成を入力" onkeydown="if(event.key==='Enter'){sendAiQuestion('page');}" placeholder="質問や問題作成を入力（例：正負の数の計算問題を3問作って）" class="flex-grow bg-canvas border border-[#cbd5e1] focus:border-[#0f172a] rounded-xl px-3.5 py-2.5 text-xs font-medium text-ink outline-none transition-colors">
                     <button type="button" id="ai-send-btn" onclick="sendAiQuestion('page')" class="px-4 py-2.5 bg-ink hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl text-xs font-bold shrink-0 transition-all active:scale-95">
                         送信する
                     </button>
@@ -1403,7 +1419,7 @@
                     <div class="bg-white border border-[#e2e8f0] rounded-2xl p-5 sm:p-6 space-y-3">
                         <div class="text-sm font-black text-ink">表示名（ニックネーム）の変更</div>
                         <div class="flex flex-col sm:flex-row gap-3">
-                            <input type="text" id="regpage-edit-nickname" maxlength="40" placeholder="新しい表示名" class="flex-1 bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white">
+                            <input type="text" id="regpage-edit-nickname" aria-label="新しい表示名" maxlength="40" placeholder="新しい表示名" class="flex-1 bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white">
                             <button type="button" onclick="updateNicknameFromFullscreen()" class="px-5 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#334155] text-white text-xs sm:text-sm font-bold transition-colors shrink-0">
                                 表示名を保存
                             </button>
@@ -1661,16 +1677,16 @@
                             <span>生年月日（任意）</span>
                             <span class="text-[10px] font-normal text-ink bg-neutral-100 px-2 py-0.5 rounded shrink-0">学年を自動判定</span>
                         </label>
-                        <input type="date" id="mypage-birthdate" onchange="handleBirthdateChange()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
+                        <input type="date" id="mypage-birthdate" aria-label="生年月日" onchange="handleBirthdateChange()" class="block w-full min-w-0 max-w-full box-border bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all">
                         <p id="mypage-calc-note" class="hidden text-[10px] font-bold text-ink mt-1.5"></p>
                         <p class="text-[10px] text-ink-muted mt-1.5">※生年月日を入力すると現在の学年が自動計算されます。</p>
                     </div>
 
                     <div>
-                        <label class="text-xs font-bold text-ink mb-2 block">
+                        <label for="mypage-grade" class="text-xs font-bold text-ink mb-2 block">
                             <span>学年</span>
                         </label>
-                        <select id="mypage-grade" onchange="handleGradeSelectChange()" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all cursor-pointer">
+                        <select id="mypage-grade" aria-label="学年" onchange="handleGradeSelectChange()" class="w-full bg-canvas border border-[#cbd5e1] rounded-xl px-4 py-2.5 text-xs font-bold text-ink outline-none focus:border-[#0f172a] focus:bg-white transition-all cursor-pointer">
                             <optgroup label="小学校">
                                 <option value="小学1年生">小学1年生</option>
                                 <option value="小学2年生">小学2年生</option>
@@ -2073,7 +2089,7 @@
         </div>
 
         <div class="px-3.5 pt-2 pb-2 border-b border-neutral-100 bg-neutral-50/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <button type="button" onclick="refreshDynamicAiExamples()" title="別の質問例に入れ替える" class="p-1.5 rounded-full bg-white border border-[#e2e8f0] hover:border-[#0f172a] text-ink-muted hover:text-ink transition-colors shrink-0 active:scale-95">
+            <button type="button" onclick="refreshDynamicAiExamples()" aria-label="別の質問例に入れ替える" title="別の質問例に入れ替える" class="p-1.5 rounded-full bg-white border border-[#e2e8f0] hover:border-[#0f172a] text-ink-muted hover:text-ink transition-colors shrink-0 active:scale-95">
                 <i data-lucide="shuffle" class="w-3 h-3"></i>
             </button>
             <div id="ai-drawer-examples-list" class="flex items-center gap-1.5"></div>
@@ -2092,7 +2108,7 @@
         </div>
         <div class="p-3 border-t border-[#e2e8f0] bg-white shrink-0">
             <div class="flex items-center gap-1.5">
-                <input type="text" id="ai-drawer-input" onkeydown="if(event.key==='Enter'){sendAiQuestion('drawer');}" placeholder="質問や問題作成（例：計算問題を3問作って）" class="flex-grow bg-canvas border border-[#cbd5e1] focus:border-[#0f172a] rounded-xl px-3 py-2 text-xs font-medium text-ink outline-none transition-colors">
+                <input type="text" id="ai-drawer-input" aria-label="質問や問題作成を入力" onkeydown="if(event.key==='Enter'){sendAiQuestion('drawer');}" placeholder="質問や問題作成（例：計算問題を3問作って）" class="flex-grow bg-canvas border border-[#cbd5e1] focus:border-[#0f172a] rounded-xl px-3 py-2 text-xs font-medium text-ink outline-none transition-colors">
                 <button type="button" id="ai-drawer-send-btn" onclick="sendAiQuestion('drawer')" class="px-3.5 py-2 bg-ink hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl text-xs font-bold shrink-0 transition-all active:scale-95">
                     送信
                 </button>
@@ -2172,7 +2188,7 @@
                         <p class="text-[10px] text-ink-muted">運営者情報・プリント利用規約・データ保護と広告配信について</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeCookiePrivacyModal()" class="w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-ink flex items-center justify-center transition-colors">
+                <button type="button" onclick="closeCookiePrivacyModal()" aria-label="閉じる" class="w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-ink flex items-center justify-center transition-colors">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -2412,11 +2428,11 @@
                     <span id="ds-timer-btn-label">タイマー</span>
                 </button>
                 <div class="hidden md:flex items-center gap-1 shrink-0 pl-1 border-l border-[#e2e8f0]">
-                    <button type="button" onclick="adjustDsZoom(-0.25)" class="!min-h-[30px] p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]" title="縮小">
+                    <button type="button" onclick="adjustDsZoom(-0.25)" aria-label="縮小" class="!min-h-[30px] p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]" title="縮小">
                         <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
                     </button>
                     <button type="button" onclick="resetDsTransform()" id="ds-zoom-label" title="クリックで100%にリセット" class="!min-h-[30px] px-1.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-[#cbd5e1] text-[11px] font-mono font-bold text-[#0f172a] min-w-[46px] text-center">100%</button>
-                    <button type="button" onclick="adjustDsZoom(0.25)" class="!min-h-[30px] p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]" title="拡大">
+                    <button type="button" onclick="adjustDsZoom(0.25)" aria-label="拡大" class="!min-h-[30px] p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0f172a]" title="拡大">
                         <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
