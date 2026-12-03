@@ -206,7 +206,7 @@
         <!-- キャンバス + Ask タマベンAI サイドバー -->
         <div class="flex-1 flex overflow-hidden">
             <div id="tn-paper-viewport" class="flex-1 bg-[#E5E7EB] overflow-auto flex justify-center items-start p-4 sm:p-6">
-                <div id="tn-paper-stage" class="relative bg-white shadow-lg border border-slate-300 origin-top transition-transform" style="width: 760px; height: 1040px;">
+                <div id="tn-paper-stage" class="relative bg-white shadow-lg border border-slate-300 shrink-0" style="width: 760px; height: 1040px;">
                     <canvas id="tn-bg-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full"></canvas>
                     <canvas id="tn-draw-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full cursor-crosshair" style="touch-action: none;"></canvas>
                     <canvas id="tn-fx-canvas" width="900" height="1230" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
@@ -839,11 +839,26 @@
                 renderStrokesAndTexts();
             };
 
-            window.changeZoom = function(delta) {
-                zoomScale = Math.max(0.6, Math.min(2.2, Number((zoomScale + delta).toFixed(2))));
+            window.setCenterZoom = function(nextZoom) {
+                const vp = document.getElementById('tn-paper-viewport');
                 const stage = document.getElementById('tn-paper-stage');
-                stage.style.transform = `scale(${zoomScale})`;
+                if (!vp || !stage) return;
+                const centerX = vp.scrollLeft + vp.clientWidth / 2;
+                const centerY = vp.scrollTop + vp.clientHeight / 2;
+                const ratioX = (centerX - stage.offsetLeft) / Math.max(1, stage.offsetWidth);
+                const ratioY = (centerY - stage.offsetTop) / Math.max(1, stage.offsetHeight);
+
+                zoomScale = Math.max(0.5, Math.min(2.6, Number(Number(nextZoom).toFixed(2))));
+                stage.style.width = `${Math.round(760 * zoomScale)}px`;
+                stage.style.height = `${Math.round(1040 * zoomScale)}px`;
                 document.getElementById('tn-zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
+
+                vp.scrollLeft = Math.max(0, stage.offsetLeft + ratioX * stage.offsetWidth - vp.clientWidth / 2);
+                vp.scrollTop = Math.max(0, stage.offsetTop + ratioY * stage.offsetHeight - vp.clientHeight / 2);
+            };
+
+            window.changeZoom = function(delta) {
+                window.setCenterZoom(zoomScale + delta);
             };
 
             // ==================== スキャン・デジタル化エンジン（影消し・台形補正・傾き・回転） ====================
@@ -1497,10 +1512,8 @@
                 if (activePointers.size === 2 && pinchStartDist > 10) {
                     const pts = Array.from(activePointers.values());
                     const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-                    const nextZoom = Math.max(0.6, Math.min(2.4, Number((pinchStartZoom * (dist / pinchStartDist)).toFixed(2))));
-                    zoomScale = nextZoom;
-                    document.getElementById('tn-paper-stage').style.transform = `scale(${zoomScale})`;
-                    document.getElementById('tn-zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
+                    const nextZoom = Math.max(0.5, Math.min(2.6, Number((pinchStartZoom * (dist / pinchStartDist)).toFixed(2))));
+                    window.setCenterZoom(nextZoom);
                     return;
                 }
 
