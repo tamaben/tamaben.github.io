@@ -102,6 +102,9 @@
             </div>
             <div class="flex items-center gap-1.5 pb-1 shrink-0">
                 <span id="tn-study-timer-pill" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300">00:00</span>
+                <button type="button" onclick="openNotebookSettingsModal(null, true)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold">
+                    ノート設定
+                </button>
                 <button type="button" onclick="toggleAiSidebar()" class="px-2.5 py-1 rounded-lg bg-[#0EA5E9] text-white text-xs font-bold inline-flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>
                     <span>タマベンAI</span>
@@ -126,6 +129,9 @@
                 <button type="button" onclick="addNewPage()" title="ページ追加" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 inline-flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     <span>ページ</span>
+                </button>
+                <button type="button" onclick="deleteCurrentPage()" title="現在のページを削除" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 text-xs font-bold text-rose-600">
+                    削除
                 </button>
             </div>
 
@@ -220,6 +226,134 @@
         </div>
     </div>
 
+    <!-- ==================== 3. カメラスキャン・デジタル化モーダル ==================== -->
+    <div id="tn-scan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="w-full max-w-5xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+            <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div>
+                    <div class="text-sm font-black text-slate-900">プリントスキャン・デジタル化補正</div>
+                    <div class="text-[11px] font-bold text-slate-500">四隅をドラッグして形・傾きを合わせ、影を消して白いデジタルプリントに変換します</div>
+                </div>
+                <button type="button" onclick="closeScanModal()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    キャンセル
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 bg-slate-100">
+                <!-- 左：原本＋四隅ハンドル -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-black text-slate-800">1. 撮影画像（四隅をドラッグで形・台形補正）</span>
+                        <button type="button" onclick="resetScanCorners()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">四隅リセット</button>
+                    </div>
+                    <div class="relative flex-1 min-h-[260px] bg-slate-900/5 rounded-xl flex items-center justify-center overflow-hidden">
+                        <canvas id="tn-scan-src-canvas" class="max-w-full max-h-[46vh] cursor-crosshair" style="touch-action: none;"></canvas>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                        <button type="button" onclick="rotateScanImage(-90)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-800">左90°回転</button>
+                        <button type="button" onclick="rotateScanImage(90)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-800">右90°回転</button>
+                        <label class="flex items-center gap-2 font-bold text-slate-700 ml-auto">
+                            <span>傾き微調整:</span>
+                            <input id="tn-scan-tilt" type="range" min="-15" max="15" step="0.5" value="0" oninput="updateScanTilt(this.value)" class="w-24 accent-[#0EA5E9]">
+                            <span id="tn-scan-tilt-val" class="font-mono w-10 text-right">0°</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 右：デジタル化プレビュー（影消し後） -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-black text-slate-800">2. デジタル化プレビュー（影消し・補正後）</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="setScanColorMode('bw')" id="tn-sc-bw" class="px-2.5 py-1 rounded-lg bg-[#0EA5E9] text-white text-[11px] font-bold">くっきり白黒</button>
+                            <button type="button" onclick="setScanColorMode('color')" id="tn-sc-color" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">カラー鮮明</button>
+                            <button type="button" onclick="setScanColorMode('raw')" id="tn-sc-raw" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">原本</button>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[260px] bg-slate-100 rounded-xl flex items-center justify-center overflow-hidden p-2">
+                        <canvas id="tn-scan-out-canvas" class="max-w-full max-h-[46vh] rounded-lg shadow bg-white"></canvas>
+                    </div>
+                    <label class="flex items-center justify-between text-xs font-bold text-slate-700 pt-1">
+                        <span>影消し・白紙化レベル</span>
+                        <input id="tn-scan-shadow-strength" type="range" min="0" max="100" value="80" oninput="renderScanOutput()" class="w-40 accent-[#0EA5E9]">
+                    </label>
+                </div>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span class="text-[11px] font-bold text-slate-500">補正した画像はそのままノート上でペン・蛍光ペン・タマベンAIで解けます</span>
+                <button type="button" onclick="applyScanToNotebook()" class="px-5 py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-black shadow-sm transition-colors">
+                    このデジタル画像で解く
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. ノート作成・表紙・用紙設定・削除モーダル ==================== -->
+    <div id="tn-notebook-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeNotebookModal()">
+        <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 space-y-4 text-slate-900">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="tn-nb-modal-title" class="text-sm font-black">新しいノートを作成</h3>
+                <button type="button" onclick="closeNotebookModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800">閉じる</button>
+            </div>
+
+            <div class="flex gap-4 items-center">
+                <!-- 表紙ライブプレビュー -->
+                <div id="tn-nb-cover-preview" class="w-20 h-28 rounded-xl p-2.5 flex flex-col justify-between text-white shadow-inner shrink-0 bg-[#0EA5E9]">
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/20 self-start">表紙</span>
+                    <div id="tn-nb-cover-preview-title" class="text-[11px] font-black leading-tight line-clamp-2">新しいノート</div>
+                </div>
+                <div class="flex-1 space-y-2.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">ノートの名前</label>
+                        <input id="tn-nb-title-input" type="text" oninput="updateNotebookCoverPreview()" placeholder="例：数学・二次関数ノート" class="w-full text-xs font-bold px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-[#0EA5E9]">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">紙の種類（デフォルト）</label>
+                        <select id="tn-nb-paper-select" class="w-full text-xs font-bold px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none">
+                            <option value="grid">方眼ノート</option>
+                            <option value="lined">横罫ノート</option>
+                            <option value="dotted">ドット方眼</option>
+                            <option value="blank">無地</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-600">表紙のカラー</div>
+                <div class="flex flex-wrap gap-2" id="tn-nb-color-picker">
+                    <button type="button" onclick="selectNbCoverColor('#0EA5E9')" class="w-7 h-7 rounded-full bg-[#0EA5E9] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="selectNbCoverColor('#6366F1')" class="w-7 h-7 rounded-full bg-[#6366F1] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="selectNbCoverColor('#0f172a')" class="w-7 h-7 rounded-full bg-[#0f172a] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="selectNbCoverColor('#10B981')" class="w-7 h-7 rounded-full bg-[#10B981] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="selectNbCoverColor('#F59E0B')" class="w-7 h-7 rounded-full bg-[#F59E0B] border-2 border-white ring-1 ring-slate-300"></button>
+                    <button type="button" onclick="selectNbCoverColor('#EC4899')" class="w-7 h-7 rounded-full bg-[#EC4899] border-2 border-white ring-1 ring-slate-300"></button>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-600">表紙の模様</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="selectNbCoverPattern('solid')" data-pat="solid" class="tn-pat-btn py-1.5 rounded-lg text-xs font-bold border border-slate-200">無地</button>
+                    <button type="button" onclick="selectNbCoverPattern('stripe')" data-pat="stripe" class="tn-pat-btn py-1.5 rounded-lg text-xs font-bold border border-slate-200">帯ライン</button>
+                    <button type="button" onclick="selectNbCoverPattern('grid')" data-pat="grid" class="tn-pat-btn py-1.5 rounded-lg text-xs font-bold border border-slate-200">方眼柄</button>
+                    <button type="button" onclick="selectNbCoverPattern('dot')" data-pat="dot" class="tn-pat-btn py-1.5 rounded-lg text-xs font-bold border border-slate-200">ドット柄</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" id="tn-nb-delete-btn" onclick="deleteEditingNotebook()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+                    このノートを削除
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closeNotebookModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">キャンセル</button>
+                    <button type="button" onclick="saveNotebookModal()" class="px-4 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-black">保存する</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         (function initGoodnotesStyleTamaNote() {
             const STORAGE_KEY = 'tamanote_notebooks_v1';
@@ -291,38 +425,168 @@
                 return nb.pages[activePageIdx];
             }
 
+            function coverStyleForNotebook(color, pattern) {
+                const base = color || '#0EA5E9';
+                if (pattern === 'stripe') {
+                    return `background: linear-gradient(135deg, ${base} 0%, ${base} 68%, rgba(255,255,255,0.22) 68%, rgba(255,255,255,0.22) 76%, ${base} 76%);`;
+                }
+                if (pattern === 'grid') {
+                    return `background-color:${base}; background-image: linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.18) 1px, transparent 1px); background-size: 16px 16px;`;
+                }
+                if (pattern === 'dot') {
+                    return `background-color:${base}; background-image: radial-gradient(rgba(255,255,255,0.28) 1.5px, transparent 1.5px); background-size: 14px 14px;`;
+                }
+                return `background:${base};`;
+            }
+
+            const PAPER_LABELS = { grid: '方眼', lined: '横罫', dotted: 'ドット', blank: '無地' };
+
             function renderLibrary() {
                 const grid = document.getElementById('tn-library-grid');
                 if (!grid) return;
-                grid.innerHTML = notebooks.map(nb => `
-                    <button type="button" onclick="openNotebook('${nb.id}')" class="group text-left bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
-                        <div class="w-full aspect-[3/4] rounded-xl flex flex-col justify-between p-3 text-white shadow-inner" style="background:${nb.coverColor || '#0EA5E9'}">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 self-start">${nb.pages.length}ページ</span>
-                            <div class="text-sm font-black leading-snug">${nb.title}</div>
+                if (notebooks.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full p-8 text-center bg-white rounded-2xl border border-slate-200 text-xs font-bold text-slate-500">ノートがありません。「新規ノート」または「スキャンして解く」から作成できます。</div>`;
+                    return;
+                }
+                grid.innerHTML = notebooks.map(nb => {
+                    const tpl = (nb.defaultTemplate || (nb.pages && nb.pages[0] && nb.pages[0].template) || 'grid');
+                    return `
+                    <div class="group bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:shadow-md transition-all flex flex-col gap-2.5">
+                        <button type="button" onclick="openNotebook('${nb.id}')" class="w-full text-left flex flex-col gap-2.5">
+                            <div class="w-full aspect-[3/4] rounded-xl flex flex-col justify-between p-3 text-white shadow-inner" style="${coverStyleForNotebook(nb.coverColor, nb.coverPattern)}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20">${nb.pages.length}ページ</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/20">${PAPER_LABELS[tpl] || '方眼'}</span>
+                                </div>
+                                <div class="text-sm font-black leading-snug">${nb.title}</div>
+                            </div>
+                            <div>
+                                <div class="text-xs font-black text-slate-900 truncate">${nb.title}</div>
+                                <div class="text-[11px] text-slate-400 font-bold">${nb.updatedAt}</div>
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
+                            <button type="button" onclick="openNotebookSettingsModal('${nb.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">設定</button>
+                            <button type="button" onclick="deleteNotebookById('${nb.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600">削除</button>
                         </div>
-                        <div>
-                            <div class="text-xs font-black text-slate-900 truncate">${nb.title}</div>
-                            <div class="text-[11px] text-slate-400 font-bold">${nb.updatedAt}</div>
-                        </div>
-                    </button>
-                `).join('');
+                    </div>
+                `;}).join('');
             }
 
-            window.createNewNotebook = function() {
-                const title = prompt('新しいノートのタイトルを入力してください', `学習ノート ${notebooks.length + 1}`);
-                if (!title) return;
-                const colors = ['#0EA5E9', '#6366F1', '#10B981', '#F59E0B', '#EC4899'];
-                const nb = {
-                    id: 'nb_' + Date.now(),
-                    title: title.trim(),
-                    coverColor: colors[notebooks.length % colors.length],
-                    updatedAt: new Date().toLocaleDateString('ja-JP'),
-                    pages: [{ template: 'grid', scanDataUrl: '', strokes: [], texts: [] }]
-                };
-                notebooks.unshift(nb);
+            let modalEditingNbId = null;
+            let modalCoverColor = '#0EA5E9';
+            let modalCoverPattern = 'solid';
+
+            window.updateNotebookCoverPreview = function() {
+                const prev = document.getElementById('tn-nb-cover-preview');
+                const titleEl = document.getElementById('tn-nb-cover-preview-title');
+                const inputEl = document.getElementById('tn-nb-title-input');
+                if (prev) prev.setAttribute('style', coverStyleForNotebook(modalCoverColor, modalCoverPattern));
+                if (titleEl && inputEl) titleEl.textContent = inputEl.value.trim() || '新しいノート';
+                document.querySelectorAll('.tn-pat-btn').forEach(b => {
+                    const active = b.dataset.pat === modalCoverPattern;
+                    b.className = active
+                        ? 'tn-pat-btn py-1.5 rounded-lg text-xs font-bold border border-[#0EA5E9] bg-sky-50 text-[#0EA5E9]'
+                        : 'tn-pat-btn py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700';
+                });
+            };
+
+            window.selectNbCoverColor = function(c) {
+                modalCoverColor = c;
+                updateNotebookCoverPreview();
+            };
+
+            window.selectNbCoverPattern = function(p) {
+                modalCoverPattern = p;
+                updateNotebookCoverPreview();
+            };
+
+            window.openNotebookSettingsModal = function(nbId, fromEditor = false) {
+                const targetId = fromEditor ? activeNotebookId : nbId;
+                const nb = targetId ? notebooks.find(n => n.id === targetId) : null;
+                modalEditingNbId = nb ? nb.id : null;
+                document.getElementById('tn-nb-modal-title').textContent = nb ? 'ノートの設定・表紙変更' : '新しいノートを作成';
+                document.getElementById('tn-nb-title-input').value = nb ? nb.title : `学習ノート ${notebooks.length + 1}`;
+                document.getElementById('tn-nb-paper-select').value = nb ? (nb.defaultTemplate || (nb.pages[0] && nb.pages[0].template) || 'grid') : 'grid';
+                modalCoverColor = nb ? (nb.coverColor || '#0EA5E9') : '#0EA5E9';
+                modalCoverPattern = nb ? (nb.coverPattern || 'solid') : 'solid';
+                document.getElementById('tn-nb-delete-btn').classList.toggle('hidden', !nb);
+                updateNotebookCoverPreview();
+                document.getElementById('tn-notebook-modal').classList.remove('hidden');
+            };
+
+            window.closeNotebookModal = function() {
+                document.getElementById('tn-notebook-modal').classList.add('hidden');
+            };
+
+            window.saveNotebookModal = function() {
+                const title = (document.getElementById('tn-nb-title-input')?.value || '').trim() || `学習ノート ${notebooks.length + 1}`;
+                const paper = document.getElementById('tn-nb-paper-select')?.value || 'grid';
+                if (modalEditingNbId) {
+                    const nb = notebooks.find(n => n.id === modalEditingNbId);
+                    if (nb) {
+                        nb.title = title;
+                        nb.coverColor = modalCoverColor;
+                        nb.coverPattern = modalCoverPattern;
+                        nb.defaultTemplate = paper;
+                        if (nb.pages && nb.pages[activePageIdx] && !nb.pages[activePageIdx].scanDataUrl) {
+                            nb.pages[activePageIdx].template = paper;
+                        }
+                        nb.updatedAt = new Date().toLocaleDateString('ja-JP');
+                    }
+                    saveNotebooks();
+                    closeNotebookModal();
+                    renderLibrary();
+                    if (!document.getElementById('tn-editor-view').classList.contains('hidden')) {
+                        renderDocTabs();
+                        renderCurrentPage();
+                    }
+                } else {
+                    const nb = {
+                        id: 'nb_' + Date.now(),
+                        title,
+                        coverColor: modalCoverColor,
+                        coverPattern: modalCoverPattern,
+                        defaultTemplate: paper,
+                        updatedAt: new Date().toLocaleDateString('ja-JP'),
+                        pages: [{ template: paper, scanDataUrl: '', strokes: [], texts: [] }]
+                    };
+                    notebooks.unshift(nb);
+                    saveNotebooks();
+                    closeNotebookModal();
+                    renderLibrary();
+                    openNotebook(nb.id);
+                }
+            };
+
+            window.deleteNotebookById = function(nbId) {
+                const nb = notebooks.find(n => n.id === nbId);
+                if (!nb) return;
+                if (!confirm(`「${nb.title}」を削除しますか？（元に戻せません）`)) return;
+                notebooks = notebooks.filter(n => n.id !== nbId);
                 saveNotebooks();
+                if (!document.getElementById('tn-editor-view').classList.contains('hidden')) {
+                    if (notebooks.length === 0) {
+                        backToLibrary();
+                    } else {
+                        if (activeNotebookId === nbId) activeNotebookId = notebooks[0].id;
+                        activePageIdx = 0;
+                        renderDocTabs();
+                        renderCurrentPage();
+                    }
+                }
                 renderLibrary();
-                openNotebook(nb.id);
+            };
+
+            window.deleteEditingNotebook = function() {
+                if (!modalEditingNbId) return;
+                const target = modalEditingNbId;
+                closeNotebookModal();
+                deleteNotebookById(target);
+            };
+
+            window.createNewNotebook = function() {
+                openNotebookSettingsModal(null, false);
             };
 
             window.openNotebook = function(nbId) {
@@ -364,13 +628,10 @@
                 if (page.scanDataUrl) {
                     const img = new Image();
                     img.onload = () => {
-                        bgCtx.save();
-                        bgCtx.filter = 'contrast(1.25) brightness(1.04)';
                         const sc = Math.min(bgCanvas.width / img.width, bgCanvas.height / img.height);
                         const w = img.width * sc;
                         const h = img.height * sc;
                         bgCtx.drawImage(img, (bgCanvas.width - w) / 2, (bgCanvas.height - h) / 2, w, h);
-                        bgCtx.restore();
                     };
                     img.src = page.scanDataUrl;
                     return;
@@ -487,8 +748,22 @@
             window.addNewPage = function() {
                 const nb = getActiveNotebook();
                 const cur = getActivePage();
-                nb.pages.push({ template: cur.template || 'grid', scanDataUrl: '', strokes: [], texts: [] });
+                nb.pages.push({ template: cur.template || nb.defaultTemplate || 'grid', scanDataUrl: '', strokes: [], texts: [] });
                 activePageIdx = nb.pages.length - 1;
+                saveNotebooks();
+                renderCurrentPage();
+            };
+
+            window.deleteCurrentPage = function() {
+                const nb = getActiveNotebook();
+                if (!nb || !nb.pages) return;
+                if (nb.pages.length <= 1) {
+                    alert('最後の1ページは削除できません。ノートごと削除する場合は「ノート設定」またはライブラリから削除してください。');
+                    return;
+                }
+                if (!confirm(`${activePageIdx + 1}ページ目を削除しますか？`)) return;
+                nb.pages.splice(activePageIdx, 1);
+                activePageIdx = Math.max(0, Math.min(activePageIdx, nb.pages.length - 1));
                 saveNotebooks();
                 renderCurrentPage();
             };
@@ -522,38 +797,364 @@
                 document.getElementById('tn-zoom-label').textContent = `${Math.round(zoomScale * 100)}%`;
             };
 
-            window.scanIntoNewNotebook = function(evt) {
-                const file = evt && evt.target && evt.target.files && evt.target.files[0];
+            // ==================== スキャン・デジタル化エンジン（影消し・台形補正・傾き・回転） ====================
+            let scanTargetMode = 'new'; // 'new' | 'page'
+            let scanRawImg = null;
+            let scanRotationDeg = 0;
+            let scanTiltDeg = 0;
+            let scanColorMode = 'bw'; // 'bw' | 'color' | 'raw'
+            let scanWorkCanvas = document.createElement('canvas');
+            let scanCorners = [
+                { x: 0.06, y: 0.06 },
+                { x: 0.94, y: 0.06 },
+                { x: 0.94, y: 0.94 },
+                { x: 0.06, y: 0.94 }
+            ];
+            let draggingCornerIdx = -1;
+
+            function openScanModalWithFile(file, targetMode) {
                 if (!file) return;
+                scanTargetMode = targetMode;
+                scanRotationDeg = 0;
+                scanTiltDeg = 0;
+                const tiltEl = document.getElementById('tn-scan-tilt');
+                const tiltVal = document.getElementById('tn-scan-tilt-val');
+                if (tiltEl) tiltEl.value = 0;
+                if (tiltVal) tiltVal.textContent = '0°';
+                resetScanCorners(false);
+
                 const r = new FileReader();
                 r.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        scanRawImg = img;
+                        document.getElementById('tn-scan-modal').classList.remove('hidden');
+                        rebuildRotatedSource();
+                        renderScanSourceOverlay();
+                        renderScanOutput();
+                    };
+                    img.src = e.target.result;
+                };
+                r.readAsDataURL(file);
+            }
+
+            window.scanIntoNewNotebook = (evt) => openScanModalWithFile(evt?.target?.files?.[0], 'new');
+            window.scanIntoCurrentPage = (evt) => openScanModalWithFile(evt?.target?.files?.[0], 'page');
+
+            window.closeScanModal = function() {
+                document.getElementById('tn-scan-modal').classList.add('hidden');
+            };
+
+            window.resetScanCorners = function(redraw = true) {
+                scanCorners = [
+                    { x: 0.06, y: 0.06 },
+                    { x: 0.94, y: 0.06 },
+                    { x: 0.94, y: 0.94 },
+                    { x: 0.06, y: 0.94 }
+                ];
+                if (redraw) {
+                    renderScanSourceOverlay();
+                    renderScanOutput();
+                }
+            };
+
+            window.rotateScanImage = function(deg) {
+                scanRotationDeg = (scanRotationDeg + deg + 360) % 360;
+                rebuildRotatedSource();
+                renderScanSourceOverlay();
+                renderScanOutput();
+            };
+
+            window.updateScanTilt = function(val) {
+                scanTiltDeg = Number(val) || 0;
+                const tv = document.getElementById('tn-scan-tilt-val');
+                if (tv) tv.textContent = `${scanTiltDeg}°`;
+                rebuildRotatedSource();
+                renderScanSourceOverlay();
+                renderScanOutput();
+            };
+
+            window.setScanColorMode = function(mode) {
+                scanColorMode = mode;
+                ['bw', 'color', 'raw'].forEach(m => {
+                    const b = document.getElementById(`tn-sc-${m}`);
+                    if (!b) return;
+                    b.className = m === mode
+                        ? 'px-2.5 py-1 rounded-lg bg-[#0EA5E9] text-white text-[11px] font-bold'
+                        : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold';
+                });
+                renderScanOutput();
+            };
+
+            function rebuildRotatedSource() {
+                if (!scanRawImg) return;
+                const maxSide = 960;
+                const scale = Math.min(1, maxSide / Math.max(scanRawImg.width, scanRawImg.height));
+                const baseW = Math.round(scanRawImg.width * scale);
+                const baseH = Math.round(scanRawImg.height * scale);
+                const rad = ((scanRotationDeg + scanTiltDeg) * Math.PI) / 180;
+                const swap = scanRotationDeg % 180 !== 0;
+                const w = swap ? baseH : baseW;
+                const h = swap ? baseW : baseH;
+                scanWorkCanvas.width = w;
+                scanWorkCanvas.height = h;
+                const ctx = scanWorkCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.save();
+                ctx.translate(w / 2, h / 2);
+                ctx.rotate(rad);
+                ctx.drawImage(scanRawImg, -baseW / 2, -baseH / 2, baseW, baseH);
+                ctx.restore();
+            }
+
+            function renderScanSourceOverlay() {
+                const srcCanvas = document.getElementById('tn-scan-src-canvas');
+                if (!srcCanvas || !scanWorkCanvas.width) return;
+                srcCanvas.width = scanWorkCanvas.width;
+                srcCanvas.height = scanWorkCanvas.height;
+                const ctx = srcCanvas.getContext('2d');
+                ctx.drawImage(scanWorkCanvas, 0, 0);
+
+                const pts = scanCorners.map(c => ({ x: c.x * srcCanvas.width, y: c.y * srcCanvas.height }));
+                ctx.save();
+                ctx.strokeStyle = '#0EA5E9';
+                ctx.lineWidth = Math.max(3, srcCanvas.width * 0.005);
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.10)';
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                const r = Math.max(11, srcCanvas.width * 0.022);
+                pts.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0EA5E9';
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+
+            // 8x8 linear system solver for homography matrix (dst -> src)
+            function computeHomography(dstPts, srcPts) {
+                const A = [];
+                const b = [];
+                for (let i = 0; i < 4; i++) {
+                    const x = dstPts[i].x, y = dstPts[i].y;
+                    const u = srcPts[i].x, v = srcPts[i].y;
+                    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+                    b.push(u);
+                    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+                    b.push(v);
+                }
+                const n = 8;
+                for (let i = 0; i < n; i++) {
+                    let maxRow = i;
+                    for (let k = i + 1; k < n; k++) {
+                        if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+                    }
+                    [A[i], A[maxRow]] = [A[maxRow], A[i]];
+                    [b[i], b[maxRow]] = [b[maxRow], b[i]];
+                    const pivot = A[i][i] || 1e-10;
+                    for (let j = i; j < n; j++) A[i][j] /= pivot;
+                    b[i] /= pivot;
+                    for (let k = 0; k < n; k++) {
+                        if (k === i) continue;
+                        const factor = A[k][i];
+                        for (let j = i; j < n; j++) A[k][j] -= factor * A[i][j];
+                        b[k] -= factor * b[i];
+                    }
+                }
+                return [...b, 1];
+            }
+
+            // Local illumination estimation + shadow removal
+            function applyShadowRemovalAndDigitize(imgData, mode, strengthPct) {
+                const { width: w, height: h, data } = imgData;
+                if (mode === 'raw') return imgData;
+
+                const strength = Math.max(0, Math.min(1, strengthPct / 100));
+                const cell = 24;
+                const gw = Math.max(2, Math.ceil(w / cell));
+                const gh = Math.max(2, Math.ceil(h / cell));
+                const bgGrid = new Float32Array(gw * gh);
+
+                // Estimate local paper brightness (90th percentile / max luminance per cell)
+                for (let gy = 0; gy < gh; gy++) {
+                    for (let gx = 0; gx < gw; gx++) {
+                        let maxLum = 40;
+                        const y0 = gy * cell, y1 = Math.min(h, y0 + cell);
+                        const x0 = gx * cell, x1 = Math.min(w, x0 + cell);
+                        for (let y = y0; y < y1; y += 2) {
+                            for (let x = x0; x < x1; x += 2) {
+                                const idx = (y * w + x) * 4;
+                                const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                                if (lum > maxLum) maxLum = lum;
+                            }
+                        }
+                        bgGrid[gy * gw + gx] = maxLum;
+                    }
+                }
+
+                for (let y = 0; y < h; y++) {
+                    const fy = Math.min(gh - 1.001, y / cell);
+                    const y0 = Math.floor(fy), y1 = Math.min(gh - 1, y0 + 1), ty = fy - y0;
+                    for (let x = 0; x < w; x++) {
+                        const fx = Math.min(gw - 1.001, x / cell);
+                        const x0 = Math.floor(fx), x1 = Math.min(gw - 1, x0 + 1), tx = fx - x0;
+
+                        const b00 = bgGrid[y0 * gw + x0], b10 = bgGrid[y0 * gw + x1];
+                        const b01 = bgGrid[y1 * gw + x0], b11 = bgGrid[y1 * gw + x1];
+                        const localBg = Math.max(45, (b00 * (1 - tx) + b10 * tx) * (1 - ty) + (b01 * (1 - tx) + b11 * tx) * ty);
+
+                        const idx = (y * w + x) * 4;
+                        let r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                        const gain = 1 + strength * ((252 / localBg) - 1);
+                        r = Math.min(255, r * gain);
+                        g = Math.min(255, g * gain);
+                        b = Math.min(255, b * gain);
+
+                        if (mode === 'bw') {
+                            let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                            // Push near-white paper to pure 255 and crisp dark ink
+                            if (lum > 205 - strength * 30) lum = 255;
+                            else lum = Math.max(0, (lum - 35) * 1.18);
+                            data[idx] = data[idx + 1] = data[idx + 2] = lum;
+                        } else {
+                            // Color crisp enhancement
+                            const boost = 1 + strength * 0.18;
+                            data[idx] = Math.min(255, Math.max(0, (r - 128) * boost + 134));
+                            data[idx + 1] = Math.min(255, Math.max(0, (g - 128) * boost + 134));
+                            data[idx + 2] = Math.min(255, Math.max(0, (b - 128) * boost + 134));
+                        }
+                    }
+                }
+                return imgData;
+            }
+
+            window.renderScanOutput = function() {
+                const outCanvas = document.getElementById('tn-scan-out-canvas');
+                if (!outCanvas || !scanWorkCanvas.width) return;
+
+                const outW = 660;
+                const outH = 902; // A4-like proportion matching 900x1230
+                outCanvas.width = outW;
+                outCanvas.height = outH;
+
+                const sw = scanWorkCanvas.width, sh = scanWorkCanvas.height;
+                const srcData = scanWorkCanvas.getContext('2d').getImageData(0, 0, sw, sh);
+                const sPix = srcData.data;
+
+                const dstPts = [
+                    { x: 0, y: 0 },
+                    { x: outW, y: 0 },
+                    { x: outW, y: outH },
+                    { x: 0, y: outH }
+                ];
+                const srcPts = scanCorners.map(c => ({ x: c.x * sw, y: c.y * sh }));
+                const H = computeHomography(dstPts, srcPts);
+
+                const outCtx = outCanvas.getContext('2d');
+                const outImg = outCtx.createImageData(outW, outH);
+                const dPix = outImg.data;
+
+                for (let y = 0; y < outH; y++) {
+                    for (let x = 0; x < outW; x++) {
+                        const denom = H[6] * x + H[7] * y + H[8];
+                        const sx = (H[0] * x + H[1] * y + H[2]) / denom;
+                        const sy = (H[3] * x + H[4] * y + H[5]) / denom;
+                        const di = (y * outW + x) * 4;
+                        if (sx >= 0 && sx < sw - 1 && sy >= 0 && sy < sh - 1) {
+                            const x0 = Math.floor(sx), y0 = Math.floor(sy);
+                            const tx = sx - x0, ty = sy - y0;
+                            const i00 = (y0 * sw + x0) * 4;
+                            const i10 = i00 + 4;
+                            const i01 = i00 + sw * 4;
+                            const i11 = i01 + 4;
+                            for (let c = 0; c < 3; c++) {
+                                const v = (sPix[i00 + c] * (1 - tx) + sPix[i10 + c] * tx) * (1 - ty)
+                                        + (sPix[i01 + c] * (1 - tx) + sPix[i11 + c] * tx) * ty;
+                                dPix[di + c] = v;
+                            }
+                            dPix[di + 3] = 255;
+                        } else {
+                            dPix[di] = dPix[di + 1] = dPix[di + 2] = dPix[di + 3] = 255;
+                        }
+                    }
+                }
+
+                const strengthVal = Number(document.getElementById('tn-scan-shadow-strength')?.value ?? 80);
+                applyShadowRemovalAndDigitize(outImg, scanColorMode, strengthVal);
+                outCtx.putImageData(outImg, 0, 0);
+            };
+
+            window.applyScanToNotebook = function() {
+                const outCanvas = document.getElementById('tn-scan-out-canvas');
+                if (!outCanvas) return;
+                const digitizedUrl = outCanvas.toDataURL('image/jpeg', 0.88);
+                closeScanModal();
+                if (scanTargetMode === 'new') {
                     const nb = {
                         id: 'nb_scan_' + Date.now(),
-                        title: 'スキャンプリント ' + (notebooks.length + 1),
+                        title: 'デジタルスキャン ' + (notebooks.length + 1),
                         coverColor: '#0f172a',
                         updatedAt: new Date().toLocaleDateString('ja-JP'),
-                        pages: [{ template: 'blank', scanDataUrl: e.target.result, strokes: [], texts: [] }]
+                        pages: [{ template: 'blank', scanDataUrl: digitizedUrl, strokes: [], texts: [] }]
                     };
                     notebooks.unshift(nb);
                     saveNotebooks();
                     openNotebook(nb.id);
-                };
-                r.readAsDataURL(file);
-            };
-
-            window.scanIntoCurrentPage = function(evt) {
-                const file = evt && evt.target && evt.target.files && evt.target.files[0];
-                if (!file) return;
-                const r = new FileReader();
-                r.onload = (e) => {
+                } else {
                     const nb = getActiveNotebook();
-                    nb.pages.push({ template: 'blank', scanDataUrl: e.target.result, strokes: [], texts: [] });
+                    nb.pages.push({ template: 'blank', scanDataUrl: digitizedUrl, strokes: [], texts: [] });
                     activePageIdx = nb.pages.length - 1;
                     saveNotebooks();
                     renderCurrentPage();
-                };
-                r.readAsDataURL(file);
+                }
             };
+
+            // 4隅ドラッグ操作
+            const scanSrcEl = document.getElementById('tn-scan-src-canvas');
+            if (scanSrcEl) {
+                function getNormPt(e) {
+                    const r = scanSrcEl.getBoundingClientRect();
+                    return {
+                        x: Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / Math.max(1, r.width))),
+                        y: Math.max(0.01, Math.min(0.99, (e.clientY - r.top) / Math.max(1, r.height)))
+                    };
+                }
+                scanSrcEl.addEventListener('pointerdown', (e) => {
+                    const p = getNormPt(e);
+                    let bestIdx = -1, bestDist = 0.09;
+                    scanCorners.forEach((c, idx) => {
+                        const d = Math.hypot(c.x - p.x, c.y - p.y);
+                        if (d < bestDist) { bestDist = d; bestIdx = idx; }
+                    });
+                    if (bestIdx >= 0) {
+                        draggingCornerIdx = bestIdx;
+                        scanSrcEl.setPointerCapture(e.pointerId);
+                    }
+                });
+                scanSrcEl.addEventListener('pointermove', (e) => {
+                    if (draggingCornerIdx < 0) return;
+                    scanCorners[draggingCornerIdx] = getNormPt(e);
+                    renderScanSourceOverlay();
+                });
+                ['pointerup', 'pointercancel'].forEach(ev => {
+                    scanSrcEl.addEventListener(ev, () => {
+                        if (draggingCornerIdx >= 0) {
+                            draggingCornerIdx = -1;
+                            renderScanOutput();
+                        }
+                    });
+                });
+            }
 
             window.toggleAiSidebar = function(force) {
                 const el = document.getElementById('tn-ai-sidebar');
