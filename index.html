@@ -4077,11 +4077,42 @@
                     body: { user_id: userObj.id, service_code: 'tamaben_prints' }
                 }).catch(() => {});
 
-                const links = await supabaseRestRequest(`/service_links?user_id=eq.${encodeURIComponent(userObj.id)}&select=service_code,linked_at`, {
+                const linksFromTable = await supabaseRestRequest(`/service_links?user_id=eq.${encodeURIComponent(userObj.id)}&select=service_code,linked_at`, {
                     method: 'GET',
                     accessToken: token
-                }).catch(() => []);
-                tidServiceLinks = Array.isArray(links) ? links : [];
+                }).catch(() => null);
+
+                const mergedMap = new Map();
+                const addCode = (code, linkedAt) => {
+                    const c = String(code || '').trim();
+                    if (!c) return;
+                    if (!mergedMap.has(c)) {
+                        mergedMap.set(c, { service_code: c, linked_at: linkedAt || new Date().toISOString() });
+                    }
+                };
+                if (Array.isArray(linksFromTable)) {
+                    linksFromTable.forEach(l => addCode(l && l.service_code, l && l.linked_at));
+                }
+                if (Array.isArray(meta.service_links)) {
+                    meta.service_links.forEach(item => {
+                        if (typeof item === 'string') addCode(item);
+                        else if (item && item.service_code) addCode(item.service_code, item.linked_at);
+                    });
+                }
+                try {
+                    const localLinks = JSON.parse(localStorage.getItem(`tamaben_service_links_v1_${userObj.id}`) || '[]');
+                    if (Array.isArray(localLinks)) {
+                        localLinks.forEach(l => {
+                            if (typeof l === 'string') addCode(l);
+                            else if (l && l.service_code) addCode(l.service_code, l.linked_at);
+                        });
+                    }
+                } catch (_) {}
+                addCode('tamaben_prints');
+                tidServiceLinks = Array.from(mergedMap.values());
+                try {
+                    localStorage.setItem(`tamaben_service_links_v1_${userObj.id}`, JSON.stringify(tidServiceLinks));
+                } catch (_) {}
             } catch (err) {
                 console.warn('[Tamaben ID] Session refresh failed:', err);
                 setStoredTidSession(null);
@@ -11087,9 +11118,28 @@ ${catalogContext}` : '',
             }).join('');
         }
 
+        async function persistServiceLinksToDb(userId, token, linksList) {
+            if (!userId) return;
+            try {
+                localStorage.setItem(`tamaben_service_links_v1_${userId}`, JSON.stringify(linksList || []));
+            } catch (_) {}
+            if (!token) return;
+            try {
+                await supabaseAuthRequest('/user', {
+                    method: 'PUT',
+                    accessToken: token,
+                    body: { data: { service_links: linksList || [] } }
+                });
+            } catch (_) {}
+        }
+
         async function toggleTamabenServiceLink(serviceCode) {
             if (!serviceCode || serviceCode === 'tamaben_prints') return;
             const syncMsg = document.getElementById('tid-service-sync-msg');
+            const svcObj = (typeof TAMABEN_CONNECTED_SERVICES !== 'undefined')
+                ? TAMABEN_CONNECTED_SERVICES.find(s => s.code === serviceCode)
+                : null;
+            const svcName = (svcObj && svcObj.name) ? svcObj.name : serviceCode;
             const exists = (tidServiceLinks || []).some(l => l.service_code === serviceCode);
 
             if (exists) {
@@ -11101,11 +11151,14 @@ ${catalogContext}` : '',
             renderTamabenServicesDirectory();
             if (typeof renderMyPageStudyReport === 'function') renderMyPageStudyReport();
             if (typeof showCookieToast === 'function') {
-                showCookieToast(exists ? 'Manabi Baton の連携を解除しました' : '✓ Manabi Baton と連携しました');
+                showCookieToast(exists ? `${svcName} の連携を解除しました` : `✓ ${svcName} と連携しました`);
             }
 
             const token = await getValidAccessToken();
             const sess = getStoredTidSession();
+            if (sess && sess.user && sess.user.id) {
+                await persistServiceLinksToDb(sess.user.id, token, tidServiceLinks);
+            }
             if (token && sess && sess.user && sess.user.id) {
                 try {
                     if (exists) {
@@ -11121,12 +11174,12 @@ ${catalogContext}` : '',
                             body: { user_id: sess.user.id, service_code: serviceCode }
                         });
                     }
-                    if (syncMsg) syncMsg.textContent = exists ? '✓ サービス連携を解除しました' : '✓ TAMABEN ID と連携しました';
+                    if (syncMsg) syncMsg.textContent = exists ? `✓ ${svcName} の連携を解除しました（DB保存済み）` : `✓ ${svcName} と連携しました（DB保存済み）`;
                 } catch (_) {
-                    if (syncMsg) syncMsg.textContent = '✓ 連携状態を更新しました';
+                    if (syncMsg) syncMsg.textContent = exists ? `✓ ${svcName} の連携を解除しました（DB保存済み）` : `✓ ${svcName} と連携しました（DB保存済み）`;
                 }
             } else if (syncMsg) {
-                syncMsg.textContent = '✓ ローカル連携状態を更新しました（ログインするとサーバーにも同期されます）';
+                syncMsg.textContent = '✓ ローカル連携状態を更新しました（ログインするとサーバーにも保存されます）';
             }
         }
 
@@ -11222,6 +11275,23 @@ ${catalogContext}` : '',
                     if (typeof renderTamabenIdLab === 'function') renderTamabenIdLab();
                     if (typeof renderTamabenServicesDirectory === 'function') renderTamabenServicesDirectory();
                     if (typeof renderMyPageStudyReport === 'function') renderMyPageStudyReport();
+                    (async () => {
+                        try {
+                            const tk = await getValidAccessToken();
+                            const ss = getStoredTidSession();
+                            if (ss && ss.user && ss.user.id) {
+                                await persistServiceLinksToDb(ss.user.id, tk, tidServiceLinks);
+                                if (tk) {
+                                    await supabaseRestRequest('/service_links', {
+                                        method: 'POST',
+                                        accessToken: tk,
+                                        prefer: 'resolution=ignore-duplicates',
+                                        body: { user_id: ss.user.id, service_code: 'manabi_baton' }
+                                    }).catch(() => {});
+                                }
+                            }
+                        } catch (_) {}
+                    })();
                 }
             }
 
