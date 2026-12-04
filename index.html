@@ -149,27 +149,7 @@
             window.adsbygoogle.requestNonPersonalizedAds = adsGranted ? 0 : 1;
         })();
     </script>
-    <script>
-        (function() {
-            var loaded = false;
-            var loadAds = function() {
-                if (loaded || document.getElementById('tamaben-adsense-script')) return;
-                loaded = true;
-                var s = document.createElement('script');
-                s.id = 'tamaben-adsense-script';
-                s.async = true;
-                s.crossOrigin = 'anonymous';
-                s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8496238664250615';
-                document.head.appendChild(s);
-            };
-            ['pointerdown', 'keydown', 'scroll'].forEach(function(evt) {
-                window.addEventListener(evt, loadAds, { once: true, passive: true });
-            });
-            window.addEventListener('load', function() {
-                setTimeout(loadAds, 4500);
-            }, { once: true });
-        })();
-    </script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8496238664250615" crossorigin="anonymous"></script>
 
     <!-- Fonts（教科別正統フォント対応：国語明朝・社会/理科ゴシック・英語欧文・数学数式） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2090,28 +2070,39 @@
                 </p>
             </div>
 
+            <!-- クローラー・学習者向けの静的学習ガイド要約 -->
+            <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-canvas border border-[#e2e8f0] text-left space-y-2 text-[11px] text-ink-muted leading-relaxed">
+                <h4 class="text-xs font-black text-ink">タマベンについて（無料学習プリント・デジタル演習・解答解説）</h4>
+                <p>
+                    タマベンは、小学生・中学生・高校生向けの無料学習プリントとデジタル演習を提供する教育サイトです。算数・数学（割合・比例反比例・一次関数・連立方程式・二次関数・微分積分など）、英語（基礎文法・長文読解・英検対策）、国語・理科・社会・高校入試対策まで、教科書単元に合わせたA4印刷対応PDFと全問解答・解説を公開しています。
+                </p>
+                <p>
+                    運営者：タマベンチーム / 広告配信には Google AdSense を利用し、個人情報の保護および未成年ユーザーの安全に配慮して運営しています。
+                </p>
+            </div>
+
             <!-- スマホ：1行2列のコンパクト配置 / PC：3グループ均等配置 -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-8 mb-6 border-b border-neutral-100 text-left">
                 <!-- グループ1：規約・お問い合わせ -->
                 <div>
                     <h4 class="text-[10.5px] font-black text-ink uppercase tracking-wider mb-2.5 px-1">規約・サポート</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 text-[11px]">
-                        <button type="button" onclick="openCookiePrivacyModal('about')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
+                        <a href="#about" onclick="event.preventDefault(); openCookiePrivacyModal('about')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
                             <i data-lucide="file-check" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">運営者・利用規約</span>
-                        </button>
-                        <button type="button" onclick="openCookiePrivacyModal('policy')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
+                        </a>
+                        <a href="#privacy" onclick="event.preventDefault(); openCookiePrivacyModal('policy')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">プライバシーポリシー</span>
-                        </button>
-                        <button type="button" onclick="openCookiePrivacyModal('cookie')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
+                        </a>
+                        <a href="#cookie" onclick="event.preventDefault(); openCookiePrivacyModal('cookie')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
                             <i data-lucide="cookie" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">クッキー設定</span>
-                        </button>
-                        <button type="button" onclick="openCookiePrivacyModal('contact')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
+                        </a>
+                        <a href="#contact" onclick="event.preventDefault(); openCookiePrivacyModal('contact')" class="p-2 rounded-lg hover:bg-neutral-50 hover:text-ink text-left inline-flex items-center gap-2 transition-colors">
                             <i data-lucide="mail" class="w-3.5 h-3.5 shrink-0 text-ink-subtle"></i>
                             <span class="truncate">お問い合わせ</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
 
@@ -4004,14 +3995,25 @@
             const token = await getValidAccessToken();
             if (!token) {
                 const guestSess = typeof getActiveGuestSession === 'function' ? getActiveGuestSession() : null;
+                const localKey = guestSess && guestSess.tamaben_id
+                    ? `tamaben_service_links_v1_${guestSess.tamaben_id}`
+                    : 'tamaben_service_links_v1_guest';
+                let savedLocal = [];
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(localKey) || '[]');
+                    if (Array.isArray(parsed)) savedLocal = parsed;
+                } catch (_) {}
+                if (!savedLocal.some(l => l && l.service_code === 'tamaben_prints')) {
+                    savedLocal.unshift({ service_code: 'tamaben_prints', linked_at: new Date().toISOString() });
+                }
                 if (guestSess && guestSess.tamaben_id) {
                     tidCurrentProfile = guestSess;
-                    tidServiceLinks = [{ service_code: 'tamaben_prints' }];
+                    tidServiceLinks = savedLocal;
                     renderTamabenIdLab();
                     return;
                 }
                 tidCurrentProfile = null;
-                tidServiceLinks = [];
+                tidServiceLinks = savedLocal;
                 renderTamabenIdLab();
                 return;
             }
@@ -4090,24 +4092,25 @@
                         mergedMap.set(c, { service_code: c, linked_at: linkedAt || new Date().toISOString() });
                     }
                 };
-                if (Array.isArray(linksFromTable)) {
-                    linksFromTable.forEach(l => addCode(l && l.service_code, l && l.linked_at));
-                }
                 if (Array.isArray(meta.service_links)) {
                     meta.service_links.forEach(item => {
                         if (typeof item === 'string') addCode(item);
                         else if (item && item.service_code) addCode(item.service_code, item.linked_at);
                     });
+                } else if (Array.isArray(linksFromTable)) {
+                    linksFromTable.forEach(l => addCode(l && l.service_code, l && l.linked_at));
                 }
-                try {
-                    const localLinks = JSON.parse(localStorage.getItem(`tamaben_service_links_v1_${userObj.id}`) || '[]');
-                    if (Array.isArray(localLinks)) {
-                        localLinks.forEach(l => {
-                            if (typeof l === 'string') addCode(l);
-                            else if (l && l.service_code) addCode(l.service_code, l.linked_at);
-                        });
-                    }
-                } catch (_) {}
+                if (mergedMap.size === 0) {
+                    try {
+                        const localLinks = JSON.parse(localStorage.getItem(`tamaben_service_links_v1_${userObj.id}`) || '[]');
+                        if (Array.isArray(localLinks)) {
+                            localLinks.forEach(l => {
+                                if (typeof l === 'string') addCode(l);
+                                else if (l && l.service_code) addCode(l.service_code, l.linked_at);
+                            });
+                        }
+                    } catch (_) {}
+                }
                 addCode('tamaben_prints');
                 tidServiceLinks = Array.from(mergedMap.values());
                 try {
@@ -6899,7 +6902,6 @@
                 'ad-slot-nyushi-bottom': { slot: '1032460071', format: 'fluid', layoutKey: '-fb+5w+4e-db+86' },
                 // ② タマベンスポンサー2（自動サイズ・全幅レスポンシブ：PDF操作・ページ読了後の高収益枠）
                 'ad-slot-detail-bottom': { slot: '4644402023', format: 'auto' },
-                'ad-slot-home-footer': { slot: '4644402023', format: 'auto' },
                 'ad-slot-search-form-bottom': { slot: '4644402023', format: 'auto' },
                 'ad-slot-subjects-bottom': { slot: '4644402023', format: 'auto' },
                 'ad-slot-users-bottom': { slot: '4644402023', format: 'auto' }
@@ -11118,19 +11120,73 @@ ${catalogContext}` : '',
             }).join('');
         }
 
+        function showServiceLinkConfirmPopup(svcName, isUnlink) {
+            return new Promise((resolve) => {
+                let modal = document.getElementById('tid-link-confirm-modal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'tid-link-confirm-modal';
+                    modal.className = 'hidden fixed inset-0 z-[260] bg-[#0f172a]/50 backdrop-blur-sm flex items-center justify-center p-4';
+                    document.body.appendChild(modal);
+                }
+                const title = isUnlink ? `「${svcName}」の連携を解除しますか？` : `「${svcName}」と連携しますか？`;
+                const desc = isUnlink
+                    ? 'TAMABEN ID のデータベースからこのサービスの連携情報を解除します。'
+                    : 'TAMABEN ID のデータベースに連携情報を保存し、学習記録やサービス連携を有効にします。';
+                const okLabel = isUnlink ? '解除する' : '連携する';
+                const okClass = isUnlink
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-[#0f172a] hover:bg-[#334155] text-white';
+
+                modal.innerHTML = `
+                    <div class="w-full max-w-sm bg-white border-2 border-[#0f172a] rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 text-[#0f172a]">
+                        <div class="space-y-1.5">
+                            <h4 class="text-sm sm:text-base font-black">${escapeHtml(title)}</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(desc)}</p>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="button" id="tid-link-cancel-btn" class="px-4 py-2 rounded-xl bg-white border border-[#cbd5e1] hover:bg-neutral-50 text-xs font-bold text-[#0f172a] transition-colors">
+                                キャンセル
+                            </button>
+                            <button type="button" id="tid-link-ok-btn" class="px-4 py-2 rounded-xl ${okClass} text-xs font-bold transition-colors">
+                                ${okLabel}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+
+                const cleanup = (result) => {
+                    modal.classList.add('hidden');
+                    resolve(result);
+                };
+                modal.onclick = (e) => { if (e.target === modal) cleanup(false); };
+                const cancelBtn = document.getElementById('tid-link-cancel-btn');
+                const okBtn = document.getElementById('tid-link-ok-btn');
+                if (cancelBtn) cancelBtn.onclick = () => cleanup(false);
+                if (okBtn) okBtn.onclick = () => cleanup(true);
+            });
+        }
+
         async function persistServiceLinksToDb(userId, token, linksList) {
-            if (!userId) return;
+            const guestSess = typeof getActiveGuestSession === 'function' ? getActiveGuestSession() : null;
+            const localKey = userId
+                ? `tamaben_service_links_v1_${userId}`
+                : (guestSess && guestSess.tamaben_id ? `tamaben_service_links_v1_${guestSess.tamaben_id}` : 'tamaben_service_links_v1_guest');
             try {
-                localStorage.setItem(`tamaben_service_links_v1_${userId}`, JSON.stringify(linksList || []));
+                localStorage.setItem(localKey, JSON.stringify(linksList || []));
             } catch (_) {}
-            if (!token) return;
+            if (!userId || !token) return false;
+            let savedOk = false;
             try {
                 await supabaseAuthRequest('/user', {
                     method: 'PUT',
                     accessToken: token,
                     body: { data: { service_links: linksList || [] } }
                 });
+                savedOk = true;
             } catch (_) {}
+            return savedOk;
         }
 
         async function toggleTamabenServiceLink(serviceCode) {
@@ -11141,6 +11197,9 @@ ${catalogContext}` : '',
                 : null;
             const svcName = (svcObj && svcObj.name) ? svcObj.name : serviceCode;
             const exists = (tidServiceLinks || []).some(l => l.service_code === serviceCode);
+
+            const confirmed = await showServiceLinkConfirmPopup(svcName, exists);
+            if (!confirmed) return;
 
             if (exists) {
                 tidServiceLinks = tidServiceLinks.filter(l => l.service_code !== serviceCode);
@@ -11156,13 +11215,13 @@ ${catalogContext}` : '',
 
             const token = await getValidAccessToken();
             const sess = getStoredTidSession();
-            if (sess && sess.user && sess.user.id) {
-                await persistServiceLinksToDb(sess.user.id, token, tidServiceLinks);
-            }
-            if (token && sess && sess.user && sess.user.id) {
+            const userId = (sess && sess.user && sess.user.id) ? sess.user.id : null;
+            const dbSaved = await persistServiceLinksToDb(userId, token, tidServiceLinks);
+
+            if (token && userId) {
                 try {
                     if (exists) {
-                        await supabaseRestRequest(`/service_links?user_id=eq.${encodeURIComponent(sess.user.id)}&service_code=eq.${encodeURIComponent(serviceCode)}`, {
+                        await supabaseRestRequest(`/service_links?user_id=eq.${encodeURIComponent(userId)}&service_code=eq.${encodeURIComponent(serviceCode)}`, {
                             method: 'DELETE',
                             accessToken: token
                         });
@@ -11171,15 +11230,19 @@ ${catalogContext}` : '',
                             method: 'POST',
                             accessToken: token,
                             prefer: 'resolution=ignore-duplicates',
-                            body: { user_id: sess.user.id, service_code: serviceCode }
+                            body: { user_id: userId, service_code: serviceCode }
                         });
                     }
                     if (syncMsg) syncMsg.textContent = exists ? `✓ ${svcName} の連携を解除しました（DB保存済み）` : `✓ ${svcName} と連携しました（DB保存済み）`;
                 } catch (_) {
-                    if (syncMsg) syncMsg.textContent = exists ? `✓ ${svcName} の連携を解除しました（DB保存済み）` : `✓ ${svcName} と連携しました（DB保存済み）`;
+                    if (syncMsg) {
+                        syncMsg.textContent = dbSaved
+                            ? (exists ? `✓ ${svcName} の連携を解除しました（DB保存済み）` : `✓ ${svcName} と連携しました（DB保存済み）`)
+                            : '✓ 連携状態を保存しました';
+                    }
                 }
             } else if (syncMsg) {
-                syncMsg.textContent = '✓ ローカル連携状態を更新しました（ログインするとサーバーにも保存されます）';
+                syncMsg.textContent = '✓ 連携状態を保存しました（TAMABEN ID ログインでデータベースにも同期されます）';
             }
         }
 
