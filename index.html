@@ -3049,7 +3049,9 @@
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
                 const errMsg = data.msg || data.message || data.error_description || data.error || '認証リクエストに失敗しました。';
-                throw new Error(errMsg);
+                const err = new Error(errMsg);
+                err.status = res.status;
+                throw err;
             }
             return data;
         }
@@ -3076,28 +3078,49 @@
             return data;
         }
 
+        let tidRefreshInFlightPromise = null;
+
         async function getValidAccessToken() {
             const sess = getStoredTidSession();
             if (!sess || !sess.access_token) return null;
             const nowSec = Math.floor(Date.now() / 1000);
-            if (sess.expires_at && sess.expires_at - 30 < nowSec && sess.refresh_token) {
-                try {
-                    const refreshed = await supabaseAuthRequest('/token?grant_type=refresh_token', {
-                        method: 'POST',
-                        body: { refresh_token: sess.refresh_token }
-                    });
-                    const merged = {
-                        access_token: refreshed.access_token,
-                        refresh_token: refreshed.refresh_token || sess.refresh_token,
-                        expires_at: refreshed.expires_at || (Math.floor(Date.now() / 1000) + 3600),
-                        user: refreshed.user || sess.user
-                    };
-                    setStoredTidSession(merged);
-                    return merged.access_token;
-                } catch (_) {
-                    setStoredTidSession(null);
-                    return null;
+            if (sess.expires_at && sess.expires_at - 120 < nowSec && sess.refresh_token) {
+                if (tidRefreshInFlightPromise) {
+                    return tidRefreshInFlightPromise;
                 }
+                tidRefreshInFlightPromise = (async () => {
+                    try {
+                        const refreshed = await supabaseAuthRequest('/token?grant_type=refresh_token', {
+                            method: 'POST',
+                            body: { refresh_token: sess.refresh_token }
+                        });
+                        const merged = {
+                            access_token: refreshed.access_token,
+                            refresh_token: refreshed.refresh_token || sess.refresh_token,
+                            expires_at: refreshed.expires_at || (Math.floor(Date.now() / 1000) + 3600),
+                            user: refreshed.user || sess.user
+                        };
+                        setStoredTidSession(merged);
+                        return merged.access_token;
+                    } catch (err) {
+                        const latest = getStoredTidSession();
+                        if (latest && latest.access_token && latest.access_token !== sess.access_token) {
+                            return latest.access_token;
+                        }
+                        if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+                            const msg = String(err.message || '').toLowerCase();
+                            if (msg.includes('invalid') || msg.includes('expired') || msg.includes('revoked') || msg.includes('not found')) {
+                                setStoredTidSession(null);
+                                return null;
+                            }
+                        }
+                        // ネットワーク一時エラー・5xx時はセッションを消さずに維持する
+                        return sess.access_token;
+                    } finally {
+                        tidRefreshInFlightPromise = null;
+                    }
+                })();
+                return tidRefreshInFlightPromise;
             }
             return sess.access_token;
         }
@@ -4118,12 +4141,44 @@
                 } catch (_) {}
             } catch (err) {
                 console.warn('[Tamaben ID] Session refresh failed:', err);
-                setStoredTidSession(null);
-                tidCurrentProfile = null;
-                tidServiceLinks = [];
+                const cachedSess = getStoredTidSession();
+                if (cachedSess && cachedSess.user && err && err.status !== 401 && err.status !== 403) {
+                    const cu = cachedSess.user;
+                    const cmeta = cu.user_metadata || {};
+                    const cId = String(cmeta.tamaben_id || (cu.email ? cu.email.split('@')[0] : '') || 'tamaben_user').trim().replace(/^@+/, '').toLowerCase();
+                    tidCurrentProfile = {
+                        id: cu.id,
+                        tamaben_id: cId,
+                        nickname: String(cmeta.nickname || cId).trim(),
+                        birthdate: String(cmeta.birthdate || userSettings.birthdate || '').trim(),
+                        is_minor: typeof cmeta.is_minor === 'boolean' ? cmeta.is_minor : true,
+                        email: cu.email || ''
+                    };
+                    try {
+                        const saved = JSON.parse(localStorage.getItem(`tamaben_service_links_v1_${cu.id}`) || '[]');
+                        tidServiceLinks = Array.isArray(saved) && saved.length ? saved : [{ service_code: 'tamaben_prints' }];
+                    } catch (_) {
+                        tidServiceLinks = [{ service_code: 'tamaben_prints' }];
+                    }
+                } else if (err && (err.status === 401 || err.status === 403)) {
+                    setStoredTidSession(null);
+                    tidCurrentProfile = null;
+                    tidServiceLinks = [];
+                }
             }
             renderTamabenIdLab();
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && typeof getStoredTidSession === 'function' && getStoredTidSession()?.refresh_token) {
+                getValidAccessToken().catch(() => {});
+            }
+        });
+        setInterval(() => {
+            if (!document.hidden && typeof getStoredTidSession === 'function' && getStoredTidSession()?.refresh_token) {
+                getValidAccessToken().catch(() => {});
+            }
+        }, 25 * 60 * 1000);
 
         function isTamabenIdLoggedIn() {
             if (typeof tidCurrentProfile !== 'undefined' && tidCurrentProfile && tidCurrentProfile.tamaben_id) return true;
