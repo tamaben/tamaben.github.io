@@ -3524,6 +3524,23 @@
             }
         }
 
+        function findEmailByTamabenIdFromRegistry(tamabenId) {
+            const target = String(tamabenId || '').trim().replace(/^@+/, '').toLowerCase();
+            if (!target) return '';
+            try {
+                const registry = JSON.parse(localStorage.getItem('tamaben_email_id_registry_v1') || '{}');
+                for (const [email, list] of Object.entries(registry)) {
+                    if (!Array.isArray(list)) continue;
+                    const found = list.some(item => {
+                        const idVal = typeof item === 'string' ? item : (item && item.tamaben_id);
+                        return String(idVal || '').trim().replace(/^@+/, '').toLowerCase() === target;
+                    });
+                    if (found && email.includes('@')) return email;
+                }
+            } catch (_) {}
+            return '';
+        }
+
         async function loginTamabenId() {
             if (tidIsSubmitting) return;
             const identInput = document.getElementById('regpage-login-id') || document.getElementById('tid-login-identifier');
@@ -3579,7 +3596,7 @@
                         },
                         body: payload
                     };
-                    for (const fnSlug of ['login-with-tamaben-id', 'rapid-endpoint']) {
+                    for (const fnSlug of ['rapid-endpoint', 'login-with-tamaben-id']) {
                         try {
                             const attempt = await fetch(`${cfg.url}/functions/v1/${fnSlug}`, reqInit);
                             if (attempt.status !== 404) {
@@ -3590,15 +3607,47 @@
                             // CORS preflight 404 or network error: try next endpoint slug
                         }
                     }
-                    if (!fnRes) {
-                        throw new Error('EDGE_FN_UNAVAILABLE');
+
+                    let edgeErr = null;
+                    if (fnRes) {
+                        const fnData = await fnRes.json().catch(() => ({}));
+                        const rawSession = (fnData && fnData.access_token)
+                            ? fnData
+                            : (fnData && fnData.session && fnData.session.access_token)
+                                ? fnData.session
+                                : (fnData && fnData.data && fnData.data.session && fnData.data.session.access_token)
+                                    ? fnData.data.session
+                                    : null;
+                        if (fnRes.ok && rawSession && rawSession.access_token) {
+                            authData = {
+                                access_token: rawSession.access_token,
+                                refresh_token: rawSession.refresh_token || '',
+                                expires_at: rawSession.expires_at || (Math.floor(Date.now() / 1000) + 3600),
+                                user: rawSession.user || fnData.user || (fnData.data && fnData.data.user) || null
+                            };
+                        } else {
+                            const fnErr = fnData.msg || fnData.message || fnData.error_description || fnData.error || 'Invalid login credentials';
+                            edgeErr = new Error(fnErr);
+                        }
+                    } else {
+                        edgeErr = new Error('EDGE_FN_UNAVAILABLE');
                     }
-                    const fnData = await fnRes.json().catch(() => ({}));
-                    if (!fnRes.ok || !fnData.access_token) {
-                        const fnErr = fnData.msg || fnData.message || fnData.error_description || fnData.error || 'Invalid login credentials';
-                        throw new Error(fnErr);
+
+                    if (!authData) {
+                        const mappedEmail = findEmailByTamabenIdFromRegistry(identifier);
+                        if (mappedEmail) {
+                            try {
+                                authData = await supabaseAuthRequest('/token?grant_type=password', {
+                                    method: 'POST',
+                                    body: { email: mappedEmail, password }
+                                });
+                            } catch (emailFallbackErr) {
+                                throw emailFallbackErr;
+                            }
+                        } else {
+                            throw edgeErr;
+                        }
                     }
-                    authData = fnData;
                 }
 
                 setStoredTidSession({
@@ -4071,12 +4120,33 @@
                         is_minor: typeof meta.is_minor === 'boolean' ? meta.is_minor : ageInfo.isMinor,
                         created_at: userObj.created_at || new Date().toISOString()
                     };
+                    await supabaseRestRequest('/profiles?on_conflict=id', {
+                        method: 'POST',
+                        accessToken: token,
+                        prefer: 'resolution=merge-duplicates,return=representation',
+                        body: {
+                            id: userObj.id,
+                            tamaben_id: metaId,
+                            nickname: metaNick,
+                            birthdate: metaBirthdate || null,
+                            is_minor: profileRow.is_minor
+                        }
+                    }).catch(() => {});
                 } else {
+                    const needsTamabenIdSync = !profileRow.tamaben_id && metaId;
                     profileRow = {
                         ...profileRow,
+                        tamaben_id: profileRow.tamaben_id || metaId,
                         birthdate: profileRow.birthdate || metaBirthdate,
                         is_minor: typeof profileRow.is_minor === 'boolean' ? profileRow.is_minor : classifyAgeTier(profileRow.birthdate || metaBirthdate).isMinor
                     };
+                    if (needsTamabenIdSync) {
+                        await supabaseRestRequest(`/profiles?id=eq.${encodeURIComponent(userObj.id)}`, {
+                            method: 'PATCH',
+                            accessToken: token,
+                            body: { tamaben_id: profileRow.tamaben_id }
+                        }).catch(() => {});
+                    }
                 }
 
                 tidCurrentProfile = { ...profileRow, email: userObj.email || '' };
